@@ -1036,6 +1036,11 @@ class TdLibTelegramClient(
         return forumTopics(chatId).firstOrNull { it.first == name }?.second
     }
 
+    override suspend fun ensureDriveCategories(chatId: Long) {
+        awaitAuthorized()
+        ensureCategoryTopics(chatId)
+    }
+
     override suspend fun validateUploadDrive(chatId: Long) {
         val chat = send<TdApi.Chat>(TdApi.GetChat(chatId))
         val type = chat.type as? TdApi.ChatTypeSupergroup

@@ -181,6 +181,10 @@ class ChannelRepositoryImpl(
             )
         }
         channelDao.touch(chatId, System.currentTimeMillis())
+        // Maujooda group select ho to categories usi me bana do;
+        // channel ho to sirf log — purani files khulni chahiye, error nahi.
+        runCatching { telegramClient.ensureDriveCategories(chatId) }
+            .onFailure { SafeLog.w(TAG, "Categories ensure failed: ${it.message}") }
         channelOwnership.claimUnowned(chatId)
         seedDefaultsOnce(chatId)
 

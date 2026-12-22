@@ -24,6 +24,9 @@ interface TelegramClient {
     /** Upload se pehle drive check; channel ho to saaf error throw karo. */
     suspend fun validateUploadDrive(chatId: Long) {}
 
+    /** Maujooda group drive me categories (topics) bana do; group na ho to error. */
+    suspend fun ensureDriveCategories(chatId: Long) {}
+
     /** Replaces a message's document in place, keeping its id and manifest. */
     suspend fun editDocument(
         chatId: Long,
