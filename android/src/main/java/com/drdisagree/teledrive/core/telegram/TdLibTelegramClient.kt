@@ -490,11 +490,18 @@ class TdLibTelegramClient(
                         val chat = send<TdApi.Chat>(TdApi.GetChat(candidate))
                         SafeLog.d(TAG, "Using drive '${chat.title}' #$candidate")
                     }
+                    // maujooda group me categories khud banao; fail ho to upload par error ayega
+                    runCatching { ensureCategoryTopics(candidate) }
+                        .onFailure { SafeLog.w(TAG, "Categories ensure failed: ${it.message}") }
                     return@withLock candidate
                 }
             }
             repeat(DISCOVERY_ATTEMPTS) { attempt ->
-                findStorageChat()?.let { return@withLock it }
+                findStorageChat()?.let { found ->
+                    runCatching { ensureCategoryTopics(found) }
+                        .onFailure { SafeLog.w(TAG, "Categories ensure failed: ${it.message}") }
+                    return@withLock found
+                }
                 if (attempt < DISCOVERY_ATTEMPTS - 1) delay(DISCOVERY_RETRY_MS.milliseconds)
             }
             val chat = send(
@@ -1028,44 +1035,81 @@ class TdLibTelegramClient(
         return forumTopics(chatId).firstOrNull { it.first == name }?.second
     }
 
-    private suspend fun ensureCategoryTopics(chatId: Long) {
-        runCatching {
-            topicMutex.withLock {
-                val existing = forumTopics(chatId).map { it.first }.toSet()
-                for (name in com.drdisagree.teledrive.core.telegram.DriveCategories.ALL) {
-                    if (name !in existing) createTopic(chatId, name)
+    /** Maujooda group me topics band hon to pehle forum on karo. */
+    private suspend fun enableForum(chatId: Long) {
+        val chat = send<TdApi.Chat>(TdApi.GetChat(chatId))
+        val type = chat.type as? TdApi.ChatTypeSupergroup
+            ?: throw TelegramException(400, "RG Drive group nahi hai, categories nahi ban sakti")
+        if (type.isChannel) {
+            throw TelegramException(400, "Ye channel hai, group nahi — categories ke liye naya RG Drive group banao")
+        }
+        val function = runCatching {
+            val cls = tdClass("ToggleSupergroupIsForum")
+            val ctor = cls.constructors.maxByOrNull { it.parameterCount }!!
+            var boolIndex = 0
+            val args: Array<Any?> = ctor.parameterTypes.map { t ->
+                when {
+                    t == java.lang.Long.TYPE -> type.supergroupId
+                    // pehla boolean isForum=true, baqi (hasHiddenMembers) false
+                    t == java.lang.Boolean.TYPE -> (boolIndex++ == 0)
+                    else -> null
                 }
-                topicNameById.remove(chatId)
-                topicNames(chatId)
-            }
-        }.onFailure { SafeLog.w(TAG, "ensureCategoryTopics failed: ${it.message}") }
+            }.toTypedArray()
+            @Suppress("UNCHECKED_CAST")
+            ctor.newInstance(*args) as TdApi.Function<TdApi.Object>
+        }.getOrElse {
+            throw TelegramException(500, "Topics on karne ka function nahi mila: ${it.message}")
+        }
+        runCatching { paced { send(function) } }
+            .onFailure { SafeLog.w(TAG, "ToggleSupergroupIsForum: ${it.message}") }
     }
 
-    /** Forum group ho to topic, warna (purani channel drive) null. */
-    private suspend fun topicFor(chatId: Long, name: String): TdApi.MessageTopic? {
-        val id = topicMutex.withLock {
-            topicIdByName[chatId]?.get(name)?.let { return@withLock it }
-            val topics = forumTopics(chatId)
-            if (topics.isEmpty()) {
-                // forum hai hi nahi ya topics nahi bane: pehle categories banao
-                val chat = runCatching { send<TdApi.Chat>(TdApi.GetChat(chatId)) }.getOrNull()
-                val type = chat?.type as? TdApi.ChatTypeSupergroup
-                if (type == null || type.isChannel) return@withLock null
-            }
-            val found = topics.firstOrNull { it.first == name }?.second
-                ?: createTopic(chatId, name)
-            if (found != null) {
-                topicIdByName.getOrPut(chatId) { mutableMapOf() }[name] = found
+    /** Saari categories banao aur verify karo; na banein to error, upload nahi hoga. */
+    private suspend fun ensureCategoryTopicsLocked(chatId: Long) {
+        enableForum(chatId)
+        repeat(2) {
+            val existing = forumTopics(chatId).map { it.first }.toSet()
+            val missing = com.drdisagree.teledrive.core.telegram.DriveCategories.ALL
+                .filter { it !in existing }
+            if (missing.isEmpty()) {
                 topicNameById.remove(chatId)
+                topicNames(chatId)
+                return
             }
-            found
-        } ?: return null
+            for (name in missing) createTopic(chatId, name)
+        }
+        val stillMissing = com.drdisagree.teledrive.core.telegram.DriveCategories.ALL
+            .filter { name -> forumTopics(chatId).none { it.first == name } }
+        if (stillMissing.isNotEmpty()) {
+            throw TelegramException(
+                500,
+                "Categories nahi ban sakin: ${stillMissing.joinToString()}. Upload rok diya gaya hai."
+            )
+        }
+        topicNameById.remove(chatId)
+        topicNames(chatId)
+    }
+
+    private suspend fun ensureCategoryTopics(chatId: Long) {
+        topicMutex.withLock { ensureCategoryTopicsLocked(chatId) }
+    }
+
+    /** Category ka topic; pehle saari categories ensure, fail par error (general me upload nahi). */
+    private suspend fun topicFor(chatId: Long, name: String): TdApi.MessageTopic {
+        val id = topicMutex.withLock {
+            ensureCategoryTopicsLocked(chatId)
+            topicIdByName[chatId]?.get(name)
+                ?: forumTopics(chatId).firstOrNull { it.first == name }?.second
+                ?: throw TelegramException(500, "Category '$name' ka topic nahi mila, upload rok diya gaya hai")
+        }
         return runCatching {
             val cls = tdClass("MessageTopicForum")
             val ctor = cls.constructors.first()
             val arg: Any = if (ctor.parameterTypes[0] == Integer.TYPE) id.toInt() else id
             ctor.newInstance(arg) as TdApi.MessageTopic
-        }.getOrNull()
+        }.getOrElse {
+            throw TelegramException(500, "Topic id set nahi ho saka: ${it.message}")
+        }
     }
 
     override fun uploadDocument(
@@ -1140,7 +1184,7 @@ class TdLibTelegramClient(
         }
 
         subscribed.await()
-        val topic = topicName?.let { runCatching { topicFor(chatId, it) }.getOrNull() }
+        val topic = topicName?.let { topicFor(chatId, it) }
         val pending: TdApi.Message =
             paced { send(TdApi.SendMessage(chatId, topic, null, null, null, content)) }
         sentMessageId = pending.id
@@ -1219,7 +1263,7 @@ class TdLibTelegramClient(
                 }
             }
             subscribed.await()
-            val topic = topicName?.let { runCatching { topicFor(chatId, it) }.getOrNull() }
+            val topic = topicName?.let { topicFor(chatId, it) }
             val pending: TdApi.Message =
                 paced { send(TdApi.SendMessage(chatId, topic, null, null, null, content)) }
             pendingMessageId.complete(pending.id)
