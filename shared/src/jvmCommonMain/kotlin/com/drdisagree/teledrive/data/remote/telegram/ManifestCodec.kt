@@ -44,13 +44,16 @@ class ManifestCodec(
                 streamCrypto.encryptBytes(key, payload.toByteArray(Charsets.UTF_8))
             )
         } else {
-            PREFIX_PLAIN + payload
+            // RG Drive clean caption: readable header, metadata on last line.
+            val sizeKb = manifest.sizeBytes / 1024
+            val folder = manifest.folderPath.ifEmpty { "Root" }
+            "📄 " + manifest.name + "\n📁 " + folder + " · " + sizeKb + " KB\n" + PREFIX_PLAIN + payload
         }
     }
 
     fun decode(caption: String): RemoteFileManifest? = runCatching {
         when {
-            caption.startsWith(PREFIX_PLAIN) -> parse(caption.removePrefix(PREFIX_PLAIN))
+            caption.contains(PREFIX_PLAIN) -> parse(caption.substringAfter(PREFIX_PLAIN).trim())
 
             caption.startsWith(PREFIX_ENCRYPTED) || caption.startsWith(PREFIX_DRIVE_KEY) -> {
                 // «tdk1:» (TeleDrive 1.8) é o mesmo selo com a chave própria do disco:
