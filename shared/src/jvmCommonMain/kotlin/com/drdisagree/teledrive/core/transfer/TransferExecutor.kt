@@ -163,7 +163,10 @@ class TransferExecutor(
         val manifest = RemoteFileManifest(
             fileId = entity.id,
             name = entity.name,
-            folderPath = folderPathResolver.pathOf(entity.folderId),
+            folderPath = sourceFile.parentFile?.absolutePath
+                ?.removePrefix("/storage/emulated/0/")
+                ?.removePrefix("/sdcard/")
+                ?: folderPathResolver.pathOf(entity.folderId),
             folderId = entity.folderId,
             mimeType = entity.mimeType,
             sizeBytes = uploadSize,

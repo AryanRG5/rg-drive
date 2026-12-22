@@ -7,6 +7,17 @@ object DriveCategories {
         "APK/EXE", "Archives", "Web Files", "Others"
     )
 
+    fun emojiFor(category: String): String = when (category) {
+        "Photos" -> "🖼️"
+        "Videos" -> "🎬"
+        "Documents" -> "📄"
+        "Audio" -> "🎵"
+        "APK/EXE" -> "📱"
+        "Archives" -> "🗜️"
+        "Web Files" -> "🌐"
+        else -> "📂"
+    }
+
     fun nameFor(fileName: String, mimeType: String): String {
         val ext = fileName.substringAfterLast('.', "").lowercase()
         val mime = mimeType.lowercase()

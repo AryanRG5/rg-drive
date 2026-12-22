@@ -48,12 +48,14 @@ class ManifestCodec(
             // Sirf split parts: dobara jorne ke liye manifest zaroori hai.
             PREFIX_PLAIN + payload
         } else {
-            // RG Drive: caption me sirf folder (category/topic) aur date, koi code text nahi.
-            val folder = DriveCategories.nameFor(manifest.name, manifest.mimeType)
-            val dateTime = java.time.Instant.ofEpochMilli(manifest.createdAt)
+            // RG Drive: saaf caption — category emoji, folder path, date. Koi code text nahi.
+            val category = DriveCategories.nameFor(manifest.name, manifest.mimeType)
+            val folder = manifest.folderPath.ifEmpty { category }
+            val date = java.time.Instant.ofEpochMilli(manifest.createdAt)
                 .atZone(java.time.ZoneId.of("Asia/Karachi"))
-                .format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a"))
-            "📁 " + folder + "\n🕐 " + dateTime
+                .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+            DriveCategories.emojiFor(category) + " " + category +
+                " | 📁 Folder: " + folder + " | 📅 Date: " + date
         }
     }
 

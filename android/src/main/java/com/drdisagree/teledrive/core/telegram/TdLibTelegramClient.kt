@@ -746,7 +746,13 @@ class TdLibTelegramClient(
                 val chat = send<TdApi.Chat>(TdApi.GetChat(chatId))
                 val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatching null
                 if (!isOwnPrivateChannel(type.supergroupId)) return@runCatching null
-                if (!isDriveTitle(chat.title) && !hasStorageMarker(type.supergroupId)) {
+                // RG Drive: maujooda topics wala group (jese "Cloud Data Storage") bhi
+                // drive ke tor par chuna ja sakta hai, agar us me categories/topics hon.
+                val isTopicsGroup = !type.isChannel &&
+                    runCatching { forumTopics(chatId).size >= 2 }.getOrDefault(false)
+                if (!isDriveTitle(chat.title) && !hasStorageMarker(type.supergroupId) &&
+                    !isTopicsGroup
+                ) {
                     return@runCatching null
                 }
                 StorageChannel(
@@ -784,8 +790,12 @@ class TdLibTelegramClient(
         val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatching false
         val fullInfo = send(TdApi.GetSupergroupFullInfo(type.supergroupId))
         if (fullInfo.description.contains(STORAGE_CHAT_MARKER)) return@runCatching true
-        if (!isDriveTitle(chat.title)) return@runCatching false
         if (!isOwnPrivateChannel(type.supergroupId)) return@runCatching false
+        // Chuna hua topics group drive hai; us ki description nahi cherni.
+        if (!type.isChannel &&
+            runCatching { forumTopics(chatId).isNotEmpty() }.getOrDefault(false)
+        ) return@runCatching true
+        if (!isDriveTitle(chat.title)) return@runCatching false
         writeMarker(chatId, fullInfo.description)
         true
     }.onFailure { SafeLog.d(TAG, "Stored storage chat rejected: ${it.message}") }

@@ -539,6 +539,8 @@ class SyncRepositoryImpl(
             manifest == null -> existing?.folderId ?: run {
                 // RG Drive topics mode: folder = topic, warna caption ki 📁 line.
                 val topicFolder = document.topicName
+                    ?: document.caption.substringAfter("📁 Folder: ", "")
+                        .substringBefore(" |").trim().takeIf { it.isNotEmpty() }
                     ?: document.caption.lineSequence()
                         .firstOrNull { it.startsWith("📁 ") }
                         ?.removePrefix("📁 ")?.trim()?.takeIf { it.isNotEmpty() }
