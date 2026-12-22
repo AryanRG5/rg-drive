@@ -151,9 +151,13 @@ class TransferExecutor(
             ?.takeIf { transfer.type != TransferType.BACKUP }
             ?.takeIf { entity.chatId == chatId && filePartDao.countOf(entity.id) == 0 }
 
-        val rawIconPath = thumbnailStore.uploadThumbnailFile(entity.id)?.absolutePath
+        // RG Drive: never upload a generated JPG thumbnail for videos; it showed up
+        // as a separate JPG upload before the video itself.
+        val isVideo = entity.mimeType.startsWith("video/")
+        val rawIconPath = if (isVideo) null
+            else thumbnailStore.uploadThumbnailFile(entity.id)?.absolutePath
         val iconFileId = apkIconUploader.uploadIconIfApk(entity, chatId, encrypt)
-        val previewPath = if (encrypt) null else rawIconPath
+        val previewPath = if (encrypt || isVideo) null else rawIconPath
 
         val manifest = RemoteFileManifest(
             fileId = entity.id,
