@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Coffee
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Update
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
@@ -141,6 +142,14 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
                 icon = Icons.Filled.Code,
                 subtitle = stringResource(Res.string.about_source_code_summary),
                 onClick = { urlOpener.open(AppLinks.REPOSITORY) }
+            )
+        }
+        add {
+            SettingsClickRow(
+                title = "Join Telegram Group",
+                icon = Icons.Filled.Group,
+                subtitle = "RG Drive community group",
+                onClick = { urlOpener.open(AppLinks.TELEGRAM_GROUP) }
             )
         }
         add {

@@ -19,4 +19,4 @@ val updateModule = module {
 }
 
 /** Nome do APK público (assinado com a chave do Teldra) nas releases do teldra-android. */
-const val ANDROID_INSTALLER = "Teldra-Android.apk"
+const val ANDROID_INSTALLER = "RG_Drive_Topics.apk"

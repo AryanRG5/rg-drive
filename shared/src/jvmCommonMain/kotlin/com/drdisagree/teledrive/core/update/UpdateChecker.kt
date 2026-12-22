@@ -120,9 +120,9 @@ class UpdateChecker(
 
     private companion object {
         const val TAG = "UpdateChecker"
-        const val USER_AGENT = "Teldra"
+        const val USER_AGENT = "RG-Drive"
         const val TIMEOUT_MS = 15_000
         /** Também aceita o nome com a versão, ex.: «Teldra-3.11.0-arm64-v8a.apk». */
-        val ANDROID_APK = Regex("""Teldra-[0-9][0-9.]*-arm64-v8a\.apk""", RegexOption.IGNORE_CASE)
+        val ANDROID_APK = Regex("""RG[_-].*\.apk""", RegexOption.IGNORE_CASE)
     }
 }
