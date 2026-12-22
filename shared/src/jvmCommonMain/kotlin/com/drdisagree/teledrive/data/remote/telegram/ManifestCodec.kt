@@ -47,7 +47,10 @@ class ManifestCodec(
             // RG Drive clean caption: readable header, metadata on last line.
             val sizeKb = manifest.sizeBytes / 1024
             val folder = manifest.folderPath.ifEmpty { "Root" }
-            "📄 " + manifest.name + "\n📁 " + folder + " · " + sizeKb + " KB\n" + PREFIX_PLAIN + payload
+            val dateTime = java.time.Instant.ofEpochMilli(manifest.createdAt)
+                .atZone(java.time.ZoneId.of("Asia/Karachi"))
+                .format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a"))
+            "📄 " + manifest.name + "\n📁 " + folder + " · " + sizeKb + " KB\n🕐 " + dateTime + "\n" + PREFIX_PLAIN + payload
         }
     }
 
