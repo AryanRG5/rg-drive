@@ -1,6 +1,6 @@
 <resources>
     <!-- App-wide -->
-    <string name="app_name">Teldra</string>
+    <string name="app_name">RG Drive</string>
     <string name="app_backed_up">Tersinkron</string>
     <string name="app_drive_recreated">Drive Anda telah dihapus di Telegram, sehingga drive kosong baru telah dibuat</string>
     <string name="app_no_results">Tidak ada hasil</string>
@@ -134,8 +134,8 @@
 
     <!-- App lock -->
     <string name="lock_no_screen_lock">Kunci layar tidak tersedia di perangkat ini. Aplikasi akan terbuka.</string>
-    <string name="lock_prompt_title">Buka kunci Teldra</string>
-    <string name="lock_screen_title">Teldra terkunci</string>
+    <string name="lock_prompt_title">Buka kunci RG Drive</string>
+    <string name="lock_screen_title">RG Drive terkunci</string>
     <string name="lock_too_many_attempts">Terlalu banyak percobaan. Coba lagi nanti.</string>
     <string name="lock_unlock">Buka kunci</string>
     <string name="session_broken_action">Masuk kembali</string>
@@ -164,7 +164,7 @@
     <string name="onboarding_api_id">API ID</string>
     <string name="onboarding_api_id_number">API ID harus berupa angka</string>
     <string name="onboarding_choose_api_dev_tools">Pilih "API development tools" dan buat aplikasi. Gunakan nama apa saja.</string>
-    <string name="onboarding_copy_api_keys">Salin api_id dan api_hash ke Teldra.</string>
+    <string name="onboarding_copy_api_keys">Salin api_id dan api_hash ke RG Drive.</string>
     <string name="onboarding_get_api_keys">Dapatkan kunci API Anda</string>
     <string name="onboarding_my_telegram_org">my.telegram.org</string>
     <string name="onboarding_one_time_setup_keys">Pengaturan sekali saja. Kunci Anda tersimpan secara lokal dan terenkripsi.</string>
@@ -228,7 +228,7 @@
     <string name="onboarding_allow_media">Izinkan akses ke media</string>
     <string name="onboarding_files_access_covers_documents">Akses ke semua file mencakup dokumen, unduhan, dan kartu SD. Tanpa izin ini, folder tersebut tidak dapat dicadangkan.</string>
     <string name="onboarding_storage_access">Akses penyimpanan</string>
-    <string name="onboarding_teledrive_needs_media_files">Teldra memerlukan izin akses file dan media untuk mencadangkannya, serta notifikasi untuk menampilkan progres transfer.</string>
+    <string name="onboarding_teledrive_needs_media_files">RG Drive memerlukan izin akses file dan media untuk mencadangkannya, serta notifikasi untuk menampilkan progres transfer.</string>
 
     <!-- Onboarding: drive setup -->
     <string name="onboarding_channel_files_in_channel">%1$d file di channel ini</string>
@@ -237,7 +237,7 @@
     <string name="onboarding_drive_ready">Drive Anda siap</string>
     <string name="onboarding_looking_for_drives">Mencari drive Anda</string>
     <string name="onboarding_no_drive_yet">Gagal membuat drive</string>
-    <string name="onboarding_pick_drive_desc">Akun Anda sudah memiliki channel TeleDrive. Pilih mana yang ingin dibuka di perangkat ini; Anda dapat menambahkannya nanti di Pengaturan.</string>
+    <string name="onboarding_pick_drive_desc">Akun Anda sudah memiliki channel RG Drive. Pilih mana yang ingin dibuka di perangkat ini; Anda dapat menambahkannya nanti di Pengaturan.</string>
     <string name="onboarding_single_drive_desc">File Anda dicadangkan ke channel pribadi di akun Anda ini. Anda dapat menambahkan drive lain nanti di Pengaturan.</string>
 
     <!-- Onboarding: backup setup -->
@@ -588,7 +588,7 @@
 
     <!-- Drives and channels -->
     <string name="channels_channel_container">channel-container</string>
-    <string name="channels_create_one_teledrive_store">Buat sebuah drive dan Teldra akan menyimpan file Anda di channel pribadi tersebut.</string>
+    <string name="channels_create_one_teledrive_store">Buat sebuah drive dan RG Drive akan menyimpan file Anda di channel pribadi tersebut.</string>
     <string name="channels_creates_private_channel_account">Membuat sebuah channel Telegram pribadi di akun Anda. Penamaan membantu Anda membedakan berbagai drive Anda.</string>
     <string name="channels_creating_drive">Membuat drive</string>
     <string name="channels_delete_confirm_hint">Ketik %1$s untuk mengonfirmasi</string>
@@ -640,7 +640,7 @@
     <string name="settings_rebuild_index_telegram">Bangun ulang indeks dari Telegram</string>
     <string name="settings_removes_session_stored_api">Hapus sesi dan kredensial API yang tersimpan</string>
     <string name="settings_restores_file_list">Pulihkan daftar file dari channel penyimpanan Anda</string>
-    <string name="settings_shown_channels_private_owned">Channel yang ditampilkan adalah channel pribadi milik Anda sendiri dan bernama TeleDrive.</string>
+    <string name="settings_shown_channels_private_owned">Channel yang ditampilkan adalah channel pribadi milik Anda sendiri dan bernama RG Drive.</string>
     <string name="settings_state_connected">Terhubung</string>
     <string name="settings_state_connecting">Menghubungkan</string>
     <string name="settings_state_syncing">Menyinkronkan</string>
@@ -684,7 +684,7 @@
     <string name="settings_clear_cache_action">Hapus Cache</string>
     <string name="settings_clear_cache_title">Hapus cache?</string>
     <string name="settings_download_location">Lokasi unduhan</string>
-    <string name="settings_download_location_default">Downloads/TeleDrive</string>
+    <string name="settings_download_location_default">Downloads/RG Drive</string>
     <string name="settings_download_location_reset">Setel ulang lokasi unduhan</string>
     <string name="settings_free_up_subtitle">%1$s file yang sudah di Telegram memakai ruang ponsel</string>
     <string name="settings_free_up_none">Tidak ada file yang sudah di Telegram memakai ruang ponsel</string>
@@ -693,7 +693,7 @@
     <string name="settings_free_up_space_started">Mengosongkan ruang di latar belakang</string>
     <string name="settings_free_up_space_title">Kosongkan %1$s?</string>
     <string name="settings_keep_folder_structure">Pertahankan struktur folder</string>
-    <string name="settings_keep_folder_structure_summary">Membuat ulang folder TeleDrive saat mengunduh. Jika nonaktif, file disimpan langsung di folder TeleDrive.</string>
+    <string name="settings_keep_folder_structure_summary">Membuat ulang folder RG Drive saat mengunduh. Jika nonaktif, file disimpan langsung di folder RG Drive.</string>
     <string name="settings_delete_after_upload">Hapus salinan di ponsel setelah dikirim</string>
     <string name="settings_delete_after_upload_summary">Hapus file dari perangkat setelah tersimpan di channel dan jika hash-nya masih cocok. File yang dijadikan offline tidak akan pernah dihapus.</string>
     <string name="settings_gallery_previews_regenerated_browse">Pratinjau galeri akan dibuat ulang secara otomatis saat Anda menjelajah. File Anda tidak terpengaruh.</string>
@@ -711,7 +711,7 @@
     <string name="settings_encrypt_uploads">Enkripsi unggahan</string>
     <string name="settings_encryption_stays_off">Enkripsi akan dinonaktifkan sampai frasa sandi (passphrase) dibuat</string>
     <string name="settings_enter_passphrase_used_backing">Ketik frasa yang Anda pakai saat membuat salinan kunci.</string>
-    <string name="settings_files_sealed_leaving_device">File dienkripsi dengan Kunci TeleDrive sebelum meninggalkan ponsel. Perlu frasa pemulihan.</string>
+    <string name="settings_files_sealed_leaving_device">File dienkripsi dengan Kunci RG Drive sebelum meninggalkan ponsel. Perlu frasa pemulihan.</string>
     <string name="settings_forgot_show_hint">Lupa? Tampilkan petunjuk</string>
     <string name="settings_hides_app_screenshots_screen">Sembunyikan aplikasi ini dari tangkapan layar, perekaman layar, dan tampilan aplikasi terbaru (recent apps)</string>
     <string name="settings_hint_optional">Petunjuk (opsional)</string>
@@ -726,7 +726,7 @@
     <string name="settings_repeat_passphrase">Ulangi frasa sandi</string>
     <string name="settings_require_fingerprint_screen_lock">Gunakan sidik jari atau kunci layar</string>
     <string name="settings_required_before_encrypt">Wajib diatur sebelum Anda bisa mengenkripsi unggahan</string>
-    <string name="settings_required_encryption_key_wrapped">Diperlukan untuk enkripsi. Kunci TeleDrive dilindungi frasa ini dan disimpan sebagai salinan di disk Telegram Anda, agar file bisa dibuka di perangkat lain. Telegram tidak pernah melihat frasa ini.</string>
+    <string name="settings_required_encryption_key_wrapped">Diperlukan untuk enkripsi. Kunci RG Drive dilindungi frasa ini dan disimpan sebagai salinan di disk Telegram Anda, agar file bisa dibuka di perangkat lain. Telegram tidak pernah melihat frasa ini.</string>
     <string name="settings_restore_encryption_key">Pulihkan kunci enkripsi</string>
     <string name="settings_save_backup">Simpan salinan</string>
     <string name="settings_set">Atur</string>
@@ -760,7 +760,7 @@
     <string name="settings_color_style">Gaya warna</string>
     <string name="settings_color_style_system">Mengikuti warna sistem</string>
     <string name="settings_app_icon_note_android">Beberapa launcher menghapus pintasan layar utama saat ikon diganti.</string>
-    <string name="settings_app_icon_note_desktop">Mengganti ikon jendela dan taskbar selama Teldra berjalan.</string>
+    <string name="settings_app_icon_note_desktop">Mengganti ikon jendela dan taskbar selama RG Drive berjalan.</string>
     <string name="language_system">Sistem Default</string>
     <string name="language_english">English</string>
     <string name="language_russian">Русский</string>
@@ -878,9 +878,9 @@
     <!-- Permissions -->
     <string name="permission_all_files_rationale">Diperlukan untuk menyinkronkan dokumen, unduhan, dan folder kartu SD</string>
     <string name="permission_all_files_title">Akses Semua File</string>
-    <string name="permission_battery_rationale">Menjaga proses unggah dan sinkronisasi tetap berjalan walau aplikasi Teldra ditutup</string>
+    <string name="permission_battery_rationale">Menjaga proses unggah dan sinkronisasi tetap berjalan walau aplikasi RG Drive ditutup</string>
     <string name="permission_battery_title">Penggunaan baterai tak dibatasi (unrestricted)</string>
-    <string name="permission_missing_message">Teldra tidak dapat membaca %1$s Anda tanpa izin akses.</string>
+    <string name="permission_missing_message">RG Drive tidak dapat membaca %1$s Anda tanpa izin akses.</string>
     <string name="permission_not_allowed">Tidak Diizinkan \u00b7 %1$s</string>
     <string name="permission_notifications_rationale">Menampilkan progres transfer dan status cadangan di bilah notifikasi</string>
     <string name="permission_notifications_title">Notifikasi</string>
@@ -904,7 +904,7 @@
 
     <!-- About -->
     <string name="about_auto_check">Periksa otomatis</string>
-    <string name="about_auto_check_summary">Memeriksa versi baru saat Teldra dibuka dan sekali sehari</string>
+    <string name="about_auto_check_summary">Memeriksa versi baru saat RG Drive dibuka dan sekali sehari</string>
     <string name="about_check_updates">Periksa Pembaruan</string>
     <string name="about_check_updates_summary">Mencari ketersediaan versi terbaru secara manual</string>
     <string name="about_checking">Memeriksa...</string>
@@ -915,7 +915,7 @@
     <string name="about_section_project">Proyek</string>
     <string name="about_section_updates">Pembaruan</string>
     <string name="about_source_code">Kode Sumber (Source Code)</string>
-    <string name="about_source_code_summary">Jelajahi Teldra untuk Android di GitHub</string>
+    <string name="about_source_code_summary">Jelajahi RG Drive untuk Android di GitHub</string>
     <string name="about_tagline">Cloud drive pribadimu, tersimpan aman di channel private Telegram.</string>
     <string name="about_telegram">Channel Telegram</string>
     <string name="about_telegram_summary">Info perilisan versi baru dan diskusi</string>
@@ -925,7 +925,7 @@
     <string name="about_update_ready">Versi %1$s siap diunduh</string>
     <string name="about_update_title">Perbarui ke %1$s</string>
     <string name="update_auto_download">Unduh pembaruan secara otomatis</string>
-    <string name="update_auto_download_summary">Saat Teldra dibuka, versi baru diunduh dan diverifikasi di latar belakang. Pemasangan selalu meminta konfirmasi.</string>
+    <string name="update_auto_download_summary">Saat RG Drive dibuka, versi baru diunduh dan diverifikasi di latar belakang. Pemasangan selalu meminta konfirmasi.</string>
     <string name="update_ready">Sudah diunduh dan diverifikasi. Siap dipasang.</string>
     <string name="update_whats_new">Yang baru</string>
     <string name="update_install_now">Perbarui sekarang</string>
@@ -1093,7 +1093,7 @@
     <string name="home_google_drive">Google Drive</string>
     <string name="home_google_drive_subtitle">Jelajahi, putar, dan edit file Drive Anda</string>
     <string name="locked_files_action">Masukkan frasa sandi</string>
-    <string name="locked_files_subtitle">Dienkripsi dengan Kunci Teldra dari disk ini atau dengan kunci lama. Masukkan frasa sandi untuk mengambil salinan kunci dari disk.</string>
+    <string name="locked_files_subtitle">Dienkripsi dengan Kunci RG Drive dari disk ini atau dengan kunci lama. Masukkan frasa sandi untuk mengambil salinan kunci dari disk.</string>
     <string name="rebuild_index_subtitle">Semua file aman di Telegram. Daftar akan terisi selama pembacaan.</string>
     <string name="rebuild_index_title">Membangun ulang indeks…</string>
     <string name="teldra_by_type">Per jenis, di disk yang aktif</string>
@@ -1133,10 +1133,10 @@
         <item quantity="one">%1$d file masih terkunci · ketuk untuk memasukkan frasa</item>
         <item quantity="other">%1$d file masih terkunci · ketuk untuk memasukkan frasa</item>
     </plurals>
-    <string name="disk_key_teldra">Kunci Teldra disk ini ada di perangkat ini</string>
-    <string name="disk_key_teledrive">Kunci TeleDrive</string>
+    <string name="disk_key_teldra">Kunci RG Drive disk ini ada di perangkat ini</string>
+    <string name="disk_key_teledrive">Kunci RG Drive</string>
     <string name="disk_key_unlock_title">Buka «%1$s»</string>
-    <string name="disk_key_unlock_message">Masukkan frasa Kunci Teldra disk ini (yang dipilih di PC saat kunci dipisahkan). Jika file memakai Kunci TeleDrive atau kunci lama, frasa itu juga bisa.</string>
+    <string name="disk_key_unlock_message">Masukkan frasa Kunci RG Drive disk ini (yang dipilih di PC saat kunci dipisahkan). Jika file memakai Kunci RG Drive atau kunci lama, frasa itu juga bisa.</string>
     <string name="key_code_use">Pulihkan tanpa frasa</string>
     <string name="key_code_use_subtitle">Kode pemulihan, atau minta ke perangkat lain yang sudah memiliki kunci</string>
     <string name="key_code_recovery">Kode pemulihan</string>
@@ -1144,9 +1144,9 @@
     <string name="key_code_transfer">Kirim kunci ke perangkat lain</string>
     <string name="key_code_transfer_subtitle">Kode 10 menit, tanpa frasa</string>
     <string name="key_code_recovery_title">Kode pemulihan</string>
-    <string name="key_code_recovery_message">Membuka kunci jika Anda lupa frasa. Simpan di luar perangkat ini (di kertas atau pengelola kata sandi); tekan lama kode untuk menyalinnya. Teldra tidak menyimpannya dan tidak akan menampilkannya lagi. Kode baru menggantikan yang lama.</string>
+    <string name="key_code_recovery_message">Membuka kunci jika Anda lupa frasa. Simpan di luar perangkat ini (di kertas atau pengelola kata sandi); tekan lama kode untuk menyalinnya. RG Drive tidak menyimpannya dan tidak akan menampilkannya lagi. Kode baru menggantikan yang lama.</string>
     <string name="key_code_transfer_title">Kirim kunci ke perangkat lain</string>
-    <string name="key_code_transfer_message">Di perangkat lain (ponsel atau PC dengan Teldra dan akun Telegram yang sama), pilih «Pulihkan tanpa frasa» dan ketik kode ini. Hanya berlaku sekali, sampai pukul %1$s.</string>
+    <string name="key_code_transfer_message">Di perangkat lain (ponsel atau PC dengan RG Drive dan akun Telegram yang sama), pilih «Pulihkan tanpa frasa» dan ketik kode ini. Hanya berlaku sekali, sampai pukul %1$s.</string>
     <string name="key_code_saved">Sudah saya simpan</string>
     <string name="key_code_cancel">Batalkan kode</string>
     <string name="key_code_close">Tutup</string>
@@ -1159,7 +1159,7 @@
     <string name="key_code_expired">Kode sudah kedaluwarsa (berlaku 10 menit). Minta kode baru di perangkat lain.</string>
     <string name="key_code_wrong">Kode ini tidak membuka kunci mana pun di disk Anda. Periksa lalu coba lagi.</string>
     <string name="key_code_cancelled">Kode dibatalkan: tidak berlaku lagi.</string>
-    <string name="disk_key_actions_title">Kunci Teldra «%1$s»</string>
+    <string name="disk_key_actions_title">Kunci RG Drive «%1$s»</string>
     <string name="disk_key_change_phrase">Ubah frasa (tanpa yang lama)</string>
     <string name="disk_key_unlock_phrase">Buka dengan frasa</string>
     <string name="disk_key_change_title">Frasa baru untuk «%1$s»</string>
@@ -1170,16 +1170,16 @@
     <string name="key_recover_title_any">Pulihkan kunci</string>
     <string name="key_recover_choose">Pilih salah satu cara berikut:</string>
     <string name="key_recover_code_title">1. Saya punya kode pemulihan</string>
-    <string name="key_recover_code_text">Kode 24 huruf dan angka yang ditampilkan Teldra saat kunci dibuat (kode 8 karakter dari «Kirim kunci ke perangkat lain» juga bisa). Tanda hubung dan spasi tidak dihitung.</string>
+    <string name="key_recover_code_text">Kode 24 huruf dan angka yang ditampilkan RG Drive saat kunci dibuat (kode 8 karakter dari «Kirim kunci ke perangkat lain» juga bisa). Tanda hubung dan spasi tidak dihitung.</string>
     <string name="key_recover_ask_title">2. Minta ke perangkat lain</string>
-    <string name="key_recover_ask_text">PC atau ponsel lain dengan Teldra, akun Telegram yang sama, dan kunci ini. Permintaan muncul di sana: terima dan kunci akan tiba di sini dengan sendirinya, tanpa mengetik apa pun.</string>
+    <string name="key_recover_ask_text">PC atau ponsel lain dengan RG Drive, akun Telegram yang sama, dan kunci ini. Permintaan muncul di sana: terima dan kunci akan tiba di sini dengan sendirinya, tanpa mengetik apa pun.</string>
     <string name="key_recover_ask_button">Minta ke perangkat lain</string>
     <string name="key_recover_none_title">3. Saya tidak punya semua ini</string>
-    <string name="key_recover_none_text">Tanpa frasa, kode pemulihan, atau perangkat lain yang memiliki kunci, file yang dienkripsi dengannya tidak bisa dibuka: Telegram maupun Teldra tidak punya salinan lain.</string>
-    <string name="key_recover_waiting">Permintaan terkirim. Buka Teldra di perangkat lain dan terima permintaan dengan kode ini. Berlaku sampai pukul %1$s.</string>
+    <string name="key_recover_none_text">Tanpa frasa, kode pemulihan, atau perangkat lain yang memiliki kunci, file yang dienkripsi dengannya tidak bisa dibuka: Telegram maupun RG Drive tidak punya salinan lain.</string>
+    <string name="key_recover_waiting">Permintaan terkirim. Buka RG Drive di perangkat lain dan terima permintaan dengan kode ini. Berlaku sampai pukul %1$s.</string>
     <string name="key_recover_cancel_request">Batalkan permintaan</string>
     <string name="key_recover_declined">Perangkat lain menolak permintaan.</string>
-    <string name="key_recover_expired">Permintaan kedaluwarsa tanpa jawaban. Pastikan Teldra terbuka di perangkat lain lalu minta lagi.</string>
+    <string name="key_recover_expired">Permintaan kedaluwarsa tanpa jawaban. Pastikan RG Drive terbuka di perangkat lain lalu minta lagi.</string>
     <string name="key_recover_failed">Jawaban dari perangkat lain tidak bisa dibuka. Minta lagi.</string>
     <string name="key_recover_received">Kunci diterima dari perangkat lain. Membaca ulang disk…</string>
     <string name="key_recover_ask_again">Minta lagi</string>
@@ -1194,7 +1194,7 @@
     <string name="key_request_sent">Kunci dikirim ke perangkat lain.</string>
     <string name="key_request_declined_here">Permintaan ditolak.</string>
     <plurals name="key_still_locked">
-        <item quantity="one">Kunci terbuka, tetapi %1$d file di disk ini masih terkunci: menggunakan kunci lain (misalnya Kunci Teldra disk ini, dengan frasa lain).</item>
-        <item quantity="other">Kunci terbuka, tetapi %1$d file di disk ini masih terkunci: menggunakan kunci lain (misalnya Kunci Teldra disk ini, dengan frasa lain).</item>
+        <item quantity="one">Kunci terbuka, tetapi %1$d file di disk ini masih terkunci: menggunakan kunci lain (misalnya Kunci RG Drive disk ini, dengan frasa lain).</item>
+        <item quantity="other">Kunci terbuka, tetapi %1$d file di disk ini masih terkunci: menggunakan kunci lain (misalnya Kunci RG Drive disk ini, dengan frasa lain).</item>
     </plurals>
 </resources>

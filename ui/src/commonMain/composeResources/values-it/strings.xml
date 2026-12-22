@@ -1,6 +1,6 @@
 <resources>
     <!-- App-wide -->
-	<string name="app_name">Teldra</string>
+	<string name="app_name">RG Drive</string>
     <string name="app_backed_up">Sincronizzato</string>
     <string name="app_drive_recreated">Il tuo drive è stato eliminato su Telegram, pertanto ne è stato creato uno nuovo e vuoto</string>
     <string name="app_no_results">Nessun risultato</string>
@@ -145,8 +145,8 @@
 
     <!-- App lock -->
     <string name="lock_no_screen_lock">Il blocco schermo non è disponibile su questo dispositivo. Sblocco in corso.</string>
-    <string name="lock_prompt_title">Sblocca Teldra</string>
-    <string name="lock_screen_title">Teldra è bloccato</string>
+    <string name="lock_prompt_title">Sblocca RG Drive</string>
+    <string name="lock_screen_title">RG Drive è bloccato</string>
     <string name="lock_too_many_attempts">Troppi tentativi. Riprova più tardi.</string>
     <string name="lock_unlock">Sblocca</string>
     <string name="session_broken_action">Accedi di nuovo</string>
@@ -175,7 +175,7 @@
     <string name="onboarding_api_id">API ID</string>
     <string name="onboarding_api_id_number">L'API ID deve essere un numero</string>
     <string name="onboarding_choose_api_dev_tools">Seleziona "API development tools" e crea un'app. Puoi usare qualsiasi nome.</string>
-    <string name="onboarding_copy_api_keys">Copia l'api_id e l'api_hash in Teldra.</string>
+    <string name="onboarding_copy_api_keys">Copia l'api_id e l'api_hash in RG Drive.</string>
     <string name="onboarding_get_api_keys">Ottieni le tue chiavi API</string>
     <string name="onboarding_my_telegram_org">my.telegram.org</string>
     <string name="onboarding_one_time_setup_keys">Configurazione una tantum. Le tue chiavi rimangono su questo dispositivo, crittografate.</string>
@@ -239,7 +239,7 @@
     <string name="onboarding_allow_media">Consenti l'accesso ai file multimediali</string>
     <string name="onboarding_files_access_covers_documents">L'accesso a tutti i file include documenti, download e le cartelle della scheda SD. Senza di esso, non è possibile eseguire il backup di tali cartelle.</string>
     <string name="onboarding_storage_access">Accesso all'archiviazione</string>
-    <string name="onboarding_teledrive_needs_media_files">Teldra necessita dell'accesso ai tuoi file multimediali e agli altri file per effettuarne il backup, e alle notifiche per mostrare l'avanzamento dei trasferimenti.</string>
+    <string name="onboarding_teledrive_needs_media_files">RG Drive necessita dell'accesso ai tuoi file multimediali e agli altri file per effettuarne il backup, e alle notifiche per mostrare l'avanzamento dei trasferimenti.</string>
 
     <!-- Onboarding: drive setup -->
     <string name="onboarding_channel_files_in_channel">%1$d file in questo canale</string>
@@ -248,7 +248,7 @@
     <string name="onboarding_drive_ready">La tua unità è pronta</string>
     <string name="onboarding_looking_for_drives">Ricerca delle unità in corso</string>
     <string name="onboarding_no_drive_yet">Impossibile creare un'unità</string>
-    <string name="onboarding_pick_drive_desc">Il tuo account dispone già di canali TeleDrive. Seleziona quello da aprire su questo dispositivo; puoi cambiarlo o aggiungerne altri nelle Impostazioni.</string>
+    <string name="onboarding_pick_drive_desc">Il tuo account dispone già di canali RG Drive. Seleziona quello da aprire su questo dispositivo; puoi cambiarlo o aggiungerne altri nelle Impostazioni.</string>
     <string name="onboarding_single_drive_desc">I file vengono salvati in questo canale privato sul tuo account. Puoi aggiungere altre unità in seguito tramite le Impostazioni.</string>
 
     <!-- Onboarding: backup setup -->
@@ -593,7 +593,7 @@
 	
 	<!-- Drives and channels -->
     <string name="channels_channel_container">contenitore del canale</string>
-    <string name="channels_create_one_teledrive_store">Creane uno e Teldra memorizzerà i tuoi file in quel canale privato.</string>
+    <string name="channels_create_one_teledrive_store">Creane uno e RG Drive memorizzerà i tuoi file in quel canale privato.</string>
     <string name="channels_creates_private_channel_account">Crea un canale privato nel tuo account. Il nome ti aiuta a distinguere i vari drive.</string>
     <string name="channels_creating_drive">Creazione del drive</string>
     <string name="channels_delete_confirm_hint">Digita %1$s per confermare</string>
@@ -645,7 +645,7 @@
     <string name="settings_rebuild_index_telegram">Ricostruisci indice da Telegram</string>
     <string name="settings_removes_session_stored_api">Rimuove la sessione e le credenziali API memorizzate</string>
     <string name="settings_restores_file_list">Ripristina l'elenco dei file dal tuo canale di archiviazione</string>
-    <string name="settings_shown_channels_private_owned">I canali visualizzati sono privati, di tua proprietà e denominati TeleDrive.</string>
+    <string name="settings_shown_channels_private_owned">I canali visualizzati sono privati, di tua proprietà e denominati RG Drive.</string>
     <string name="settings_state_connected">Connesso</string>
     <string name="settings_state_connecting">Connessione in corso</string>
     <string name="settings_state_syncing">Sincronizzazione in corso</string>
@@ -689,7 +689,7 @@
     <string name="settings_clear_cache_action">Svuota cache</string>
     <string name="settings_clear_cache_title">Svuotare la cache?</string>
     <string name="settings_download_location">Percorso di download</string>
-    <string name="settings_download_location_default">Downloads/TeleDrive</string>
+    <string name="settings_download_location_default">Downloads/RG Drive</string>
     <string name="settings_download_location_reset">Reimposta percorso di download</string>
     <string name="settings_free_up_subtitle">%1$s di file già su Telegram occupano spazio sul telefono</string>
     <string name="settings_free_up_none">Nessun file già su Telegram occupa spazio sul telefono</string>
@@ -698,7 +698,7 @@
     <string name="settings_free_up_space_started">Liberazione di spazio in background</string>
     <string name="settings_free_up_space_title">Liberare %1$s ?</string>
     <string name="settings_keep_folder_structure">Mantieni struttura delle cartelle</string>
-    <string name="settings_keep_folder_structure_summary">Ricrea le cartelle di TeleDrive durante il download. Se disattivato, i file vengono salvati direttamente nella cartella TeleDrive.</string>
+    <string name="settings_keep_folder_structure_summary">Ricrea le cartelle di RG Drive durante il download. Se disattivato, i file vengono salvati direttamente nella cartella RG Drive.</string>
     <string name="settings_delete_after_upload">Elimina la copia del telefono dopo l’invio</string>
     <string name="settings_delete_after_upload_summary">Rimuove il file dal dispositivo una volta archiviato nel canale, a condizione che l'hash corrisponda ancora. I file disponibili offline non vengono mai rimossi.</string>
     <string name="settings_gallery_previews_regenerated_browse">Le anteprime nella galleria verranno rigenerate durante la navigazione. I tuoi file non verranno toccati.</string>
@@ -716,7 +716,7 @@
     <string name="settings_encrypt_uploads">Crittografa caricamenti</string>
     <string name="settings_encryption_stays_off">La crittografia rimane disattivata finché non viene impostata una passphrase</string>
     <string name="settings_enter_passphrase_used_backing">Scrivi la frase usata quando hai creato la copia della chiave.</string>
-    <string name="settings_files_sealed_leaving_device">I file vengono cifrati con la Chiave TeleDrive prima di lasciare il telefono. Serve una frase di recupero.</string>
+    <string name="settings_files_sealed_leaving_device">I file vengono cifrati con la Chiave RG Drive prima di lasciare il telefono. Serve una frase di recupero.</string>
     <string name="settings_forgot_show_hint">Dimenticata? Mostra suggerimento</string>
     <string name="settings_hides_app_screenshots_screen">Nasconde l'app da screenshot, registrazioni dello schermo e dall'anteprima delle app recenti</string>
     <string name="settings_hint_optional">Suggerimento (opzionale)</string>
@@ -731,7 +731,7 @@
     <string name="settings_repeat_passphrase">Ripeti passphrase</string>
     <string name="settings_require_fingerprint_screen_lock">Richiedi impronta digitale o blocco schermo</string>
     <string name="settings_required_before_encrypt">Necessario per poter crittografare i caricamenti</string>
-    <string name="settings_required_encryption_key_wrapped">Serve per la crittografia. La Chiave TeleDrive è protetta da questa frase e salvata come copia nel tuo disco Telegram, così puoi aprire i file su un altro dispositivo. Telegram non vede mai la frase.</string>
+    <string name="settings_required_encryption_key_wrapped">Serve per la crittografia. La Chiave RG Drive è protetta da questa frase e salvata come copia nel tuo disco Telegram, così puoi aprire i file su un altro dispositivo. Telegram non vede mai la frase.</string>
     <string name="settings_restore_encryption_key">Ripristina chiave di crittografia</string>
     <string name="settings_save_backup">Salva copia</string>
     <string name="settings_set">Imposta</string>
@@ -765,7 +765,7 @@
     <string name="settings_color_style">Stile colore</string>
     <string name="settings_color_style_system">Segue i colori di sistema</string>
     <string name="settings_app_icon_note_android">Alcuni launcher rimuovono la scorciatoia dalla schermata Home quando l'icona cambia.</string>
-    <string name="settings_app_icon_note_desktop">Cambia l'icona della finestra e della barra delle applicazioni mentre Teldra è in esecuzione.</string>
+    <string name="settings_app_icon_note_desktop">Cambia l'icona della finestra e della barra delle applicazioni mentre RG Drive è in esecuzione.</string>
     <string name="language_system">Predefinito di sistema</string>
     <string name="language_english">Inglese</string>
     <string name="language_russian">Russo</string>
@@ -883,9 +883,9 @@
     <!-- Permissions -->
     <string name="permission_all_files_rationale">Serve per sincronizzare documenti, download e cartelle della scheda SD</string>
     <string name="permission_all_files_title">Accesso a tutti i file</string>
-    <string name="permission_battery_rationale">Consente il caricamento e la sincronizzazione anche dopo la chiusura di Teldra</string>
+    <string name="permission_battery_rationale">Consente il caricamento e la sincronizzazione anche dopo la chiusura di RG Drive</string>
     <string name="permission_battery_title">Utilizzo della batteria senza restrizioni</string>
-    <string name="permission_missing_message">Teldra non può leggere %1$s senza la tua autorizzazione.</string>
+    <string name="permission_missing_message">RG Drive non può leggere %1$s senza la tua autorizzazione.</string>
     <string name="permission_not_allowed">​​Non consentito · %1$s</string>
     <string name="permission_notifications_rationale">Mostra l'avanzamento dei trasferimenti e del backup</string>
     <string name="permission_notifications_title">Notifiche</string>
@@ -909,7 +909,7 @@
 
     <!-- About -->
     <string name="about_auto_check">Controllo automatico</string>
-    <string name="about_auto_check_summary">Cerca una nuova versione all'apertura di Teldra e una volta al giorno</string>
+    <string name="about_auto_check_summary">Cerca una nuova versione all'apertura di RG Drive e una volta al giorno</string>
     <string name="about_check_updates">Controlla aggiornamenti</string>
     <string name="about_check_updates_summary">Confronta questa versione con l'ultima disponibile</string>
     <string name="about_checking">Controllo in corso…</string>
@@ -920,7 +920,7 @@
     <string name="about_section_project">Progetto</string>
     <string name="about_section_updates">Aggiornamenti</string>
     <string name="about_source_code">Codice sorgente</string>
-    <string name="about_source_code_summary">Esplora Teldra per Android su GitHub</string>
+    <string name="about_source_code_summary">Esplora RG Drive per Android su GitHub</string>
     <string name="about_tagline">Il tuo cloud personale, archiviato in un canale Telegram privato.</string>
     <string name="about_telegram">Canale Telegram</string>
     <string name="about_telegram_summary">Annunci sulle nuove versioni e discussioni</string>
@@ -930,7 +930,7 @@
     <string name="about_update_ready">La versione %1$s è pronta per il download</string>
     <string name="about_update_title">Aggiorna alla versione %1$s</string>
     <string name="update_auto_download">Scarica gli aggiornamenti automaticamente</string>
-    <string name="update_auto_download_summary">All'apertura di Teldra la nuova versione viene scaricata e verificata in background. L'installazione chiede sempre conferma.</string>
+    <string name="update_auto_download_summary">All'apertura di RG Drive la nuova versione viene scaricata e verificata in background. L'installazione chiede sempre conferma.</string>
     <string name="update_ready">Scaricata e verificata. Pronta da installare.</string>
     <string name="update_whats_new">Novità</string>
     <string name="update_install_now">Aggiorna ora</string>
@@ -1095,7 +1095,7 @@
     <string name="home_google_drive">Google Drive</string>
     <string name="home_google_drive_subtitle">Sfoglia, riproduci e modifica i file del tuo Drive</string>
     <string name="locked_files_action">Inserisci la frase</string>
-    <string name="locked_files_subtitle">Cifrati con una Chiave Teldra di questo disco o con una chiave vecchia. Inserisci la frase per recuperare dal disco le copie delle chiavi.</string>
+    <string name="locked_files_subtitle">Cifrati con una Chiave RG Drive di questo disco o con una chiave vecchia. Inserisci la frase per recuperare dal disco le copie delle chiavi.</string>
     <string name="rebuild_index_subtitle">Tutti i file sono al sicuro su Telegram. Gli elenchi si riempiono durante la lettura.</string>
     <string name="rebuild_index_title">Ricostruzione dell'indice…</string>
     <string name="teldra_by_type">Per tipo, sui dischi attivi</string>
@@ -1132,10 +1132,10 @@
         <item quantity="one">%1$d file bloccato · tocca per inserire la frase</item>
         <item quantity="other">%1$d file bloccati · tocca per inserire la frase</item>
     </plurals>
-    <string name="disk_key_teldra">La Chiave Teldra di questo disco è su questo dispositivo</string>
-    <string name="disk_key_teledrive">Chiave TeleDrive</string>
+    <string name="disk_key_teldra">La Chiave RG Drive di questo disco è su questo dispositivo</string>
+    <string name="disk_key_teledrive">Chiave RG Drive</string>
     <string name="disk_key_unlock_title">Sblocca «%1$s»</string>
-    <string name="disk_key_unlock_message">Inserisci la frase della Chiave Teldra di questo disco (quella scelta sul PC quando hai separato la chiave). Se i file usano la Chiave TeleDrive o una chiave vecchia, va bene anche quella frase.</string>
+    <string name="disk_key_unlock_message">Inserisci la frase della Chiave RG Drive di questo disco (quella scelta sul PC quando hai separato la chiave). Se i file usano la Chiave RG Drive o una chiave vecchia, va bene anche quella frase.</string>
     <string name="key_code_use">Recupera senza la frase</string>
     <string name="key_code_use_subtitle">Codice di recupero, o chiederla a un altro dispositivo che già la possiede</string>
     <string name="key_code_recovery">Codice di recupero</string>
@@ -1143,9 +1143,9 @@
     <string name="key_code_transfer">Passa la chiave a un altro dispositivo</string>
     <string name="key_code_transfer_subtitle">Codice di 10 minuti, senza la frase</string>
     <string name="key_code_recovery_title">Codice di recupero</string>
-    <string name="key_code_recovery_message">Apre la chiave se dimentichi la frase. Conservalo fuori da questo dispositivo (su carta o in un gestore di password); tieni premuto il codice per copiarlo. Teldra non lo salva e non lo mostra più. Un nuovo codice sostituisce il precedente.</string>
+    <string name="key_code_recovery_message">Apre la chiave se dimentichi la frase. Conservalo fuori da questo dispositivo (su carta o in un gestore di password); tieni premuto il codice per copiarlo. RG Drive non lo salva e non lo mostra più. Un nuovo codice sostituisce il precedente.</string>
     <string name="key_code_transfer_title">Passa la chiave a un altro dispositivo</string>
-    <string name="key_code_transfer_message">Sull'altro dispositivo (telefono o PC con Teldra e lo stesso account Telegram), scegli «Recupera senza la frase» e scrivi questo codice. Vale una sola volta, fino alle %1$s.</string>
+    <string name="key_code_transfer_message">Sull'altro dispositivo (telefono o PC con RG Drive e lo stesso account Telegram), scegli «Recupera senza la frase» e scrivi questo codice. Vale una sola volta, fino alle %1$s.</string>
     <string name="key_code_saved">L'ho salvato</string>
     <string name="key_code_cancel">Annulla codice</string>
     <string name="key_code_close">Chiudi</string>
@@ -1158,7 +1158,7 @@
     <string name="key_code_expired">Il codice è scaduto (dura 10 minuti). Chiedine uno nuovo sull'altro dispositivo.</string>
     <string name="key_code_wrong">Questo codice non apre nessuna chiave dei tuoi dischi. Controllalo e riprova.</string>
     <string name="key_code_cancelled">Codice annullato: non vale più.</string>
-    <string name="disk_key_actions_title">Chiave Teldra di «%1$s»</string>
+    <string name="disk_key_actions_title">Chiave RG Drive di «%1$s»</string>
     <string name="disk_key_change_phrase">Cambia la frase (senza la vecchia)</string>
     <string name="disk_key_unlock_phrase">Sblocca con la frase</string>
     <string name="disk_key_change_title">Nuova frase per «%1$s»</string>
@@ -1169,16 +1169,16 @@
     <string name="key_recover_title_any">Recupera la chiave</string>
     <string name="key_recover_choose">Scegli uno di questi modi:</string>
     <string name="key_recover_code_title">1. Ho il codice di recupero</string>
-    <string name="key_recover_code_text">Il codice di 24 lettere e numeri che Teldra ha mostrato quando la chiave è stata creata (vale anche quello di 8 di «Passa la chiave a un altro dispositivo»). Trattini e spazi non contano.</string>
+    <string name="key_recover_code_text">Il codice di 24 lettere e numeri che RG Drive ha mostrato quando la chiave è stata creata (vale anche quello di 8 di «Passa la chiave a un altro dispositivo»). Trattini e spazi non contano.</string>
     <string name="key_recover_ask_title">2. Chiedi a un altro dispositivo</string>
-    <string name="key_recover_ask_text">Il PC o un altro telefono con Teldra, lo stesso account Telegram e questa chiave. Lì appare la richiesta: accettala e la chiave arriva qui da sola, senza scrivere nulla.</string>
+    <string name="key_recover_ask_text">Il PC o un altro telefono con RG Drive, lo stesso account Telegram e questa chiave. Lì appare la richiesta: accettala e la chiave arriva qui da sola, senza scrivere nulla.</string>
     <string name="key_recover_ask_button">Chiedi a un altro dispositivo</string>
     <string name="key_recover_none_title">3. Non ho niente di tutto questo</string>
-    <string name="key_recover_none_text">Senza la frase, senza il codice di recupero e senza un altro dispositivo con la chiave, i file cifrati con essa non si aprono: né Telegram né Teldra ne hanno un'altra copia.</string>
-    <string name="key_recover_waiting">Richiesta inviata. Apri Teldra sull'altro dispositivo e accetta la richiesta con questo codice. Vale fino alle %1$s.</string>
+    <string name="key_recover_none_text">Senza la frase, senza il codice di recupero e senza un altro dispositivo con la chiave, i file cifrati con essa non si aprono: né Telegram né RG Drive ne hanno un'altra copia.</string>
+    <string name="key_recover_waiting">Richiesta inviata. Apri RG Drive sull'altro dispositivo e accetta la richiesta con questo codice. Vale fino alle %1$s.</string>
     <string name="key_recover_cancel_request">Annulla richiesta</string>
     <string name="key_recover_declined">L'altro dispositivo ha rifiutato la richiesta.</string>
-    <string name="key_recover_expired">La richiesta è scaduta senza risposta. Verifica che Teldra sia aperto sull'altro dispositivo e chiedi di nuovo.</string>
+    <string name="key_recover_expired">La richiesta è scaduta senza risposta. Verifica che RG Drive sia aperto sull'altro dispositivo e chiedi di nuovo.</string>
     <string name="key_recover_failed">La risposta dell'altro dispositivo non si è aperta. Chiedi di nuovo.</string>
     <string name="key_recover_received">Chiave ricevuta dall'altro dispositivo. Rilettura del disco…</string>
     <string name="key_recover_ask_again">Chiedi di nuovo</string>
@@ -1193,8 +1193,8 @@
     <string name="key_request_sent">Chiave inviata all'altro dispositivo.</string>
     <string name="key_request_declined_here">Richiesta rifiutata.</string>
     <plurals name="key_still_locked">
-        <item quantity="one">La chiave si è aperta, ma %1$d file di questo disco resta bloccato: usa un'altra chiave (ad esempio la Chiave Teldra del disco, con un'altra frase).</item>
-        <item quantity="other">La chiave si è aperta, ma %1$d file di questo disco restano bloccati: usano un'altra chiave (ad esempio la Chiave Teldra del disco, con un'altra frase).</item>
+        <item quantity="one">La chiave si è aperta, ma %1$d file di questo disco resta bloccato: usa un'altra chiave (ad esempio la Chiave RG Drive del disco, con un'altra frase).</item>
+        <item quantity="other">La chiave si è aperta, ma %1$d file di questo disco restano bloccati: usano un'altra chiave (ad esempio la Chiave RG Drive del disco, con un'altra frase).</item>
     </plurals>
 </resources>
 	
