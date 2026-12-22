@@ -1,0 +1,159 @@
+name: APK
+
+# Compila o APK do Teldra para Android em cada envio para o main (ou à mão,
+# em Actions > APK > Run workflow). Só Android: os trabalhos de Windows, Linux
+# e macOS do TeleDrive original foram retirados para não gastar minutos.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - LICENSE
+      - NOTICE
+      - website/**
+  workflow_dispatch:
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write          # para publicar o APK como release
+    env:
+      TELDRA_KS: ${{ secrets.TELDRA_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Testes
+        run: ./gradlew testDebugUnitTest
+
+      # Sincronização com a base de dados real (só existem no alvo desktop): cópias off-line e notas.
+      - name: Testes da sincronização (off-line e notas)
+        run: ./gradlew :shared:desktopTest --tests '*OfflineRefreshSyncTest' --tests '*NoteEditSyncTest'
+
+      - name: Descodificador de áudio FFmpeg
+        uses: ./.github/actions/build-ffmpeg-decoder
+
+      # Só há um APK: o build release assinado com a chave própria do Teldra, guardada
+      # nos Secrets do repositório (TELDRA_KEYSTORE_BASE64, TELDRA_KEYSTORE_PASSWORD,
+      # TELDRA_KEY_ALIAS). É o mesmo que se testa e o que se publica (16/12, decisão do Bruno).
+      - name: Compilar o APK (chave própria)
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/teldra-release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.TELDRA_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.TELDRA_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.TELDRA_KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$TELDRA_KS" || { echo "Faltam os Secrets da chave de assinatura"; exit 1; }
+          echo "$TELDRA_KS" | base64 -d > "$KEYSTORE_FILE"
+          ./gradlew :android:assembleRelease -PwithFfmpegDecoder -PsplitAbis=false -Pabi=arm64-v8a
+          rm -f "$KEYSTORE_FILE"
+          cp "$(ls android/build/outputs/apk/release/*-release.apk | head -1)" Teldra-Android.apk
+
+      # Release em RASCUNHO (não pública): só o dono do repositório a vê e descarrega.
+      # O APK público vai à mão para as releases vX.Y.Z do Teldra e deste repositório.
+      # Fica só o rascunho mais recente.
+      - name: Guardar o APK num rascunho de release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="apk-${{ github.run_number }}"
+          MSG="$(git log -1 --format=%s ${{ github.sha }})"
+          gh release create "$TAG" Teldra-Android.apk --draft --target "${{ github.sha }}" \
+            --title "Teldra Android — compilação ${{ github.run_number }}" \
+            --notes "Compilação interna (rascunho). Commit ${GITHUB_SHA::7}: ${MSG}"
+          # Só fica o rascunho desta compilação: apaga os rascunhos apk-* antigos (por id,
+          # porque os rascunhos não têm tag). As releases publicadas nunca são tocadas.
+          gh api "repos/${{ github.repository }}/releases?per_page=100" \
+            --jq ".[] | select(.draft and (.tag_name | startswith(\"apk-\")) and .tag_name != \"$TAG\") | .id" | \
+            while read -r id; do gh api -X DELETE "repos/${{ github.repository }}/releases/$id" || true; done
+
+  # Emulador Android (sem conta do Telegram): instala a app, toca músicas de
+  # teste pelo leitor real e guarda capturas de ecrã no artefacto «Teldra-emulador».
+  emulador:
+    name: Emulador
+    # Só à mão (Actions > APK > Run workflow): corria em cada envio, gastava ~11 min e o único teste
+    # (leitor de música) falhava desde 13/12 sem ninguém precisar dele (15/12).
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write          # para publicar as capturas como release
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Libertar espaço em disco (o emulador precisa de vários GB)
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost \
+            /opt/hostedtoolcache/CodeQL /usr/local/lib/node_modules /usr/share/swift \
+            /usr/local/share/powershell /usr/local/share/chromium /opt/microsoft || true
+          sudo docker image prune --all --force || true
+          df -h /
+
+      - name: Ativar KVM
+        run: |
+          ls -l /dev/kvm || echo "Sem /dev/kvm" 
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Compilar a app e os testes
+        run: ./gradlew :android:assembleDebug :android:assembleDebugAndroidTest -PsplitAbis=false -Pabi=x86_64
+
+      - name: Parar o Gradle (liberta memória para o emulador)
+        run: ./gradlew --stop || true
+
+      - name: Testar no emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: aosp_atd
+          ram-size: 3072M
+          emulator-boot-timeout: 900
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash .github/scripts/teste-emulador.sh
+
+      # Capturas soltas num rascunho de release (capturas-<run>, não público), para se verem sem descarregar o artefacto.
+      - name: Publicar as capturas
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          files=(emulador/capturas/*.png)
+          [ ${#files[@]} -gt 0 ] || exit 0
+          TAG="capturas-${{ github.run_number }}"
+          gh release create "$TAG" "${files[@]}" --target "${{ github.sha }}" --draft \
+            --title "Capturas do emulador #${{ github.run_number }}" --notes "Capturas da interface tiradas no emulador." || true
+          gh api "repos/${{ github.repository }}/releases?per_page=100" \
+            --jq ".[] | select(.draft and (.tag_name | startswith(\"capturas-\")) and .tag_name != \"$TAG\") | .id" | \
+            while read -r id; do gh api -X DELETE "repos/${{ github.repository }}/releases/$id" || true; done
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Teldra-emulador
+          path: emulador/
+          if-no-files-found: warn

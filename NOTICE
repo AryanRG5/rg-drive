@@ -1,0 +1,19 @@
+Teldra for Android
+Copyright 2026 Bruno Bento
+
+This product is derived from TeleDrive (https://github.com/Mahmud0808/TeleDrive),
+Copyright Mahmud0808 (DrDisagree), licensed under the Apache License, Version 2.0.
+The license text is in the LICENSE file.
+
+Main changes from TeleDrive (the full list is in the git history, starting
+with the commit "Teldra: nome, ícone e identificador próprios"):
+- app name "Teldra", its own icon and the application id
+  io.github.brunoricardobento.teldra, so it installs next to TeleDrive;
+- encryption and drive formats compatible with Teldra for Windows and Linux;
+- music player, VLC-based video player, gallery and casting to TVs;
+- Google Drive support, several Telegram drives and a Telegram proxy;
+- reworked settings, translations and an in-app update check;
+- Android-only builds, signed with Teldra's own key.
+
+"TeleDrive" is the name of the original project. Teldra is not affiliated
+with or endorsed by its author.
