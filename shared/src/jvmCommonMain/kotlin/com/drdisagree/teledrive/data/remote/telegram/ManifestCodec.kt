@@ -1,6 +1,7 @@
 package com.drdisagree.teledrive.data.remote.telegram
 
 import com.drdisagree.teledrive.core.crypto.KeyRing
+import com.drdisagree.teledrive.core.telegram.DriveCategories
 import kotlin.io.encoding.Base64
 import com.drdisagree.teledrive.core.crypto.CryptoKeys
 import com.drdisagree.teledrive.core.crypto.StreamCrypto
@@ -27,7 +28,7 @@ class ManifestCodec(
      * [chatId]: o disco onde a legenda fica. Num disco com chave do TeleDrive 1.8 (restaurada de
      * «#drivekey») a legenda sai em «tdk1:» com essa chave, como no PC e no TeleDrive 1.8.
      */
-    fun encode(manifest: RemoteFileManifest, encrypt: Boolean, chatId: Long? = null): String {
+    fun encode(manifest: RemoteFileManifest, encrypt: Boolean, chatId: Long? = null, keepManifest: Boolean = false): String {
         val fields = json.encodeToJsonElement(RemoteFileManifest.serializer(), manifest).jsonObject
         val payload = json.encodeToString(
             JsonObject.serializer(),
@@ -43,14 +44,16 @@ class ManifestCodec(
             PREFIX_ENCRYPTED + Base64.encode(
                 streamCrypto.encryptBytes(key, payload.toByteArray(Charsets.UTF_8))
             )
+        } else if (keepManifest) {
+            // Sirf split parts: dobara jorne ke liye manifest zaroori hai.
+            PREFIX_PLAIN + payload
         } else {
-            // RG Drive clean caption: readable header, metadata on last line.
-            val sizeKb = manifest.sizeBytes / 1024
-            val folder = manifest.folderPath.ifEmpty { "Root" }
+            // RG Drive: caption me sirf folder (category/topic) aur date, koi code text nahi.
+            val folder = DriveCategories.nameFor(manifest.name, manifest.mimeType)
             val dateTime = java.time.Instant.ofEpochMilli(manifest.createdAt)
                 .atZone(java.time.ZoneId.of("Asia/Karachi"))
                 .format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a"))
-            "📄 " + manifest.name + "\n📁 " + folder + " · " + sizeKb + " KB\n🕐 " + dateTime + "\n" + PREFIX_PLAIN + payload
+            "📁 " + folder + "\n🕐 " + dateTime
         }
     }
 

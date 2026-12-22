@@ -71,7 +71,8 @@ android {
         }
         create("review") {
             initWith(getByName("release"))
-            signingConfig = signingConfigs.getByName("debug")
+            // RG Drive: permanent keystore ho to usi se sign, taake update upar lag jaye
+            signingConfig = signingConfigs.getByName(if (ciKeystore != null) "release" else "debug")
             matchingFallbacks += listOf("release")
         }
     }

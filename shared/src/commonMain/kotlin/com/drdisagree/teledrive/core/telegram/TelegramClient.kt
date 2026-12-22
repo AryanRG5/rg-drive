@@ -99,7 +99,9 @@ interface TelegramClient {
         fileName: String,
         mimeType: String,
         caption: String,
-        thumbnailPath: String? = null
+        thumbnailPath: String? = null,
+        /** RG Drive: forum group me is naam ke topic me bhejo; channel par ignore. */
+        topicName: String? = null
     ): Flow<TelegramUploadEvent>
 
     /** Telegram stores one copy server side, so this costs no upload bandwidth. */
@@ -108,7 +110,8 @@ interface TelegramClient {
         remoteFileId: String,
         fileName: String,
         mimeType: String,
-        caption: String
+        caption: String,
+        topicName: String? = null
     ): RemoteDocument
 
     /** Cancelling the collection cancels the download. */

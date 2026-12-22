@@ -500,15 +500,16 @@ class TdLibTelegramClient(
             val chat = send(
                 TdApi.CreateNewSupergroupChat(
                     STORAGE_CHAT_TITLE,
-                    false,
                     true,
+                    false,
                     STORAGE_CHAT_MARKER,
                     null,
                     0,
                     false
                 )
             )
-            SafeLog.d(TAG, "Created a new storage channel")
+            SafeLog.d(TAG, "Created a new storage group")
+            ensureCategoryTopics(chat.id)
             chat.id
         }
 
@@ -518,15 +519,16 @@ class TdLibTelegramClient(
         val chat = send(
             TdApi.CreateNewSupergroupChat(
                 title,
-                false,
                 true,
+                false,
                 STORAGE_CHAT_MARKER,
                 null,
                 0,
                 false
             )
         )
-        SafeLog.d(TAG, "Created an additional storage channel")
+        ensureCategoryTopics(chat.id)
+        SafeLog.d(TAG, "Created an additional storage group")
         return StorageChannel(chatId = chat.id, title = title, documentCount = 0)
     }
 
@@ -743,7 +745,6 @@ class TdLibTelegramClient(
             runCatching {
                 val chat = send<TdApi.Chat>(TdApi.GetChat(chatId))
                 val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatching null
-                if (!type.isChannel) return@runCatching null
                 if (!isOwnPrivateChannel(type.supergroupId)) return@runCatching null
                 if (!isDriveTitle(chat.title) && !hasStorageMarker(type.supergroupId)) {
                     return@runCatching null
@@ -781,7 +782,6 @@ class TdLibTelegramClient(
         val chat = send(TdApi.GetChat(chatId))
         SafeLog.d(TAG, "Validating stored storage chat")
         val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatching false
-        if (!type.isChannel) return@runCatching false
         val fullInfo = send(TdApi.GetSupergroupFullInfo(type.supergroupId))
         if (fullInfo.description.contains(STORAGE_CHAT_MARKER)) return@runCatching true
         if (!isDriveTitle(chat.title)) return@runCatching false
@@ -844,7 +844,7 @@ class TdLibTelegramClient(
             runCatching {
                 val chat = send(TdApi.GetChat(chatId))
                 val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatching null
-                if (!type.isChannel || chat.title != STORAGE_CHAT_TITLE) {
+                if (chat.title != STORAGE_CHAT_TITLE) {
                     null
                 } else {
                     chatId to type.supergroupId
@@ -896,7 +896,6 @@ class TdLibTelegramClient(
                 val chat = send(TdApi.GetChat(chatId))
                 if (chat.title != STORAGE_CHAT_TITLE) return@runCatching null
                 val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatching null
-                if (!type.isChannel) return@runCatching null
                 if (!isOwnPrivateChannel(type.supergroupId)) return@runCatching null
                 val fullInfo = send(TdApi.GetSupergroupFullInfo(type.supergroupId))
                 writeMarker(chatId, fullInfo.description)
@@ -908,13 +907,165 @@ class TdLibTelegramClient(
         return null
     }
 
+
+    // ---- RG Drive topics (group + categories) ----
+    // TDLib version ke hisaab se topic API ki shaklein badalti hain, is liye reflection:
+    // jo constructor/field maujood ho wahi istemal hota hai, build nahi tootta.
+    private val topicMutex = Mutex()
+    private val topicIdByName = mutableMapOf<Long, MutableMap<String, Long>>()
+    private val topicNameById = mutableMapOf<Long, Map<Long, String>>()
+
+    private fun tdClass(name: String): Class<*> =
+        Class.forName("org.drinkless.tdlib.TdApi\$$name")
+
+    private fun Any?.fieldLong(name: String): Long? = runCatching {
+        val f = this!!.javaClass.getField(name)
+        (f.get(this) as? Number)?.toLong()
+    }.getOrNull()
+
+    private fun Any?.fieldString(name: String): String? = runCatching {
+        this!!.javaClass.getField(name).get(this) as? String
+    }.getOrNull()
+
+    /** (name, idForMessageTopicForum) list; khaali agar chat forum group nahi. */
+    private suspend fun forumTopics(chatId: Long): List<Pair<String, Long>> {
+        val chat = runCatching { send<TdApi.Chat>(TdApi.GetChat(chatId)) }.getOrNull()
+            ?: return emptyList()
+        val type = chat.type as? TdApi.ChatTypeSupergroup ?: return emptyList()
+        if (type.isChannel) return emptyList()
+        val function = runCatching {
+            val cls = tdClass("GetForumTopics")
+            val ctor = cls.constructors.maxByOrNull { it.parameterCount }!!
+            // limit aakhri int hai (100); baqi ints offset hain (0), pehla long chatId
+            val lastInt = ctor.parameterTypes.indexOfLast { it == Integer.TYPE }
+            var seenLong = false
+            val args = ctor.parameterTypes.mapIndexed { i, t ->
+                when {
+                    t == java.lang.Long.TYPE -> if (!seenLong) { seenLong = true; chatId } else 0L
+                    t == String::class.java -> ""
+                    t == Integer.TYPE -> if (i == lastInt) 100 else 0
+                    t == java.lang.Boolean.TYPE -> false
+                    else -> null
+                }
+            }.toTypedArray()
+            @Suppress("UNCHECKED_CAST")
+            ctor.newInstance(*args) as TdApi.Function<TdApi.Object>
+        }.getOrNull() ?: return emptyList()
+        val result = runCatching { send(function) }.getOrNull() ?: return emptyList()
+        val topics = runCatching {
+            result.javaClass.getField("topics").get(result) as? Array<*>
+        }.getOrNull() ?: return emptyList()
+        val forumIdIsInt = runCatching {
+            tdClass("MessageTopicForum").constructors.first().parameterTypes[0] == Integer.TYPE
+        }.getOrDefault(false)
+        return topics.mapNotNull { topic ->
+            val info = runCatching {
+                topic!!.javaClass.getField("info").get(topic)
+            }.getOrNull() ?: topic
+            val name = info.fieldString("name") ?: return@mapNotNull null
+            val id = if (forumIdIsInt) {
+                info.fieldLong("forumTopicId") ?: info.fieldLong("messageThreadId")
+            } else {
+                info.fieldLong("messageThreadId") ?: info.fieldLong("forumTopicId")
+            } ?: return@mapNotNull null
+            name to id
+        }
+    }
+
+    private suspend fun topicNames(chatId: Long): Map<Long, String> {
+        topicNameById[chatId]?.let { return it }
+        val topics = forumTopics(chatId)
+        if (topics.isEmpty()) return emptyMap()
+        // message.topicId dono shaklon me aa sakta hai; dono id naam se jor do
+        val map = topics.associate { (name, id) -> id to name }
+        topicNameById[chatId] = map
+        topicIdByName.getOrPut(chatId) { mutableMapOf() }
+            .putAll(topics.associate { (name, id) -> name to id })
+        return map
+    }
+
+    private fun TdApi.Message.messageTopicId(): Long? = runCatching {
+        val topic = javaClass.getField("topicId").get(this) ?: return null
+        topic.fieldLong("forumTopicId") ?: topic.fieldLong("messageThreadId")
+    }.getOrNull()
+
+    private suspend fun createTopic(chatId: Long, name: String): Long? {
+        val function = runCatching {
+            val cls = tdClass("CreateForumTopic")
+            val ctor = cls.constructors.maxByOrNull { it.parameterCount }!!
+            val args = ctor.parameterTypes.map { t ->
+                when {
+                    t == java.lang.Long.TYPE -> chatId
+                    t == String::class.java -> name
+                    t == Integer.TYPE -> 0x6FB9F0
+                    t == java.lang.Boolean.TYPE -> false
+                    t.simpleName == "ForumTopicIcon" -> {
+                        val iconCtor = t.constructors.maxByOrNull { it.parameterCount }!!
+                        iconCtor.newInstance(
+                            *iconCtor.parameterTypes.map { p ->
+                                if (p == Integer.TYPE) 0x6FB9F0 else 0L
+                            }.toTypedArray()
+                        )
+                    }
+                    else -> null
+                }
+            }.toTypedArray()
+            @Suppress("UNCHECKED_CAST")
+            ctor.newInstance(*args) as TdApi.Function<TdApi.Object>
+        }.getOrNull() ?: return null
+        runCatching { paced { send(function) } }
+            .onFailure { SafeLog.w(TAG, "Topic create failed $name: ${it.message}") }
+        return forumTopics(chatId).firstOrNull { it.first == name }?.second
+    }
+
+    private suspend fun ensureCategoryTopics(chatId: Long) {
+        runCatching {
+            topicMutex.withLock {
+                val existing = forumTopics(chatId).map { it.first }.toSet()
+                for (name in com.drdisagree.teledrive.core.telegram.DriveCategories.ALL) {
+                    if (name !in existing) createTopic(chatId, name)
+                }
+                topicNameById.remove(chatId)
+                topicNames(chatId)
+            }
+        }.onFailure { SafeLog.w(TAG, "ensureCategoryTopics failed: ${it.message}") }
+    }
+
+    /** Forum group ho to topic, warna (purani channel drive) null. */
+    private suspend fun topicFor(chatId: Long, name: String): TdApi.MessageTopic? {
+        val id = topicMutex.withLock {
+            topicIdByName[chatId]?.get(name)?.let { return@withLock it }
+            val topics = forumTopics(chatId)
+            if (topics.isEmpty()) {
+                // forum hai hi nahi ya topics nahi bane: pehle categories banao
+                val chat = runCatching { send<TdApi.Chat>(TdApi.GetChat(chatId)) }.getOrNull()
+                val type = chat?.type as? TdApi.ChatTypeSupergroup
+                if (type == null || type.isChannel) return@withLock null
+            }
+            val found = topics.firstOrNull { it.first == name }?.second
+                ?: createTopic(chatId, name)
+            if (found != null) {
+                topicIdByName.getOrPut(chatId) { mutableMapOf() }[name] = found
+                topicNameById.remove(chatId)
+            }
+            found
+        } ?: return null
+        return runCatching {
+            val cls = tdClass("MessageTopicForum")
+            val ctor = cls.constructors.first()
+            val arg: Any = if (ctor.parameterTypes[0] == Integer.TYPE) id.toInt() else id
+            ctor.newInstance(arg) as TdApi.MessageTopic
+        }.getOrNull()
+    }
+
     override fun uploadDocument(
         chatId: Long,
         localPath: String,
         fileName: String,
         mimeType: String,
         caption: String,
-        thumbnailPath: String?
+        thumbnailPath: String?,
+        topicName: String?
     ): Flow<TelegramUploadEvent> = callbackFlow<TelegramUploadEvent> {
         val thumbnail = thumbnailPath?.let {
             TdApi.InputThumbnail(TdApi.InputFileLocal(it), THUMBNAIL_EDGE, THUMBNAIL_EDGE)
@@ -979,8 +1130,9 @@ class TdLibTelegramClient(
         }
 
         subscribed.await()
+        val topic = topicName?.let { runCatching { topicFor(chatId, it) }.getOrNull() }
         val pending: TdApi.Message =
-            paced { send(TdApi.SendMessage(chatId, null, null, null, null, content)) }
+            paced { send(TdApi.SendMessage(chatId, topic, null, null, null, content)) }
         sentMessageId = pending.id
         pendingFile.complete((pending.content as? TdApi.MessageDocument)?.document?.document?.id)
         pendingMessageId.complete(pending.id)
@@ -1032,7 +1184,8 @@ class TdLibTelegramClient(
         remoteFileId: String,
         fileName: String,
         mimeType: String,
-        caption: String
+        caption: String,
+        topicName: String?
     ): RemoteDocument {
         val content = TdApi.InputMessageDocument(
             TdApi.InputFileRemote(remoteFileId),
@@ -1056,8 +1209,9 @@ class TdLibTelegramClient(
                 }
             }
             subscribed.await()
+            val topic = topicName?.let { runCatching { topicFor(chatId, it) }.getOrNull() }
             val pending: TdApi.Message =
-                paced { send(TdApi.SendMessage(chatId, null, null, null, null, content)) }
+                paced { send(TdApi.SendMessage(chatId, topic, null, null, null, content)) }
             pendingMessageId.complete(pending.id)
             outcome.await() ?: pending
         }
@@ -1238,7 +1392,8 @@ class TdLibTelegramClient(
             found = searchMessages(chatId, fromMessageId, limit)
         }
 
-        val documents = found.messages.mapNotNull { it.toRemoteDocument() }
+        val topicNames = runCatching { topicNames(chatId) }.getOrDefault(emptyMap())
+        val documents = found.messages.mapNotNull { it.toRemoteDocument(topicNames) }
         val oldest = found.messages.lastOrNull()?.id ?: 0L
         SafeLog.d(
             TAG,
@@ -1274,8 +1429,10 @@ class TdLibTelegramClient(
     )
 
     override suspend fun getDocument(chatId: Long, messageId: Long): RemoteDocument? =
-        runCatching { send(TdApi.GetMessage(chatId, messageId)).toRemoteDocument() }
-            .getOrNull()
+        runCatching {
+            val names = runCatching { topicNames(chatId) }.getOrDefault(emptyMap())
+            send(TdApi.GetMessage(chatId, messageId)).toRemoteDocument(names)
+        }.getOrNull()
 
     override suspend fun editCaption(chatId: Long, messageId: Long, caption: String) {
         ownWrites.wroteCaption(messageId, caption)
@@ -1378,13 +1535,14 @@ class TdLibTelegramClient(
         downloadedPrefixSize = local?.downloadedPrefixSize ?: 0
     )
 
-    private fun TdApi.Message.toRemoteDocument(): RemoteDocument? = when (val body = content) {
+    private fun TdApi.Message.toRemoteDocument(topicNames: Map<Long, String> = emptyMap()): RemoteDocument? = when (val body = content) {
         is TdApi.MessageDocument -> remoteDocument(
             file = body.document.document,
             fileName = body.document.fileName,
             mimeType = body.document.mimeType,
             caption = body.caption?.text.orEmpty(),
-            miniThumbnail = body.document.minithumbnail?.data
+            miniThumbnail = body.document.minithumbnail?.data,
+            topicNames = topicNames
         )
 
         is TdApi.MessageAudio -> remoteDocument(
@@ -1392,7 +1550,8 @@ class TdLibTelegramClient(
             fileName = body.audio.fileName,
             mimeType = body.audio.mimeType,
             caption = body.caption?.text.orEmpty(),
-            miniThumbnail = body.audio.albumCoverMinithumbnail?.data
+            miniThumbnail = body.audio.albumCoverMinithumbnail?.data,
+            topicNames = topicNames
         )
 
         is TdApi.MessageVideo -> remoteDocument(
@@ -1400,7 +1559,8 @@ class TdLibTelegramClient(
             fileName = body.video.fileName,
             mimeType = body.video.mimeType,
             caption = body.caption?.text.orEmpty(),
-            miniThumbnail = body.video.minithumbnail?.data
+            miniThumbnail = body.video.minithumbnail?.data,
+            topicNames = topicNames
         )
 
         is TdApi.MessagePhoto -> body.photo.sizes.maxByOrNull { it.photo.size }?.let { size ->
@@ -1409,7 +1569,8 @@ class TdLibTelegramClient(
                 fileName = "photo_$id.jpg",
                 mimeType = "image/jpeg",
                 caption = body.caption?.text.orEmpty(),
-                miniThumbnail = body.photo.minithumbnail?.data
+                miniThumbnail = body.photo.minithumbnail?.data,
+                topicNames = topicNames
             )
         }
 
@@ -1421,7 +1582,8 @@ class TdLibTelegramClient(
         fileName: String,
         mimeType: String,
         caption: String,
-        miniThumbnail: ByteArray?
+        miniThumbnail: ByteArray?,
+        topicNames: Map<Long, String> = emptyMap()
     ): RemoteDocument? {
         val remote = file.remote ?: return null
         if (remote.id.isNullOrEmpty()) return null
@@ -1435,7 +1597,8 @@ class TdLibTelegramClient(
             sizeBytes = file.size,
             caption = caption,
             dateSeconds = date,
-            miniThumbnail = miniThumbnail
+            miniThumbnail = miniThumbnail,
+            topicName = messageTopicId()?.let { topicNames[it] }
         )
     }
 

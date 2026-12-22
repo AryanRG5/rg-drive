@@ -11,7 +11,9 @@ data class RemoteDocument(
     val sizeBytes: Long,
     val caption: String,
     val dateSeconds: Int,
-    val miniThumbnail: ByteArray? = null
+    val miniThumbnail: ByteArray? = null,
+    /** RG Drive: topic/category ka naam, agar file kisi topic me hai. */
+    val topicName: String? = null
 ) {
     override fun equals(other: Any?): Boolean =
         other is RemoteDocument && other.chatId == chatId && other.messageId == messageId

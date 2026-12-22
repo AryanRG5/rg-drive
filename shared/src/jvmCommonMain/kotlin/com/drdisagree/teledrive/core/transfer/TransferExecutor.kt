@@ -13,6 +13,7 @@ import com.drdisagree.teledrive.core.files.Hashing
 import com.drdisagree.teledrive.core.files.LocalCopyDeleter
 import com.drdisagree.teledrive.core.files.PartialDownload
 import com.drdisagree.teledrive.core.media.ThumbnailStore
+import com.drdisagree.teledrive.core.telegram.DriveCategories
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramDownloadEvent
 import com.drdisagree.teledrive.core.telegram.TelegramException
@@ -223,7 +224,8 @@ class TransferExecutor(
                 fileName = uploadName,
                 mimeType = if (encrypt) "application/octet-stream" else entity.mimeType,
                 caption = caption,
-                thumbnailPath = previewPath
+                thumbnailPath = previewPath,
+                topicName = DriveCategories.nameFor(entity.name, entity.mimeType)
             ).failWhenIdle(messages.uploadStalled).collect { event ->
                 currentCoroutineContext().ensureActive()
                 when (event) {

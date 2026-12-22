@@ -536,7 +536,17 @@ class SyncRepositoryImpl(
             local != null && choice.keepsLocal { it.folderId } ->
                 local.folderId ?: local.preTrashFolderId
 
-            manifest == null -> existing?.folderId
+            manifest == null -> existing?.folderId ?: run {
+                // RG Drive topics mode: folder = topic, warna caption ki 📁 line.
+                val topicFolder = document.topicName
+                    ?: document.caption.lineSequence()
+                        .firstOrNull { it.startsWith("📁 ") }
+                        ?.removePrefix("📁 ")?.trim()?.takeIf { it.isNotEmpty() }
+                topicFolder?.let {
+                    folderPathResolver.resolveExisting(it, document.chatId)
+                        ?: folderPathResolver.resolveOrCreate(it, null, chatId = document.chatId)
+                }
+            }
             laterPart -> manifest.folderId?.takeIf {
                 folderPathResolver.exists(it, document.chatId)
             }
