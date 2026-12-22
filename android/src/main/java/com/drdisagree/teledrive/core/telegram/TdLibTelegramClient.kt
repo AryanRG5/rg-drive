@@ -507,8 +507,8 @@ class TdLibTelegramClient(
             val chat = send(
                 TdApi.CreateNewSupergroupChat(
                     STORAGE_CHAT_TITLE,
-                    false,
-                    true,
+                    true, // isForum: topics wala group
+                    false, // isChannel: channel NAHI
                     STORAGE_CHAT_MARKER,
                     null,
                     0,
@@ -526,8 +526,8 @@ class TdLibTelegramClient(
         val chat = send(
             TdApi.CreateNewSupergroupChat(
                 title,
-                false,
-                true,
+                true, // isForum: topics wala group
+                false, // isChannel: channel NAHI
                 STORAGE_CHAT_MARKER,
                 null,
                 0,
