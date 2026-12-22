@@ -73,7 +73,12 @@ class DecideBackupActionUseCase(
             // documents / sheets / slides / web
             "pdf", "doc", "docx", "txt", "rtf", "odt", "md",
             "xls", "xlsx", "csv", "ods", "ppt", "pptx", "odp",
-            "html", "htm"
+            "html", "htm",
+            // web / dev files and fonts (never .crypt*, .db/.sqlite, .nomedia, .thumbdata)
+            "css", "js", "json", "xml", "php", "ts", "tsx", "jsx",
+            "py", "java", "kt", "kts", "c", "cpp", "h", "cs", "go", "rs",
+            "rb", "swift", "sh", "yml", "yaml", "toml", "sql",
+            "woff", "woff2", "ttf", "otf", "eot"
         )
     }
 }
