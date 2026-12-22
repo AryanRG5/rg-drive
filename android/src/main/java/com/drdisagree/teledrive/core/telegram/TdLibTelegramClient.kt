@@ -507,8 +507,8 @@ class TdLibTelegramClient(
             val chat = send(
                 TdApi.CreateNewSupergroupChat(
                     STORAGE_CHAT_TITLE,
-                    true,
                     false,
+                    true,
                     STORAGE_CHAT_MARKER,
                     null,
                     0,
@@ -526,8 +526,8 @@ class TdLibTelegramClient(
         val chat = send(
             TdApi.CreateNewSupergroupChat(
                 title,
-                true,
                 false,
+                true,
                 STORAGE_CHAT_MARKER,
                 null,
                 0,
@@ -755,10 +755,11 @@ class TdLibTelegramClient(
                 if (!isOwnPrivateChannel(type.supergroupId)) return@runCatching null
                 // RG Drive: maujooda topics wala group (jese "Cloud Data Storage") bhi
                 // drive ke tor par chuna ja sakta hai, agar us me categories/topics hon.
-                val isTopicsGroup = !type.isChannel &&
-                    runCatching { forumTopics(chatId).size >= 2 }.getOrDefault(false)
+                // RG Drive: apne private groups hamesha drive list me dikhao,
+                // chahe naam kuch bhi ho ya topics abhi na bane hon.
+                val isOwnGroup = !type.isChannel
                 if (!isDriveTitle(chat.title) && !hasStorageMarker(type.supergroupId) &&
-                    !isTopicsGroup
+                    !isOwnGroup
                 ) {
                     return@runCatching null
                 }
