@@ -83,7 +83,11 @@ internal fun TeldraDisksAndTypes(
         Column {
             Label(stringResource(Res.string.teldra_disks))
             val cards = buildList<@Composable (Modifier) -> Unit> {
-                channels.forEach { ch ->
+                // RG Drive: front/home par sirf active drive (jis me data hai) show ho;
+                // baaki drives sirf Settings -> Telegram drives list me milen.
+                val shownChannels = channels.filter { it.isActive }
+                    .ifEmpty { listOfNotNull(channels.maxByOrNull { it.storedBytes }) }
+                shownChannels.forEach { ch ->
                     add { m ->
                         DiskCard(
                             name = ch.displayName,
@@ -105,7 +109,8 @@ internal fun TeldraDisksAndTypes(
                         )
                     }
                 }
-                add { m ->
+                // Google Drive card bhi sirf tab, jab connected ho (data wala drive).
+                if (driveOn) add { m ->
                     val q = quota
                     DiskCard(
                         name = stringResource(Res.string.teldra_disk_drive),
