@@ -170,7 +170,10 @@ class HomeViewModel(
                 prefs.showArchivedFiles,
                 prefs.showHiddenFiles,
                 prefs.showRecentFiles,
-                BackupGate.hold(prefs, network, charging)
+                BackupGate.hold(
+                    prefs, network, charging,
+                    java.time.LocalTime.now().let { it.hour * 60 + it.minute }
+                )
             )
         }
     ) { countsWithStorage, recents, favorites, activeTransfers, misc ->

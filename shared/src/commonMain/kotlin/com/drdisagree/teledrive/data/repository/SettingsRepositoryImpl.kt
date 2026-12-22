@@ -109,6 +109,12 @@ class SettingsRepositoryImpl(
                 ?: defaults.backupChargingOnly,
             backupIntervalHours = this[PreferenceKeys.BACKUP_INTERVAL_HOURS]
                 ?: defaults.backupIntervalHours,
+            backupScheduleEnabled = this[PreferenceKeys.BACKUP_SCHEDULE_ENABLED]
+                ?: defaults.backupScheduleEnabled,
+            backupWindowStartMinutes = this[PreferenceKeys.BACKUP_WINDOW_START_MINUTES]
+                ?: defaults.backupWindowStartMinutes,
+            backupWindowEndMinutes = this[PreferenceKeys.BACKUP_WINDOW_END_MINUTES]
+                ?: defaults.backupWindowEndMinutes,
             backupMaxFileSizeMb = this[PreferenceKeys.BACKUP_MAX_FILE_SIZE_MB]
                 ?: defaults.backupMaxFileSizeMb,
             maxCacheSizeMb = this[PreferenceKeys.MAX_CACHE_SIZE_MB] ?: defaults.maxCacheSizeMb,
@@ -226,6 +232,9 @@ class SettingsRepositoryImpl(
         this[PreferenceKeys.KEEP_FOLDER_STRUCTURE] = prefs.keepFolderStructure
         this[PreferenceKeys.BACKUP_CHARGING_ONLY] = prefs.backupChargingOnly
         this[PreferenceKeys.BACKUP_INTERVAL_HOURS] = prefs.backupIntervalHours
+        this[PreferenceKeys.BACKUP_SCHEDULE_ENABLED] = prefs.backupScheduleEnabled
+        this[PreferenceKeys.BACKUP_WINDOW_START_MINUTES] = prefs.backupWindowStartMinutes
+        this[PreferenceKeys.BACKUP_WINDOW_END_MINUTES] = prefs.backupWindowEndMinutes
         this[PreferenceKeys.BACKUP_MAX_FILE_SIZE_MB] = prefs.backupMaxFileSizeMb
         this[PreferenceKeys.MAX_CACHE_SIZE_MB] = prefs.maxCacheSizeMb
         this[PreferenceKeys.TRASH_AUTO_CLEAR_DAYS] = prefs.trashAutoClearDays

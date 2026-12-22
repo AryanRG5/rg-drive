@@ -13,6 +13,10 @@ data class UserPreferences(
     val keepFolderStructure: Boolean = true,
     val backupChargingOnly: Boolean = false,
     val backupIntervalHours: Int = 24,
+    /** RG Drive: backup timer — auto backup sirf is waqt ke andar ho (minutes since midnight). */
+    val backupScheduleEnabled: Boolean = false,
+    val backupWindowStartMinutes: Int = 3 * 60,
+    val backupWindowEndMinutes: Int = 7 * 60,
     val backupMaxFileSizeMb: Int = 0,
 
     val maxCacheSizeMb: Int = 1024,

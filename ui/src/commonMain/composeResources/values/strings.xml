@@ -268,6 +268,7 @@
     <string name="home_backing_up">Backing up…</string>
     <string name="home_backup_waiting_charger">Waiting for charger</string>
     <string name="home_backup_waiting_wifi">Waiting for Wi-Fi</string>
+    <string name="home_backup_waiting_time">Waiting for backup time</string>
     <string name="home_backing_up_new_files">Backing up new files</string>
     <string name="home_backup_all_in_telegram">Every file is in Telegram</string>
     <string name="home_backup_at">Last backup %1$s</string>
@@ -674,6 +675,10 @@
     <string name="settings_group_transfers">Rate limits</string>
     <string name="settings_group_debugging">Debugging</string>
     <string name="settings_backup_interval">Sync interval</string>
+    <string name="settings_backup_timer">Backup timer</string>
+    <string name="settings_backup_timer_summary">Automatic backup only runs between the set times</string>
+    <string name="settings_backup_start_time">Start time</string>
+    <string name="settings_backup_end_time">End time</string>
     <string name="settings_folder_unreadable">That folder cannot be read directly</string>
     <string name="settings_no_folders_selected">No folder chosen, so sync sends nothing. Files you upload by hand in Files are not affected.</string>
     <string name="settings_only_charging">Only while charging</string>

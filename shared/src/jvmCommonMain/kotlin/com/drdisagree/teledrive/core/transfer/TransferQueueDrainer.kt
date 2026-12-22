@@ -70,7 +70,7 @@ class TransferQueueDrainer(
                                 interrupted = true
                                 return@launch
                             }
-                            val hold = BackupGate.hold(prefs, status, powerMonitor.isCharging())
+                            val hold = BackupGate.hold(prefs, status, powerMonitor.isCharging(), nowMinutes())
                             val next = claimNextQueued(includeBackups = hold == null)
                             if (next == null) {
                                 if (hold != null && transferDao.hasQueued(TransferType.BACKUP)) {
@@ -119,11 +119,20 @@ class TransferQueueDrainer(
     }
 
     private fun currentHold(prefs: UserPreferences) =
-        BackupGate.hold(prefs, networkMonitor.currentStatus(), powerMonitor.isCharging())
+        BackupGate.hold(prefs, networkMonitor.currentStatus(), powerMonitor.isCharging(), nowMinutes())
+
+    private fun nowMinutes(): Int {
+        val now = java.time.LocalTime.now()
+        return now.hour * 60 + now.minute
+    }
 
     private suspend fun scheduleResume() {
         val prefs = settingsRepository.preferences.first()
-        backupResumeScheduler.resumeWhen(prefs.backupChargingOnly, prefs.backupWifiOnly)
+        backupResumeScheduler.resumeWhen(
+            prefs.backupChargingOnly,
+            prefs.backupWifiOnly,
+            BackupGate.minutesUntilWindowStart(prefs, nowMinutes()).toLong()
+        )
     }
 
     private fun concurrencyOf(prefs: UserPreferences): Int =

@@ -22,6 +22,9 @@ object PreferenceKeys {
     val KEEP_FOLDER_STRUCTURE = booleanPreferencesKey("keep_folder_structure")
     val BACKUP_CHARGING_ONLY = booleanPreferencesKey("backup_charging_only")
     val BACKUP_INTERVAL_HOURS = intPreferencesKey("backup_interval_hours")
+    val BACKUP_SCHEDULE_ENABLED = booleanPreferencesKey("backup_schedule_enabled")
+    val BACKUP_WINDOW_START_MINUTES = intPreferencesKey("backup_window_start_minutes")
+    val BACKUP_WINDOW_END_MINUTES = intPreferencesKey("backup_window_end_minutes")
     val BACKUP_MAX_FILE_SIZE_MB = intPreferencesKey("backup_max_file_size_mb")
 
     val MAX_CACHE_SIZE_MB = intPreferencesKey("max_cache_size_mb")

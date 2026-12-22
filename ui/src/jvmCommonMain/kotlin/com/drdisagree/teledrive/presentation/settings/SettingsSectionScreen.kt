@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.BrightnessMedium
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -30,6 +31,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -78,6 +81,8 @@ import com.drdisagree.teledrive.resources.backup_interval_labels
 import com.drdisagree.teledrive.resources.backup_interval_with_sweep
 import com.drdisagree.teledrive.resources.backup_size_limit_labels
 import com.drdisagree.teledrive.resources.common_back
+import com.drdisagree.teledrive.resources.common_cancel
+import com.drdisagree.teledrive.resources.common_save
 import com.drdisagree.teledrive.resources.common_clear
 import com.drdisagree.teledrive.resources.common_free_space
 import com.drdisagree.teledrive.resources.common_storage_channels
@@ -133,7 +138,11 @@ import com.drdisagree.teledrive.resources.settings_group_content
 import com.drdisagree.teledrive.resources.settings_group_network
 import com.drdisagree.teledrive.resources.settings_group_transfers
 import com.drdisagree.teledrive.resources.settings_group_debugging
+import com.drdisagree.teledrive.resources.settings_backup_end_time
 import com.drdisagree.teledrive.resources.settings_backup_interval
+import com.drdisagree.teledrive.resources.settings_backup_start_time
+import com.drdisagree.teledrive.resources.settings_backup_timer
+import com.drdisagree.teledrive.resources.settings_backup_timer_summary
 import com.drdisagree.teledrive.resources.settings_backup_results
 import com.drdisagree.teledrive.resources.settings_block_screenshots
 import com.drdisagree.teledrive.resources.settings_block_screenshots_app_lock
@@ -483,6 +492,8 @@ private fun BackupSection(
         }
     }
     var showIntervalDialog by remember { mutableStateOf(false) }
+    var showStartTimeDialog by remember { mutableStateOf(false) }
+    var showEndTimeDialog by remember { mutableStateOf(false) }
     var showSizeLimitDialog by remember { mutableStateOf(false) }
 
     if (showIntervalDialog) {
@@ -507,6 +518,29 @@ private fun BackupSection(
                 viewModel.update { it.copy(backupMaxFileSizeMb = limit) }
             },
             onDismiss = { showSizeLimitDialog = false }
+        )
+    }
+
+    if (showStartTimeDialog) {
+        BackupTimeDialog(
+            title = stringResource(Res.string.settings_backup_start_time),
+            minutes = prefs.backupWindowStartMinutes,
+            onSelect = { picked ->
+                showStartTimeDialog = false
+                viewModel.update { it.copy(backupWindowStartMinutes = picked) }
+            },
+            onDismiss = { showStartTimeDialog = false }
+        )
+    }
+    if (showEndTimeDialog) {
+        BackupTimeDialog(
+            title = stringResource(Res.string.settings_backup_end_time),
+            minutes = prefs.backupWindowEndMinutes,
+            onSelect = { picked ->
+                showEndTimeDialog = false
+                viewModel.update { it.copy(backupWindowEndMinutes = picked) }
+            },
+            onDismiss = { showEndTimeDialog = false }
         )
     }
 
@@ -578,6 +612,30 @@ private fun BackupSection(
                     intervalLabel(prefs.backupIntervalHours)
                 },
                 onClick = { showIntervalDialog = true }
+            )
+        }
+        add {
+            SettingsSwitchRow(
+                title = stringResource(Res.string.settings_backup_timer),
+                subtitle = stringResource(Res.string.settings_backup_timer_summary),
+                checked = prefs.backupScheduleEnabled,
+                onChange = { value ->
+                    viewModel.update { it.copy(backupScheduleEnabled = value) }
+                }
+            )
+        }
+        add(visible = prefs.backupScheduleEnabled) {
+            SettingsClickRow(
+                title = stringResource(Res.string.settings_backup_start_time),
+                subtitle = formatBackupTime(prefs.backupWindowStartMinutes),
+                onClick = { showStartTimeDialog = true }
+            )
+        }
+        add(visible = prefs.backupScheduleEnabled) {
+            SettingsClickRow(
+                title = stringResource(Res.string.settings_backup_end_time),
+                subtitle = formatBackupTime(prefs.backupWindowEndMinutes),
+                onClick = { showEndTimeDialog = true }
             )
         }
     }
@@ -1436,5 +1494,47 @@ private fun ChannelCriteria() {
         text = stringResource(Res.string.settings_shown_channels_private_owned),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+/** RG Drive: backup timer waqt, AM/PM ke saath (masalan 3:00 AM). */
+private fun formatBackupTime(minutes: Int): String {
+    val hour24 = (minutes / 60).coerceIn(0, 23)
+    val minute = (minutes % 60).coerceIn(0, 59)
+    val suffix = if (hour24 < 12) "AM" else "PM"
+    val hour12 = when (val h = hour24 % 12) {
+        0 -> 12
+        else -> h
+    }
+    return "$hour12:${minute.toString().padStart(2, '0')} $suffix"
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BackupTimeDialog(
+    title: String,
+    minutes: Int,
+    onSelect: (Int) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val state = rememberTimePickerState(
+        initialHour = (minutes / 60).coerceIn(0, 23),
+        initialMinute = (minutes % 60).coerceIn(0, 59),
+        is24Hour = false
+    )
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { TimePicker(state = state) },
+        confirmButton = {
+            TextButton(onClick = { onSelect(state.hour * 60 + state.minute) }) {
+                Text(stringResource(Res.string.common_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(Res.string.common_cancel))
+            }
+        }
     )
 }

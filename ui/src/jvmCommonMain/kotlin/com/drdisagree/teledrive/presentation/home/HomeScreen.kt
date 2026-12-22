@@ -792,6 +792,7 @@ private fun BackupCard(
                                     when (state.backupHold) {
                                         BackupHold.CHARGER -> Res.string.home_backup_waiting_charger
                                         BackupHold.WIFI -> Res.string.home_backup_waiting_wifi
+                                        BackupHold.TIME_WINDOW -> Res.string.home_backup_waiting_time
                                         null -> Res.string.home_backing_up
                                     }
                                 )
