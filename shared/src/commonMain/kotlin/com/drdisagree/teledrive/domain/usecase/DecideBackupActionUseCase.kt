@@ -16,6 +16,11 @@ class DecideBackupActionUseCase(
         maxFileSizeBytes: Long,
         contentHashProvider: () -> String?
     ): BackupDecision {
+        // RG Drive: auto-backup only main file types; never cache/temp/system files.
+        // Manual uploads do not pass through here, so user-chosen files are unaffected.
+        if (!isMainFileType(candidate.absolutePath) || isCacheOrTemp(candidate)) {
+            return BackupDecision.SKIP_EXCLUDED
+        }
         if (evaluateExclusions(candidate, exclusions)) return BackupDecision.SKIP_EXCLUDED
         if (maxFileSizeBytes in 1..<candidate.sizeBytes) return BackupDecision.SKIP_TOO_LARGE
 
@@ -34,5 +39,41 @@ class DecideBackupActionUseCase(
             }
         }
         return BackupDecision.BACKUP
+    }
+
+    private fun isMainFileType(path: String): Boolean {
+        val ext = path.substringAfterLast('.', "").lowercase()
+        return ext in MAIN_EXTENSIONS
+    }
+
+    private fun isCacheOrTemp(candidate: ExclusionCandidate): Boolean {
+        if (candidate.sizeBytes <= 0L) return true
+        val path = candidate.absolutePath.lowercase().replace('\\', '/')
+        val name = path.substringAfterLast('/')
+        if (name.endsWith(".tmp") || name.endsWith(".temp") || name.endsWith(".part") ||
+            name.endsWith(".crdownload") || name.startsWith(".thumb")
+        ) return true
+        val segments = path.split('/')
+        return segments.any {
+            it == "cache" || it == ".cache" || it == ".thumbnails" ||
+                it == "thumbnails" || it == "tmp" || it == "temp" || it == ".trash"
+        } || path.contains("/android/data/") && path.contains("/cache")
+    }
+
+    companion object {
+        private val MAIN_EXTENSIONS = setOf(
+            // archives / installers
+            "zip", "rar", "7z", "tar", "gz", "apk", "exe", "msi", "dmg", "iso",
+            // photos
+            "jpg", "jpeg", "png", "webp", "gif", "heic", "heif", "bmp", "svg",
+            // videos
+            "mp4", "mkv", "mov", "avi", "webm", "3gp", "m4v",
+            // audio
+            "mp3", "wav", "ogg", "m4a", "flac", "aac",
+            // documents / sheets / slides / web
+            "pdf", "doc", "docx", "txt", "rtf", "odt", "md",
+            "xls", "xlsx", "csv", "ods", "ppt", "pptx", "odp",
+            "html", "htm"
+        )
     }
 }
