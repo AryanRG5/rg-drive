@@ -12,21 +12,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
-      - name: Permanent signing key (update upar lagne ke liye)
+      - name: Permanent signing key from secret (update upar lagne ke liye)
         env:
-          KEYSTORE_PASSWORD: ***REMOVED***
-          KEY_ALIAS: rgdrive
-          KEY_PASSWORD: ***REMOVED***
+          RGDRIVE_KEYSTORE_B64: ${{ secrets.RGDRIVE_KEYSTORE_B64 }}
+          RGDRIVE_KEYSTORE_PASSWORD: ${{ secrets.RGDRIVE_KEYSTORE_PASSWORD }}
+          RGDRIVE_KEY_ALIAS: ${{ secrets.RGDRIVE_KEY_ALIAS }}
+          RGDRIVE_KEY_PASSWORD: ${{ secrets.RGDRIVE_KEY_PASSWORD }}
         run: |
-          if [ ! -f rgdrive.keystore ]; then
-            keytool -genkeypair -keystore rgdrive.keystore -alias rgdrive -keyalg RSA -keysize 2048 -validity 10000 -storepass ***REMOVED*** -keypass ***REMOVED*** -dname "CN=RG Drive, O=HOM AI, C=PK"
-            git config user.email ci@rgdrive.local; git config user.name "RG Drive CI"
-            git add rgdrive.keystore && git commit -qm "RG Drive permanent signing key [skip ci]" && git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:main
-          fi
-          echo "KEYSTORE_FILE=$GITHUB_WORKSPACE/rgdrive.keystore" >> $GITHUB_ENV
-          echo "KEYSTORE_PASSWORD=***REMOVED***" >> $GITHUB_ENV
-          echo "KEY_ALIAS=rgdrive" >> $GITHUB_ENV
-          echo "KEY_PASSWORD=***REMOVED***" >> $GITHUB_ENV
+          if [ -z "$RGDRIVE_KEYSTORE_B64" ]; then echo "RGDRIVE_KEYSTORE_B64 secret missing"; exit 1; fi
+          echo "$RGDRIVE_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/rgdrive.keystore"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/rgdrive.keystore" >> $GITHUB_ENV
+          echo "KEYSTORE_PASSWORD=$RGDRIVE_KEYSTORE_PASSWORD" >> $GITHUB_ENV
+          echo "KEY_ALIAS=$RGDRIVE_KEY_ALIAS" >> $GITHUB_ENV
+          echo "KEY_PASSWORD=$RGDRIVE_KEY_PASSWORD" >> $GITHUB_ENV
       - run: ./gradlew :android:assembleReview -PsplitAbis=false -Pabi=arm64-v8a 2>&1 | tee /tmp/build.log; test ${PIPESTATUS[0]} -eq 0
       - uses: actions/upload-artifact@v4
         with:

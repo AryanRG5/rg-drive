@@ -9,3 +9,6 @@ build/
 .cxx
 local.properties
 .kotlin
+.keystore.b64
+.keystore-secrets.txt
+*.keystore
