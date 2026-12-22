@@ -949,7 +949,7 @@ class TdLibTelegramClient(
             // limit aakhri int hai (100); baqi ints offset hain (0), pehla long chatId
             val lastInt = ctor.parameterTypes.indexOfLast { it == Integer.TYPE }
             var seenLong = false
-            val args = ctor.parameterTypes.mapIndexed { i, t ->
+            val args: Array<Any?> = ctor.parameterTypes.mapIndexed { i, t ->
                 when {
                     t == java.lang.Long.TYPE -> if (!seenLong) { seenLong = true; chatId } else 0L
                     t == String::class.java -> ""
@@ -1003,7 +1003,7 @@ class TdLibTelegramClient(
         val function = runCatching {
             val cls = tdClass("CreateForumTopic")
             val ctor = cls.constructors.maxByOrNull { it.parameterCount }!!
-            val args = ctor.parameterTypes.map { t ->
+            val args: Array<Any?> = ctor.parameterTypes.map { t ->
                 when {
                     t == java.lang.Long.TYPE -> chatId
                     t == String::class.java -> name

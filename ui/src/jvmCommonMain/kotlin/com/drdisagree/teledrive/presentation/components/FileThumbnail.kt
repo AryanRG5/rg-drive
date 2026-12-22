@@ -65,7 +65,7 @@ fun FileThumbnail(
                 imageVector = iconFor(file.name, file.mimeType, file.category),
                 contentDescription = contentDescription,
                 modifier = Modifier.size(28.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = colorFor(file.name, file.mimeType)
             )
         }
 

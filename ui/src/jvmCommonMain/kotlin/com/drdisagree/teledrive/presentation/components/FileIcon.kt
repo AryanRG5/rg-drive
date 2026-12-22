@@ -14,6 +14,7 @@ import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Slideshow
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material.icons.outlined.VideoFile
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.domain.model.FileCategory
@@ -59,3 +60,20 @@ private val codeExtensions = setOf(
     "hpp", "cc", "cs", "go", "rs", "rb", "php", "sh", "bash", "zsh", "fish", "bat", "cmd", "ps1",
     "sql", "gradle", "lua", "r", "pl", "scala", "groovy", "vue", "svelte", "proto", "graphql", "gql"
 )
+
+/** RG Drive: file type rang — docs neela, sheets hara, slides narangi, PDF laal. */
+fun colorFor(fileName: String, mimeType: String = MimeTypes.fromFileName(fileName)): Color {
+    val extension = fileName.substringAfterLast('.', "").lowercase()
+    return when {
+        MimeTypes.isPdf(mimeType) || extension == "pdf" -> Color(0xFFD93025)
+        extension in setOf("xls", "xlsx", "csv", "ods", "tsv") -> Color(0xFF188038)
+        extension in setOf("ppt", "pptx", "odp") -> Color(0xFFF29900)
+        extension in setOf("doc", "docx", "odt", "rtf", "txt", "md") -> Color(0xFF1A73E8)
+        extension in setOf("zip", "rar", "7z", "tar", "gz") -> Color(0xFF5F6368)
+        extension == "apk" -> Color(0xFF3DDC84)
+        mimeType.startsWith("image/") -> Color(0xFF1A73E8)
+        mimeType.startsWith("video/") -> Color(0xFFD93025)
+        mimeType.startsWith("audio/") -> Color(0xFF9334E6)
+        else -> Color(0xFF5F6368)
+    }
+}

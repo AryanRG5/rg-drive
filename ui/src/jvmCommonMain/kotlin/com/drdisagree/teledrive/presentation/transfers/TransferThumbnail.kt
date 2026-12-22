@@ -57,7 +57,7 @@ fun TransferThumbnail(
                 imageVector = iconFor(transfer.displayName),
                 contentDescription = null,
                 modifier = Modifier.size(22.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = com.drdisagree.teledrive.presentation.components.colorFor(transfer.displayName)
             )
         }
     }
