@@ -768,12 +768,25 @@ private fun PreviewPage(
             } else {
                 LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
             }
+            // RG Drive: live download speed + ETA from progress samples.
+            val speedSample = remember { mutableStateOf<Pair<Long, Long>?>(null) }
+            val speedBps = remember(content.transferred) {
+                val now = System.currentTimeMillis()
+                val prev = speedSample.value
+                speedSample.value = content.transferred to now
+                if (prev == null || now <= prev.second) 0L
+                else (content.transferred - prev.first).coerceAtLeast(0L) * 1000L / (now - prev.second)
+            }
             Text(
                 text = stringResource(
                     Res.string.preview_progress_bytes,
                     Formatters.bytes(content.transferred),
                     Formatters.bytes(content.total)
-                ),
+                ) + if (speedBps > 0) " · " + Formatters.bytes(speedBps) + "/s" +
+                    if (content.total > content.transferred) {
+                        val etaSec = (content.total - content.transferred) / speedBps
+                        " · ~" + etaSec + "s"
+                    } else "" else "",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

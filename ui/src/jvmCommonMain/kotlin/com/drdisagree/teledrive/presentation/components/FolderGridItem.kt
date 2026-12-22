@@ -70,7 +70,7 @@ fun FolderGridItem(
                 imageVector = Icons.Filled.Folder,
                 contentDescription = null,
                 modifier = Modifier.size(48.dp),
-                tint = MaterialTheme.colorScheme.primary
+                tint = folderColor(folder.name)
             )
             if (checked) {
                 Icon(

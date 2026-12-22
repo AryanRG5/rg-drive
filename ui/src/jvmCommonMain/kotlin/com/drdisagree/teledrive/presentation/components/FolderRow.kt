@@ -74,7 +74,7 @@ fun FolderRow(
             Icon(
                 imageVector = Icons.Filled.Folder,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
+                tint = folderColor(folder.name)
             )
             if (checked) {
                 Icon(
