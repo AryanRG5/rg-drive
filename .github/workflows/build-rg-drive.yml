@@ -12,15 +12,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
-      - run: ./gradlew :android:assembleDebug 2>&1 | tee /tmp/build.log; test ${PIPESTATUS[0]} -eq 0
+      - run: ./gradlew :android:assembleReview -PsplitAbis=false -Pabi=arm64-v8a 2>&1 | tee /tmp/build.log; test ${PIPESTATUS[0]} -eq 0
       - uses: actions/upload-artifact@v4
         with:
           name: RG-Drive-APK
-          path: android/build/outputs/apk/debug/*.apk
+          path: android/build/outputs/apk/review/*.apk
       - name: Publish APK to apk branch
         if: success()
         run: |
-          APK=$(ls android/build/outputs/apk/debug/*.apk | head -1)
+          APK=$(ls android/build/outputs/apk/review/*.apk | head -1)
           mkdir -p /tmp/apkdir && split -b 80M "$APK" /tmp/apkdir/RG_Drive_Final.apk.part- && ls -l /tmp/apkdir
           cd /tmp/apkdir && git init -q -b apk && git config user.email ci@rgdrive.local && git config user.name "RG Drive CI"
           git add . && git commit -qm "RG Drive APK ${GITHUB_SHA}"
