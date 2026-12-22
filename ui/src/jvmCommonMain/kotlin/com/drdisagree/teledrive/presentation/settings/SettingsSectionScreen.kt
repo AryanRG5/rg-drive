@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BrightnessMedium
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Warning
@@ -1177,6 +1178,20 @@ private fun AppearanceSection(state: SettingsUiState, viewModel: SettingsViewMod
     // atalhos Arquivados/Ocultos. Ficam a língua, a grelha dos Ficheiros e os Recentes.
     val prefs = state.preferences
     var showLanguageDialog by remember { mutableStateOf(false) }
+    var showThemeDialog by remember { mutableStateOf(false) }
+
+    if (showThemeDialog) {
+        ChoiceDialog(
+            title = stringResource(Res.string.settings_theme),
+            options = AppTheme.entries.zip(stringArrayResource(Res.array.theme_labels)),
+            selected = prefs.theme,
+            onSelect = { choice ->
+                showThemeDialog = false
+                viewModel.update { it.copy(theme = choice) }
+            },
+            onDismiss = { showThemeDialog = false }
+        )
+    }
 
     if (showLanguageDialog) {
         ChoiceDialog(
@@ -1192,6 +1207,16 @@ private fun AppearanceSection(state: SettingsUiState, viewModel: SettingsViewMod
     }
 
     SettingsGroup(stringResource(Res.string.settings_group_style)) {
+        add {
+            val themeLabels = stringArrayResource(Res.array.theme_labels)
+            SettingsClickRow(
+                icon = Icons.Filled.BrightnessMedium,
+                title = stringResource(Res.string.settings_theme),
+                subtitle = themeLabels.getOrNull(prefs.theme.ordinal)
+                    ?: stringResource(Res.string.theme_system),
+                onClick = { showThemeDialog = true }
+            )
+        }
         add {
             // Teldra: ícone universal de idioma (文A) e cada língua no seu próprio nome, para
             // se encontrar o sítio sem saber ler a língua que está escolhida.

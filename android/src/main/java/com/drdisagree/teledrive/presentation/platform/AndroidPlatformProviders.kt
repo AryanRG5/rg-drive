@@ -38,6 +38,7 @@ import com.drdisagree.teledrive.presentation.components.FileSystemFolderPickerDi
 import com.drdisagree.teledrive.presentation.components.FolderListResult
 import com.drdisagree.teledrive.presentation.components.LocalFolderItem
 import com.drdisagree.teledrive.presentation.theme.TeleDriveTheme
+import com.drdisagree.teledrive.presentation.theme.systemDarkTheme
 import java.io.File
 import kotlin.concurrent.thread
 import kotlinx.coroutines.Dispatchers
@@ -55,7 +56,7 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
     val darkTheme = when (prefs.theme) {
         AppTheme.LIGHT -> false
         AppTheme.DARK -> true
-        AppTheme.SYSTEM -> true // Teldra: escuro por omissão, como o painel do PC
+        AppTheme.SYSTEM -> systemDarkTheme()
     }
 
     val urlOpener = remember(context) { UrlOpener { url -> openLink(context, url) } }

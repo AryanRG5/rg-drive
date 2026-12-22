@@ -152,8 +152,7 @@ fun TeleDriveApp(
     val darkTheme = when (state.theme) {
         AppTheme.LIGHT -> false
         AppTheme.DARK -> true
-        // Teldra: um só estilo escuro, como o painel do PC (claro só se escolhido à mão).
-        AppTheme.SYSTEM -> false
+        AppTheme.SYSTEM -> systemDarkTheme()
     }
 
     val pendingUpdate by viewModel.pendingUpdate.collectAsStateWithLifecycle()
