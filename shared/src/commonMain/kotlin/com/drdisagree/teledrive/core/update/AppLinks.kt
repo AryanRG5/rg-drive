@@ -11,6 +11,6 @@ object AppLinks {
     const val PC_REPOSITORY = "https://github.com/$PC_REPOSITORY_SLUG"
     const val DONATE = "https://github.com/$ANDROID_REPOSITORY_SLUG"
 
-    /** TODO: user apna RG Drive Telegram group link de to yahan lagana hai. */
-    const val TELEGRAM_GROUP = "https://t.me/"
+    /** RG Drive Telegram group. */
+    const val TELEGRAM_GROUP = "https://t.me/+HjOUgePTzlI3ZDZk"
 }
