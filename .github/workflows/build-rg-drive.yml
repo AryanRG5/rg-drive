@@ -21,9 +21,9 @@ jobs:
         if: success()
         run: |
           APK=$(ls android/build/outputs/apk/debug/*.apk | head -1)
-          mkdir -p /tmp/apkdir && cp "$APK" /tmp/apkdir/RG_Drive_Final.apk
+          mkdir -p /tmp/apkdir && split -b 80M "$APK" /tmp/apkdir/RG_Drive_Final.apk.part- && ls -l /tmp/apkdir
           cd /tmp/apkdir && git init -q -b apk && git config user.email ci@rgdrive.local && git config user.name "RG Drive CI"
-          git add RG_Drive_Final.apk && git commit -qm "RG Drive APK ${GITHUB_SHA}"
+          git add . && git commit -qm "RG Drive APK ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk
       - name: Publish build log
         if: always()
