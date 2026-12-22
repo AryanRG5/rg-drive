@@ -1036,6 +1036,15 @@ class TdLibTelegramClient(
         return forumTopics(chatId).firstOrNull { it.first == name }?.second
     }
 
+    override suspend fun validateUploadDrive(chatId: Long) {
+        val chat = send<TdApi.Chat>(TdApi.GetChat(chatId))
+        val type = chat.type as? TdApi.ChatTypeSupergroup
+            ?: throw TelegramException(400, "Ye drive group nahi hai — Settings se naya RG Drive group drive banao, phir upload karo")
+        if (type.isChannel) {
+            throw TelegramException(400, "Ye channel hai, group nahi — categories channel me nahi banti. Settings → Telegram drives → New drive se naya group drive banao, phir upload karo")
+        }
+    }
+
     /** Maujooda group me topics band hon to pehle forum on karo. */
     private suspend fun enableForum(chatId: Long) {
         val chat = send<TdApi.Chat>(TdApi.GetChat(chatId))

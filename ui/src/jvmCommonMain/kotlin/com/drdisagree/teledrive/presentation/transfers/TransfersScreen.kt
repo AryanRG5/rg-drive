@@ -428,10 +428,6 @@ private fun TransferRow(
                             )
                             append(" · ")
                             append(Formatters.bytes(transfer.sizeBytes))
-                            transfer.errorMessage?.let {
-                                append(" · ")
-                                append(it)
-                            }
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = if (transfer.state == TransferState.FAILED) {
@@ -442,6 +438,17 @@ private fun TransferRow(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
+                    if (transfer.state == TransferState.FAILED) {
+                        transfer.errorMessage?.let { error ->
+                            Text(
+                                text = error,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                                maxLines = 4,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
                 }
                 if (primaryIcon != null && onPrimary != null) {
                     IconButton(onClick = onPrimary, modifier = actions) {

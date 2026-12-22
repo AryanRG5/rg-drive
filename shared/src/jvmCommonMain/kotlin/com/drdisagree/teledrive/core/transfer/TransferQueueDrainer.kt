@@ -83,7 +83,7 @@ class TransferQueueDrainer(
                                 return@launch
                             }
                             try {
-                                runTransfer(next, prefs.transferRetryCount, onTerminalFailure)
+                                runTransfer(next, maxOf(prefs.transferRetryCount, 3), onTerminalFailure)
                             } finally {
                                 withContext(NonCancellable) {
                                     claimLock.withLock { executing.remove(next) }
@@ -209,7 +209,7 @@ class TransferQueueDrainer(
                             if (outcome.damaged) {
                                 damagedUploadNotifier.report(current.displayName)
                             } else {
-                                onTerminalFailure(current)
+                                onTerminalFailure(current.copy(errorMessage = outcome.message))
                             }
                         }
                         refreshSession(current.backupSessionId)

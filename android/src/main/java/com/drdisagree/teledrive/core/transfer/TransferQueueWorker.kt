@@ -108,7 +108,7 @@ class TransferQueueWorker(
                                     TransferType.RESTORE -> R.string.notification_download_failed
                                 }
                             ),
-                            message = transfer.displayName
+                            message = listOfNotNull(transfer.displayName, transfer.errorMessage).joinToString("\n")
                         )
                     }
                 }

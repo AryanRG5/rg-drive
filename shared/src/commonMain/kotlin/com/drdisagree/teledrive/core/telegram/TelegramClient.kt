@@ -21,6 +21,9 @@ interface TelegramClient {
 
     suspend fun createStorageChannel(label: String): StorageChannel
 
+    /** Upload se pehle drive check; channel ho to saaf error throw karo. */
+    suspend fun validateUploadDrive(chatId: Long) {}
+
     /** Replaces a message's document in place, keeping its id and manifest. */
     suspend fun editDocument(
         chatId: Long,

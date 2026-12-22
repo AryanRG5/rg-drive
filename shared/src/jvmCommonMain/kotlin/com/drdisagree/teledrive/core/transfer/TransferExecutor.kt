@@ -113,7 +113,7 @@ class TransferExecutor(
         throw e
     } catch (e: Throwable) {
         SafeLog.w(TAG, "Transfer ${transfer.id} failed unexpectedly", e)
-        TransferOutcome.Failed(messages.unexpected)
+        TransferOutcome.Failed(e.message?.takeIf { it.isNotBlank() } ?: messages.unexpected)
     }
 
     private suspend fun executeUpload(transfer: TransferEntity): TransferOutcome {
@@ -135,6 +135,12 @@ class TransferExecutor(
                 }
             }
 
+        try {
+            telegramClient.validateUploadDrive(chatId)
+        } catch (e: TelegramException) {
+            fileDao.setBackupStateIfLocalOnly(entity.id, BackupState.FAILED)
+            return TransferOutcome.Failed(e.message, e.retryAfterSeconds)
+        }
         val encrypt = prefs.encryptFiles && prefs.keyBackupCreated
         val uploadSize = sourceFile.length()
         val sizeChanged = entity.sizeBytes != uploadSize
