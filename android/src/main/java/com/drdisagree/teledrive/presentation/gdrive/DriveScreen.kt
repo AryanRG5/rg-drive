@@ -134,7 +134,7 @@ private fun DriveSetup(account: GDriveAuth.Account, auth: GDriveAuth, onBack: ()
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = {
                     context.getSystemService(ClipboardManager::class.java)
-                        ?.setPrimaryClip(ClipData.newPlainText("Teldra", steps))
+                        ?.setPrimaryClip(ClipData.newPlainText("RG Drive", steps))
                 }) { Text(musicString(R.string.drive_copy_steps)) }
                 OutlinedButton(onClick = {
                     open(context, Uri.parse("https://console.cloud.google.com/apis/credentials"))

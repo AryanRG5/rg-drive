@@ -1,6 +1,6 @@
 <resources>
     <!-- App-wide -->
-    <string name="app_name">Teldra</string>
+    <string name="app_name">RG Drive</string>
 
     <!-- Shared labels and dialogs -->
     <string name="common_actions">Mais ações</string>
@@ -30,7 +30,7 @@
     <string name="transfer_error_verify_failed">O ficheiro transferido não corresponde ao original. Tente transferi-lo de novo.</string>
     <string name="transfer_error_unexpected">A transferência parou por causa de um erro inesperado. Tente de novo.</string>
     <string name="transfer_error_destination_full">Não há espaço livre suficiente onde os transferências são guardados. São necessários %1$s.</string>
-    <string name="transfer_error_cache_full">Não há espaço livre suficiente para os ficheiros temporários do Teldra. São necessários %1$s.</string>
+    <string name="transfer_error_cache_full">Não há espaço livre suficiente para os ficheiros temporários do RG Drive. São necessários %1$s.</string>
     <string name="transfer_error_upload_ended">O envio foi interrompido inesperadamente</string>
     <string name="transfer_error_upload_stalled">O envio parou de responder</string>
     <string name="transfer_error_upload_damaged">O envio não corresponde ao ficheiro original. Tente enviá-lo de novo.</string>

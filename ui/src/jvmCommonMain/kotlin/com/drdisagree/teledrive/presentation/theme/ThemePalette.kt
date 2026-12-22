@@ -7,7 +7,7 @@ import com.materialkolor.PaletteStyle
 
 val ThemeColor.seedColor: Color
     get() = when (this) {
-        ThemeColor.AUTO, ThemeColor.BLUE -> Color(0xFF2563EB) // azul do Teldra
+        ThemeColor.AUTO, ThemeColor.BLUE -> Color(0xFF0B57D0) // RG Drive neela accent
         ThemeColor.TEAL -> Color(0xFF009688)
         ThemeColor.GREEN -> Color(0xFF4CAF50)
         ThemeColor.YELLOW -> Color(0xFFFFC107)

@@ -17,53 +17,53 @@ object DriveProtection {
     private val LANGUAGES = linkedMapOf(
         "pt" to Texts(
             " (NÃO APAGAR NO TELEGRAM)",
-            "⚠️ Este canal é um disco (Teldra/TeleDrive). Não o apagues nem apagues as mensagens: os ficheiros desaparecem para sempre.",
+            "⚠️ Este canal é um disco (RG Drive). Não o apagues nem apagues as mensagens: os ficheiros desaparecem para sempre.",
             listOf(
-                "📌 Este canal é um DISCO de armazenamento (Teldra / TeleDrive).",
+                "📌 Este canal é um DISCO de armazenamento (RG Drive).",
                 "Cada mensagem com ficheiro é um ficheiro guardado no disco.",
                 "",
                 "⚠️ NÃO APAGUES este canal nem as mensagens dele: os ficheiros perdem-se para sempre.",
-                "Para gerir o disco usa o Teldra ou o TeleDrive.",
+                "Para gerir o disco usa o RG Drive.",
             ),
         ),
         "en" to Texts(
             " (DO NOT DELETE IN TELEGRAM)",
-            "⚠️ This channel is a drive (Teldra/TeleDrive). Do not delete it or its messages: the files would be lost forever.",
+            "⚠️ This channel is a drive (RG Drive). Do not delete it or its messages: the files would be lost forever.",
             listOf(
-                "📌 This channel is a storage DRIVE (Teldra / TeleDrive).",
+                "📌 This channel is a storage DRIVE (RG Drive).",
                 "Each message with a file is a file stored on the drive.",
                 "",
                 "⚠️ DO NOT DELETE this channel or its messages: the files would be lost forever.",
-                "To manage the drive, use Teldra or TeleDrive.",
+                "To manage the drive, use RG Drive.",
             ),
         ),
         "zh" to Texts(
             "（请勿在 Telegram 中删除）",
-            "⚠️ 此频道是一个磁盘（Teldra/TeleDrive）。请勿删除它或其中的消息：文件将永久丢失。",
+            "⚠️ 此频道是一个磁盘（RG Drive）。请勿删除它或其中的消息：文件将永久丢失。",
             listOf(
-                "📌 此频道是一个存储磁盘（Teldra / TeleDrive）。",
+                "📌 此频道是一个存储磁盘（RG Drive）。",
                 "每条带文件的消息就是磁盘中保存的一个文件。",
                 "",
                 "⚠️ 请勿删除此频道或其中的消息：文件将永久丢失。",
-                "请使用 Teldra 或 TeleDrive 管理此磁盘。",
+                "请使用 RG Drive 管理此磁盘。",
             ),
         ),
         "pt-BR" to Texts(
             " (NÃO APAGUE NO TELEGRAM)",
-            "⚠️ Este canal é um disco (Teldra/TeleDrive). Não apague o canal nem as mensagens: os arquivos somem para sempre.",
+            "⚠️ Este canal é um disco (RG Drive). Não apague o canal nem as mensagens: os arquivos somem para sempre.",
             listOf(
-                "📌 Este canal é um DISCO de armazenamento (Teldra / TeleDrive).",
+                "📌 Este canal é um DISCO de armazenamento (RG Drive).",
                 "Cada mensagem com arquivo é um arquivo salvo no disco.",
                 "",
                 "⚠️ NÃO APAGUE este canal nem as mensagens dele: os arquivos se perdem para sempre.",
-                "Para gerenciar o disco, use o Teldra ou o TeleDrive.",
+                "Para gerenciar o disco, use o RG Drive.",
             ),
         ),
         "es" to Texts(
             " (NO BORRAR EN TELEGRAM)",
-            "⚠️ Este canal es un disco (Teldra/TeleDrive). No lo borres ni borres sus mensajes: los archivos se perderían para siempre.",
+            "⚠️ Este canal es un disco (RG Drive). No lo borres ni borres sus mensajes: los archivos se perderían para siempre.",
             listOf(
-                "📌 Este canal es un DISCO de almacenamiento (Teldra / TeleDrive).",
+                "📌 Este canal es un DISCO de almacenamiento (RG Drive).",
                 "Cada mensaje con un archivo es un archivo guardado en el disco.",
                 "",
                 "⚠️ NO BORRES este canal ni sus mensajes: los archivos se perderían para siempre.",
@@ -72,9 +72,9 @@ object DriveProtection {
         ),
         "it" to Texts(
             " (NON ELIMINARE SU TELEGRAM)",
-            "⚠️ Questo canale è un disco (Teldra/TeleDrive). Non eliminarlo e non eliminarne i messaggi: i file andrebbero persi per sempre.",
+            "⚠️ Questo canale è un disco (RG Drive). Non eliminarlo e non eliminarne i messaggi: i file andrebbero persi per sempre.",
             listOf(
-                "📌 Questo canale è un DISCO di archiviazione (Teldra / TeleDrive).",
+                "📌 Questo canale è un DISCO di archiviazione (RG Drive).",
                 "Ogni messaggio con un file è un file salvato sul disco.",
                 "",
                 "⚠️ NON ELIMINARE questo canale né i suoi messaggi: i file andrebbero persi per sempre.",
@@ -83,9 +83,9 @@ object DriveProtection {
         ),
         "id" to Texts(
             " (JANGAN HAPUS DI TELEGRAM)",
-            "⚠️ Kanal ini adalah disk (Teldra/TeleDrive). Jangan hapus kanal ini atau pesannya: file akan hilang selamanya.",
+            "⚠️ Kanal ini adalah disk (RG Drive). Jangan hapus kanal ini atau pesannya: file akan hilang selamanya.",
             listOf(
-                "📌 Kanal ini adalah DISK penyimpanan (Teldra / TeleDrive).",
+                "📌 Kanal ini adalah DISK penyimpanan (RG Drive).",
                 "Setiap pesan berisi file adalah file yang disimpan di disk.",
                 "",
                 "⚠️ JANGAN HAPUS kanal ini atau pesan-pesannya: file akan hilang selamanya.",
@@ -94,9 +94,9 @@ object DriveProtection {
         ),
         "ru" to Texts(
             " (НЕ УДАЛЯТЬ В TELEGRAM)",
-            "⚠️ Этот канал — диск (Teldra/TeleDrive). Не удаляйте его и его сообщения: файлы будут потеряны навсегда.",
+            "⚠️ Этот канал — диск (RG Drive). Не удаляйте его и его сообщения: файлы будут потеряны навсегда.",
             listOf(
-                "📌 Этот канал — ДИСК для хранения файлов (Teldra / TeleDrive).",
+                "📌 Этот канал — ДИСК для хранения файлов (RG Drive).",
                 "Каждое сообщение с файлом — это файл, сохранённый на диске.",
                 "",
                 "⚠️ НЕ УДАЛЯЙТЕ этот канал и его сообщения: файлы будут потеряны навсегда.",

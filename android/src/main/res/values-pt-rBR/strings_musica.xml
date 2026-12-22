@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Textos do leitor de música do Teldra. -->
+<!-- Textos do leitor de música do RG Drive. -->
 <resources>
     <string name="music_now_playing">Tocando agora</string>
     <string name="music_close">Fechar</string>
@@ -60,7 +60,7 @@
     <string name="music_tab_recent">Recentes</string>
     <string name="music_loading">Lendo o índice…</string>
     <string name="music_empty">Ainda não há música neste disco.\nEnvie arquivos de áudio (MP3, FLAC, M4A, OGG…) e eles aparecem aqui.</string>
-    <string name="music_artists_note">Artistas e álbuns aparecem conforme as músicas tocam (o Teldra lê as tags de cada arquivo quando o abre).</string>
+    <string name="music_artists_note">Artistas e álbuns aparecem conforme as músicas tocam (o RG Drive lê as tags de cada arquivo quando o abre).</string>
     <string name="music_artist_summary" formatted="true">%1$d álbuns · %2$d músicas</string>
     <string name="music_songs_count" formatted="true">%1$d músicas</string>
     <string name="music_root">Raiz</string>
@@ -76,23 +76,23 @@
     <string name="video_stop_casting">Parar a transmissão</string>
     <string name="video_dock_close">Fechar o vídeo</string>
     <string name="video_dock_expand">Tela cheia</string>
-    <string name="video_open_vlc">Abrir no player VLC do Teldra</string>
+    <string name="video_open_vlc">Abrir no player VLC do RG Drive</string>
     <string name="music_crossfade">Transição entre músicas</string>
     <string name="music_crossfade_hint">O fim de uma música vai baixando e a próxima entra subindo. Desligada por padrão.</string>
     <string name="music_crossfade_off">Desligada</string>
     <string name="music_seconds">%1$d s</string>
     <string name="music_gapless_albums">Sem pausas dentro do mesmo álbum</string>
-    <string name="music_widget_description">Música do Teldra: música, anterior, tocar/pausar, próxima</string>
+    <string name="music_widget_description">Música do RG Drive: música, anterior, tocar/pausar, próxima</string>
     <string name="video_cast_no_network">Transmitir: o celular não está numa rede local (Wi-Fi). Conecte-o à mesma rede Wi-Fi da TV.</string>
     <string name="video_cast_failed">Transmitir: a TV recusou o vídeo (%1$s).</string>
     <string name="video_cast_unreachable">Transmitir: a TV não conseguiu acessar o celular. Confirme que os dois estão na mesma rede Wi-Fi e que o roteador não isola os aparelhos (rede de convidados / isolamento AP).</string>
-    <string name="video_cast_need_permission">Transmitir: o Teldra precisa da permissão «Dispositivos próximos / rede local» para a TV buscar o vídeo. Conceda em Configurações → Apps → Teldra → Permissões.</string>
+    <string name="video_cast_need_permission">Transmitir: o RG Drive precisa da permissão «Dispositivos próximos / rede local» para a TV buscar o vídeo. Conceda em Configurações → Apps → RG Drive → Permissões.</string>
     <string name="video_vlc_cast">Transmitir com o VLC (converte)</string>
     <string name="video_vlc_cast_hint">O VLC converte no celular o que a TV não reproduz (por exemplo Xvid em .avi). O celular pode esquentar.</string>
     <string name="video_vlc_searching">Procurando aparelhos na rede…</string>
     <string name="cast_keepalive_channel">Transmitir para a TV</string>
     <string name="cast_keepalive_title">Transmitindo para %1$s</string>
-    <string name="cast_keepalive_text">O Teldra continua enviando o vídeo com a tela bloqueada.</string>
+    <string name="cast_keepalive_text">O RG Drive continua enviando o vídeo com a tela bloqueada.</string>
     <string name="video_end_of_video">No fim deste vídeo</string>
     <string name="video_of" formatted="true">Vídeo %1$d de %2$d</string>
     <string name="video_subs_title">Legendas</string>
@@ -104,7 +104,7 @@
     <string name="video_subs_none_in_folder">Não há outras legendas nesta pasta.</string>
     <string name="video_subs_from_phone">Escolher do celular…</string>
     <string name="video_audio_track">Faixa de áudio</string>
-    <string name="video_audio_via_vlc">Para trocar a faixa de áudio na TV, o Teldra passa a transmitir pelo VLC (converte no celular, que pode esquentar).</string>
+    <string name="video_audio_via_vlc">Para trocar a faixa de áudio na TV, o RG Drive passa a transmitir pelo VLC (converte no celular, que pode esquentar).</string>
     <string name="video_subs_size">Tamanho</string>
     <string name="video_subs_small">Pequeno</string>
     <string name="video_subs_medium">Médio</string>
@@ -120,7 +120,7 @@
     <string name="video_stream_warning">Este vídeo precisa de ~%1$s MB/s e a última velocidade medida foi ~%2$s MB/s: pode parar para carregar.</string>
     <string name="video_stream_ok">OK</string>
     <string name="video_stream_heavy_title">Vídeo pesado para a sua conexão</string>
-    <string name="video_stream_heavy_text">Teve que parar para carregar. No Teldra do PC, clique com o botão direito no vídeo &gt; «🐢 Criar versão leve» (~5 Mbps, máx. 1080p, «nome (leve).mp4», o original é mantido); depois toca sem paradas.</string>
+    <string name="video_stream_heavy_text">Teve que parar para carregar. No RG Drive do PC, clique com o botão direito no vídeo &gt; «🐢 Criar versão leve» (~5 Mbps, máx. 1080p, «nome (leve).mp4», o original é mantido); depois toca sem paradas.</string>
     <string name="video_stream_codec">Codec exato: %1$s</string>
     <string name="video_stream_estimate">Versão leve estimada: ≈ %1$s (original: %2$s)</string>
     <string name="video_stream_bigger_codec">O MP4 fica maior: o codec original comprime melhor do que o H.264, que é o que o Chromecast reproduz. No celular e no PC, o original funciona.</string>
@@ -145,7 +145,7 @@
     <string name="music_sort_artist">Artista</string>
     <string name="music_sort_album">Álbum</string>
     <string name="music_sort_duration">Duração</string>
-    <string name="crash_title">O Teldra fechou por causa de um erro</string>
+    <string name="crash_title">O RG Drive fechou por causa de um erro</string>
     <string name="crash_body">Um relatório do erro foi salvo. Envie-o (compartilhe ou copie para a conversa) para que a causa seja corrigida.</string>
     <string name="crash_share">Compartilhar</string>
     <string name="crash_copy">Copiar</string>

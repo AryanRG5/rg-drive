@@ -21,6 +21,7 @@ fun TeleDriveTheme(
     val teldra = darkTheme && (themeColor == null || themeColor == ThemeColor.BLUE)
     val colorScheme = (if (useSystem) platformColorScheme(darkTheme) else null)
         ?: (if (teldra) TeldraDarkScheme else null)
+        ?: (if (!darkTheme && (themeColor == null || themeColor == ThemeColor.BLUE)) RgDriveLightScheme else null)
         ?: rememberDynamicColorScheme(
             seedColor = (themeColor ?: ThemeColor.BLUE).seedColor,
             isDark = darkTheme,
@@ -76,4 +77,34 @@ val TeldraDarkScheme = androidx.compose.material3.darkColorScheme(
     surfaceContainer = androidx.compose.ui.graphics.Color(0xFF141B24),
     surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFF161B22),
     surfaceContainerHighest = androidx.compose.ui.graphics.Color(0xFF1C2532),
+)
+
+/** RG Drive: safed background, neela accent — Drive jaisa saaf light style. */
+val RgDriveLightScheme = androidx.compose.material3.lightColorScheme(
+    primary = androidx.compose.ui.graphics.Color(0xFF0B57D0),
+    onPrimary = androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+    primaryContainer = androidx.compose.ui.graphics.Color(0xFFD3E3FD),
+    onPrimaryContainer = androidx.compose.ui.graphics.Color(0xFF041E49),
+    secondary = androidx.compose.ui.graphics.Color(0xFF00639B),
+    onSecondary = androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+    secondaryContainer = androidx.compose.ui.graphics.Color(0xFFC2E7FF),
+    onSecondaryContainer = androidx.compose.ui.graphics.Color(0xFF001D35),
+    tertiary = androidx.compose.ui.graphics.Color(0xFF146C2E),
+    onTertiary = androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+    tertiaryContainer = androidx.compose.ui.graphics.Color(0xFFC4EED0),
+    onTertiaryContainer = androidx.compose.ui.graphics.Color(0xFF072711),
+    background = androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+    onBackground = androidx.compose.ui.graphics.Color(0xFF1F1F1F),
+    surface = androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+    onSurface = androidx.compose.ui.graphics.Color(0xFF1F1F1F),
+    surfaceVariant = androidx.compose.ui.graphics.Color(0xFFF0F4F9),
+    onSurfaceVariant = androidx.compose.ui.graphics.Color(0xFF444746),
+    surfaceTint = androidx.compose.ui.graphics.Color(0xFF0B57D0),
+    outline = androidx.compose.ui.graphics.Color(0xFF747775),
+    outlineVariant = androidx.compose.ui.graphics.Color(0xFFC4C7C5),
+    surfaceContainerLowest = androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+    surfaceContainerLow = androidx.compose.ui.graphics.Color(0xFFF8FAFD),
+    surfaceContainer = androidx.compose.ui.graphics.Color(0xFFF0F4F9),
+    surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFFE9EEF6),
+    surfaceContainerHighest = androidx.compose.ui.graphics.Color(0xFFDDE3EA),
 )

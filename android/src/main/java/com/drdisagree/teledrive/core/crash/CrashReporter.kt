@@ -46,7 +46,7 @@ object CrashReporter {
             "${info.versionName} (${if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else @Suppress("DEPRECATION") info.versionCode.toLong()})"
         }.getOrDefault("?")
         val text = buildString {
-            appendLine("Teldra $version")
+            appendLine("RG Drive $version")
             appendLine("Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) · ${Build.MANUFACTURER} ${Build.MODEL}")
             appendLine(SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(Date()))
             appendLine("Fio: ${thread.name}")

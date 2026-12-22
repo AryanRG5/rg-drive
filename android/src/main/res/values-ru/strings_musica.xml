@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Textos do leitor de música do Teldra. -->
+<!-- Textos do leitor de música do RG Drive. -->
 <resources>
     <string name="music_now_playing">Сейчас играет</string>
     <string name="music_close">Закрыть</string>
@@ -60,7 +60,7 @@
     <string name="music_tab_recent">Недавние</string>
     <string name="music_loading">Чтение индекса…</string>
     <string name="music_empty">На этом диске пока нет музыки.\nЗагрузите аудиофайлы (MP3, FLAC, M4A, OGG…), и они появятся здесь.</string>
-    <string name="music_artists_note">Исполнители и альбомы появляются по мере воспроизведения треков (Teldra читает теги каждого файла при его открытии).</string>
+    <string name="music_artists_note">Исполнители и альбомы появляются по мере воспроизведения треков (RG Drive читает теги каждого файла при его открытии).</string>
     <string name="music_artist_summary" formatted="true">Альбомов: %1$d · треков: %2$d</string>
     <string name="music_songs_count" formatted="true">Треков: %1$d</string>
     <string name="music_root">Корень</string>
@@ -76,23 +76,23 @@
     <string name="video_stop_casting">Остановить трансляцию</string>
     <string name="video_dock_close">Закрыть видео</string>
     <string name="video_dock_expand">Во весь экран</string>
-    <string name="video_open_vlc">Открыть в плеере VLC в Teldra</string>
+    <string name="video_open_vlc">Открыть в плеере VLC в RG Drive</string>
     <string name="music_crossfade">Переход между треками</string>
     <string name="music_crossfade_hint">Конец одного трека плавно затихает, а следующий плавно нарастает. По умолчанию выключено.</string>
     <string name="music_crossfade_off">Выкл.</string>
     <string name="music_seconds">%1$d с</string>
     <string name="music_gapless_albums">Без пауз внутри альбома</string>
-    <string name="music_widget_description">Музыка Teldra: трек, предыдущий, пуск/пауза, следующий</string>
+    <string name="music_widget_description">Музыка RG Drive: трек, предыдущий, пуск/пауза, следующий</string>
     <string name="video_cast_no_network">Трансляция: телефон не подключён к локальной сети (Wi-Fi). Подключитесь к той же сети Wi-Fi, что и телевизор.</string>
     <string name="video_cast_failed">Трансляция: телевизор отклонил видео (%1$s).</string>
     <string name="video_cast_unreachable">Трансляция: телевизор не может связаться с телефоном. Убедитесь, что оба в одной сети Wi-Fi и роутер не изолирует устройства (гостевая сеть / изоляция точки доступа).</string>
-    <string name="video_cast_need_permission">Трансляция: Teldra нужно разрешение «Устройства поблизости / локальная сеть», чтобы телевизор мог получить видео. Разрешите его в Настройки → Приложения → Teldra → Разрешения.</string>
+    <string name="video_cast_need_permission">Трансляция: RG Drive нужно разрешение «Устройства поблизости / локальная сеть», чтобы телевизор мог получить видео. Разрешите его в Настройки → Приложения → RG Drive → Разрешения.</string>
     <string name="video_vlc_cast">Транслировать через VLC (с конвертацией)</string>
     <string name="video_vlc_cast_hint">VLC конвертирует на телефоне то, что телевизор не может воспроизвести (например, Xvid в .avi). Телефон может нагреваться.</string>
     <string name="video_vlc_searching">Поиск устройств в сети…</string>
     <string name="cast_keepalive_channel">Трансляция на телевизор</string>
     <string name="cast_keepalive_title">Трансляция на %1$s</string>
-    <string name="cast_keepalive_text">Teldra продолжает передавать видео при заблокированном экране.</string>
+    <string name="cast_keepalive_text">RG Drive продолжает передавать видео при заблокированном экране.</string>
     <string name="video_end_of_video">Конец этого видео</string>
     <string name="video_of" formatted="true">Видео %1$d из %2$d</string>
     <string name="video_subs_title">Субтитры</string>
@@ -104,7 +104,7 @@
     <string name="video_subs_none_in_folder">В этой папке нет других субтитров.</string>
     <string name="video_subs_from_phone">Выбрать на телефоне…</string>
     <string name="video_audio_track">Звуковая дорожка</string>
-    <string name="video_audio_via_vlc">Чтобы сменить звуковую дорожку на телевизоре, Teldra переключается на трансляцию через VLC (конвертирует на телефоне, он может нагреваться).</string>
+    <string name="video_audio_via_vlc">Чтобы сменить звуковую дорожку на телевизоре, RG Drive переключается на трансляцию через VLC (конвертирует на телефоне, он может нагреваться).</string>
     <string name="video_subs_size">Размер</string>
     <string name="video_subs_small">Маленький</string>
     <string name="video_subs_medium">Средний</string>
@@ -120,7 +120,7 @@
     <string name="video_stream_warning">Этому видео нужно ~%1$s МБ/с, а последняя измеренная скорость была ~%2$s МБ/с: воспроизведение может останавливаться для загрузки.</string>
     <string name="video_stream_ok">OK</string>
     <string name="video_stream_heavy_title">Видео слишком тяжёлое для вашего соединения</string>
-    <string name="video_stream_heavy_text">Пришлось остановиться для загрузки. В Teldra на компьютере щёлкните видео правой кнопкой и выберите «🐢 Создать облегчённую версию» (~5 Мбит/с, до 1080p, «имя (light).mp4», оригинал сохраняется); после этого видео играет без пауз.</string>
+    <string name="video_stream_heavy_text">Пришлось остановиться для загрузки. В RG Drive на компьютере щёлкните видео правой кнопкой и выберите «🐢 Создать облегчённую версию» (~5 Мбит/с, до 1080p, «имя (light).mp4», оригинал сохраняется); после этого видео играет без пауз.</string>
     <string name="video_stream_codec">Точный кодек: %1$s</string>
     <string name="video_stream_estimate">Оценка облегчённой версии: ≈ %1$s (оригинал: %2$s)</string>
     <string name="video_stream_bigger_codec">MP4 будет больше: исходный кодек сжимает лучше, чем H.264, который воспроизводит Chromecast. На телефоне и компьютере оригинал воспроизводится нормально.</string>
@@ -145,7 +145,7 @@
     <string name="music_sort_artist">Исполнитель</string>
     <string name="music_sort_album">Альбом</string>
     <string name="music_sort_duration">Длительность</string>
-    <string name="crash_title">Teldra закрылся из-за ошибки</string>
+    <string name="crash_title">RG Drive закрылся из-за ошибки</string>
     <string name="crash_body">Отчёт об ошибке сохранён. Отправьте его (поделитесь или скопируйте в чат), чтобы причину можно было исправить.</string>
     <string name="crash_share">Поделиться</string>
     <string name="crash_copy">Копировать</string>

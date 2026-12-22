@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Textos do Google Drive do Teldra. -->
+<!-- Textos do Google Drive do RG Drive. -->
 <resources>
-    <string name="drive_intro">Hubungkan Google Drive Anda dengan kredensial Google Anda sendiri (jenis \"Aplikasi desktop\"), sama dengan yang Anda pakai di Teldra di PC. Hanya perlu beberapa menit dan hanya Anda yang punya akses.</string>
-    <string name="drive_steps">1. Buka console.cloud.google.com dan buat proyek (atau pakai proyek dari Teldra di PC).\n2. API &amp; Layanan → Library → aktifkan \"Google Drive API\".\n3. Google Auth Platform → Audiens → tambahkan email Anda sebagai pengguna uji.\n4. Klien → Buat klien → jenis \"Aplikasi desktop\".\n5. Salin Client ID dan Client secret ke sini.</string>
+    <string name="drive_intro">Hubungkan Google Drive Anda dengan kredensial Google Anda sendiri (jenis \"Aplikasi desktop\"), sama dengan yang Anda pakai di RG Drive di PC. Hanya perlu beberapa menit dan hanya Anda yang punya akses.</string>
+    <string name="drive_steps">1. Buka console.cloud.google.com dan buat proyek (atau pakai proyek dari RG Drive di PC).\n2. API &amp; Layanan → Library → aktifkan \"Google Drive API\".\n3. Google Auth Platform → Audiens → tambahkan email Anda sebagai pengguna uji.\n4. Klien → Buat klien → jenis \"Aplikasi desktop\".\n5. Salin Client ID dan Client secret ke sini.</string>
     <string name="drive_copy_steps">Salin langkah</string>
     <string name="drive_open_console">Buka Google Cloud</string>
     <string name="drive_sign_in">Masuk dengan Google</string>
-    <string name="drive_waiting_browser">Selesaikan proses masuk di browser, lalu kembali ke Teldra.</string>
+    <string name="drive_waiting_browser">Selesaikan proses masuk di browser, lalu kembali ke RG Drive.</string>
     <string name="drive_my_drive">Drive Saya</string>
     <string name="drive_shared">Dibagikan kepada saya</string>
     <string name="drive_search_hint">Nama file</string>
@@ -28,9 +28,9 @@
     <string name="gdrive_err_no_session">Belum masuk ke Google Drive</string>
     <string name="gdrive_err_session_expired">Sesi Google kedaluwarsa</string>
     <string name="gdrive_err_no_upload_url">Tidak ada alamat unggahan</string>
-    <string name="gdrive_page_ok_title">✓ Teldra terhubung ke Google Drive</string>
+    <string name="gdrive_page_ok_title">✓ RG Drive terhubung ke Google Drive</string>
     <string name="gdrive_page_fail_title">Tidak dapat terhubung</string>
-    <string name="gdrive_page_ok_text">Anda bisa kembali ke aplikasi Teldra.</string>
-    <string name="gdrive_page_fail_text">Kembali ke aplikasi Teldra lalu coba lagi.</string>
-    <string name="crash_report_subject">Teldra: laporan galat</string>
+    <string name="gdrive_page_ok_text">Anda bisa kembali ke aplikasi RG Drive.</string>
+    <string name="gdrive_page_fail_text">Kembali ke aplikasi RG Drive lalu coba lagi.</string>
+    <string name="crash_report_subject">RG Drive: laporan galat</string>
 </resources>

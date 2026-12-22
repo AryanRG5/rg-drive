@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Textos do leitor de música do Teldra. -->
+<!-- Textos do leitor de música do RG Drive. -->
 <resources>
     <string name="music_now_playing">正在播放</string>
     <string name="music_close">关闭</string>
@@ -60,7 +60,7 @@
     <string name="music_tab_recent">最近</string>
     <string name="music_loading">正在读取索引…</string>
     <string name="music_empty">此磁盘上还没有音乐。\n上传音频文件（MP3、FLAC、M4A、OGG…）后会显示在这里。</string>
-    <string name="music_artists_note">歌手和专辑会在歌曲播放时出现（Teldra 在打开每个文件时读取其标签）。</string>
+    <string name="music_artists_note">歌手和专辑会在歌曲播放时出现（RG Drive 在打开每个文件时读取其标签）。</string>
     <string name="music_artist_summary" formatted="true">%1$d 张专辑 · %2$d 首歌曲</string>
     <string name="music_songs_count" formatted="true">%1$d 首歌曲</string>
     <string name="music_root">根目录</string>
@@ -76,23 +76,23 @@
     <string name="video_stop_casting">停止投屏</string>
     <string name="video_dock_close">关闭视频</string>
     <string name="video_dock_expand">全屏</string>
-    <string name="video_open_vlc">在 Teldra 的 VLC 播放器中打开</string>
+    <string name="video_open_vlc">在 RG Drive 的 VLC 播放器中打开</string>
     <string name="music_crossfade">歌曲淡入淡出过渡</string>
     <string name="music_crossfade_hint">一首歌的结尾逐渐淡出，下一首逐渐淡入。默认关闭。</string>
     <string name="music_crossfade_off">关闭</string>
     <string name="music_seconds">%1$d 秒</string>
     <string name="music_gapless_albums">同一专辑内无间隙播放</string>
-    <string name="music_widget_description">Teldra 音乐：歌曲、上一首、播放/暂停、下一首</string>
+    <string name="music_widget_description">RG Drive 音乐：歌曲、上一首、播放/暂停、下一首</string>
     <string name="video_cast_no_network">投屏：手机未连接到局域网（Wi-Fi）。请连接与电视相同的 Wi-Fi。</string>
     <string name="video_cast_failed">投屏：电视拒绝了该视频（%1$s）。</string>
     <string name="video_cast_unreachable">投屏：电视无法连接到手机。请确认两者在同一个 Wi-Fi 上，并且路由器没有隔离设备（访客网络 / AP 隔离）。</string>
-    <string name="video_cast_need_permission">投屏：Teldra 需要“附近的设备 / 本地网络”权限，电视才能获取视频。请在“设置 → 应用 → Teldra → 权限”中允许。</string>
+    <string name="video_cast_need_permission">投屏：RG Drive 需要“附近的设备 / 本地网络”权限，电视才能获取视频。请在“设置 → 应用 → RG Drive → 权限”中允许。</string>
     <string name="video_vlc_cast">使用 VLC 投屏（转码）</string>
     <string name="video_vlc_cast_hint">VLC 会在手机上转码电视无法播放的内容（例如 .avi 中的 Xvid）。手机可能会发热。</string>
     <string name="video_vlc_searching">正在搜索网络上的设备…</string>
     <string name="cast_keepalive_channel">正在投屏到电视</string>
     <string name="cast_keepalive_title">正在投屏到 %1$s</string>
-    <string name="cast_keepalive_text">锁屏时 Teldra 会继续发送视频。</string>
+    <string name="cast_keepalive_text">锁屏时 RG Drive 会继续发送视频。</string>
     <string name="video_end_of_video">这个视频结束时</string>
     <string name="video_of" formatted="true">第 %1$d 个视频，共 %2$d 个</string>
     <string name="video_subs_title">字幕</string>
@@ -104,7 +104,7 @@
     <string name="video_subs_none_in_folder">此文件夹中没有其他字幕。</string>
     <string name="video_subs_from_phone">从手机中选择…</string>
     <string name="video_audio_track">音轨</string>
-    <string name="video_audio_via_vlc">要在电视上切换音轨，Teldra 会改用 VLC 投屏（在手机上转码，手机可能会发热）。</string>
+    <string name="video_audio_via_vlc">要在电视上切换音轨，RG Drive 会改用 VLC 投屏（在手机上转码，手机可能会发热）。</string>
     <string name="video_subs_size">大小</string>
     <string name="video_subs_small">小</string>
     <string name="video_subs_medium">中</string>
@@ -120,7 +120,7 @@
     <string name="video_stream_warning">此视频需要约 %1$s MB/s，而上次测得的速度约为 %2$s MB/s：播放时可能会暂停加载。</string>
     <string name="video_stream_ok">确定</string>
     <string name="video_stream_heavy_title">此视频对当前网络来说码率太高</string>
-    <string name="video_stream_heavy_text">视频不得不暂停加载。在电脑版 Teldra 中右键单击该视频，选择“🐢 创建轻量版本”（约 5 Mbps，最高 1080p，文件名为“名称 (light).mp4”，原文件保留）；之后即可流畅播放。</string>
+    <string name="video_stream_heavy_text">视频不得不暂停加载。在电脑版 RG Drive 中右键单击该视频，选择“🐢 创建轻量版本”（约 5 Mbps，最高 1080p，文件名为“名称 (light).mp4”，原文件保留）；之后即可流畅播放。</string>
     <string name="video_stream_codec">实际编码：%1$s</string>
     <string name="video_stream_estimate">轻量版本预计大小：≈ %1$s（原文件：%2$s）</string>
     <string name="video_stream_bigger_codec">MP4 会更大：原编码的压缩率高于 H.264，而 Chromecast 只能播放 H.264。在手机和电脑上，原文件就可以正常播放。</string>
@@ -145,7 +145,7 @@
     <string name="music_sort_artist">歌手</string>
     <string name="music_sort_album">专辑</string>
     <string name="music_sort_duration">时长</string>
-    <string name="crash_title">Teldra 因出错已关闭</string>
+    <string name="crash_title">RG Drive 因出错已关闭</string>
     <string name="crash_body">已保存一份错误报告。请将其发送（分享或复制到聊天中），以便修复问题。</string>
     <string name="crash_share">分享</string>
     <string name="crash_copy">复制</string>

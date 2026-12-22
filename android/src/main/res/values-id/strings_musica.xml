@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Textos do leitor de música do Teldra. -->
+<!-- Textos do leitor de música do RG Drive. -->
 <resources>
     <string name="music_now_playing">Sedang diputar</string>
     <string name="music_close">Tutup</string>
@@ -60,7 +60,7 @@
     <string name="music_tab_recent">Terbaru</string>
     <string name="music_loading">Membaca indeks…</string>
     <string name="music_empty">Belum ada musik di disk ini.\nUnggah file audio (MP3, FLAC, M4A, OGG…) dan file itu akan muncul di sini.</string>
-    <string name="music_artists_note">Artis dan album muncul saat lagu diputar (Teldra membaca tag setiap file ketika membukanya).</string>
+    <string name="music_artists_note">Artis dan album muncul saat lagu diputar (RG Drive membaca tag setiap file ketika membukanya).</string>
     <string name="music_artist_summary" formatted="true">%1$d album · %2$d lagu</string>
     <string name="music_songs_count" formatted="true">%1$d lagu</string>
     <string name="music_root">Akar</string>
@@ -76,23 +76,23 @@
     <string name="video_stop_casting">Hentikan transmisi</string>
     <string name="video_dock_close">Tutup video</string>
     <string name="video_dock_expand">Layar penuh</string>
-    <string name="video_open_vlc">Buka di pemutar VLC Teldra</string>
+    <string name="video_open_vlc">Buka di pemutar VLC RG Drive</string>
     <string name="music_crossfade">Transisi antar lagu</string>
     <string name="music_crossfade_hint">Akhir satu lagu memudar dan lagu berikutnya masuk perlahan. Mati secara default.</string>
     <string name="music_crossfade_off">Mati</string>
     <string name="music_seconds">%1$d dtk</string>
     <string name="music_gapless_albums">Tanpa jeda dalam satu album</string>
-    <string name="music_widget_description">Musik Teldra: lagu, sebelumnya, putar/jeda, berikutnya</string>
+    <string name="music_widget_description">Musik RG Drive: lagu, sebelumnya, putar/jeda, berikutnya</string>
     <string name="video_cast_no_network">Cast: ponsel tidak berada di jaringan lokal (Wi-Fi). Hubungkan ke Wi-Fi yang sama dengan TV.</string>
     <string name="video_cast_failed">Cast: TV menolak video (%1$s).</string>
     <string name="video_cast_unreachable">Cast: TV tidak dapat menjangkau ponsel. Pastikan keduanya di Wi-Fi yang sama dan router tidak mengisolasi perangkat (jaringan tamu / isolasi AP).</string>
-    <string name="video_cast_need_permission">Cast: Teldra memerlukan izin «Perangkat di sekitar / jaringan lokal» agar TV dapat mengambil video. Izinkan di Setelan → Aplikasi → Teldra → Izin.</string>
+    <string name="video_cast_need_permission">Cast: RG Drive memerlukan izin «Perangkat di sekitar / jaringan lokal» agar TV dapat mengambil video. Izinkan di Setelan → Aplikasi → RG Drive → Izin.</string>
     <string name="video_vlc_cast">Transmisikan dengan VLC (mengonversi)</string>
     <string name="video_vlc_cast_hint">VLC mengonversi di ponsel apa yang tidak bisa diputar TV (mis. Xvid dalam .avi). Ponsel bisa menjadi hangat.</string>
     <string name="video_vlc_searching">Mencari perangkat di jaringan…</string>
     <string name="cast_keepalive_channel">Mentransmisikan ke TV</string>
     <string name="cast_keepalive_title">Mentransmisikan ke %1$s</string>
-    <string name="cast_keepalive_text">Teldra terus mengirim video saat layar terkunci.</string>
+    <string name="cast_keepalive_text">RG Drive terus mengirim video saat layar terkunci.</string>
     <string name="video_end_of_video">Akhir video ini</string>
     <string name="video_of" formatted="true">Video %1$d dari %2$d</string>
     <string name="video_subs_title">Subtitel</string>
@@ -104,7 +104,7 @@
     <string name="video_subs_none_in_folder">Tidak ada subtitel lain di folder ini.</string>
     <string name="video_subs_from_phone">Pilih dari ponsel…</string>
     <string name="video_audio_track">Trek audio</string>
-    <string name="video_audio_via_vlc">Untuk mengganti trek audio di TV, Teldra beralih ke transmisi dengan VLC (mengonversi di ponsel, yang bisa menjadi hangat).</string>
+    <string name="video_audio_via_vlc">Untuk mengganti trek audio di TV, RG Drive beralih ke transmisi dengan VLC (mengonversi di ponsel, yang bisa menjadi hangat).</string>
     <string name="video_subs_size">Ukuran</string>
     <string name="video_subs_small">Kecil</string>
     <string name="video_subs_medium">Sedang</string>
@@ -120,7 +120,7 @@
     <string name="video_stream_warning">Video ini membutuhkan ~%1$s MB/dtk dan kecepatan terakhir yang diukur ~%2$s MB/dtk: video mungkin berhenti untuk memuat.</string>
     <string name="video_stream_ok">OK</string>
     <string name="video_stream_heavy_title">Video terlalu berat untuk koneksi Anda</string>
-    <string name="video_stream_heavy_text">Video harus berhenti untuk memuat. Di Teldra di PC, klik kanan video dan pilih «🐢 Buat versi ringan» (~5 Mbps, hingga 1080p, «nama (light).mp4», file asli tetap disimpan); setelah itu video diputar tanpa jeda.</string>
+    <string name="video_stream_heavy_text">Video harus berhenti untuk memuat. Di RG Drive di PC, klik kanan video dan pilih «🐢 Buat versi ringan» (~5 Mbps, hingga 1080p, «nama (light).mp4», file asli tetap disimpan); setelah itu video diputar tanpa jeda.</string>
     <string name="video_stream_codec">Codec tepat: %1$s</string>
     <string name="video_stream_estimate">Perkiraan versi ringan: ≈ %1$s (asli: %2$s)</string>
     <string name="video_stream_bigger_codec">MP4 akan lebih besar: codec asli memadatkan lebih baik daripada H.264, yang diputar oleh Chromecast. Di ponsel dan PC, file asli sudah bisa diputar.</string>
@@ -145,7 +145,7 @@
     <string name="music_sort_artist">Artis</string>
     <string name="music_sort_album">Album</string>
     <string name="music_sort_duration">Durasi</string>
-    <string name="crash_title">Teldra tertutup karena kesalahan</string>
+    <string name="crash_title">RG Drive tertutup karena kesalahan</string>
     <string name="crash_body">Laporan kesalahan telah disimpan. Kirimkan (bagikan atau salin ke obrolan) agar penyebabnya bisa diperbaiki.</string>
     <string name="crash_share">Bagikan</string>
     <string name="crash_copy">Salin</string>

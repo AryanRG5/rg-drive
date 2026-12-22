@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Textos do Google Drive do Teldra. -->
+<!-- Textos do Google Drive do RG Drive. -->
 <resources>
-    <string name="drive_intro">Collega il tuo Google Drive con la tua credenziale Google (tipo \"App desktop\"), la stessa che usi in Teldra sul PC. Bastano pochi minuti e solo tu hai accesso.</string>
-    <string name="drive_steps">1. Apri console.cloud.google.com e crea un progetto (o usa quello di Teldra sul PC).\n2. API e servizi → Libreria → attiva \"Google Drive API\".\n3. Google Auth Platform → Pubblico → aggiungi la tua email come utente di test.\n4. Client → Crea client → tipo \"App desktop\".\n5. Copia qui l\'ID client e il client secret.</string>
+    <string name="drive_intro">Collega il tuo Google Drive con la tua credenziale Google (tipo \"App desktop\"), la stessa che usi in RG Drive sul PC. Bastano pochi minuti e solo tu hai accesso.</string>
+    <string name="drive_steps">1. Apri console.cloud.google.com e crea un progetto (o usa quello di RG Drive sul PC).\n2. API e servizi → Libreria → attiva \"Google Drive API\".\n3. Google Auth Platform → Pubblico → aggiungi la tua email come utente di test.\n4. Client → Crea client → tipo \"App desktop\".\n5. Copia qui l\'ID client e il client secret.</string>
     <string name="drive_copy_steps">Copia i passaggi</string>
     <string name="drive_open_console">Apri Google Cloud</string>
     <string name="drive_sign_in">Accedi con Google</string>
-    <string name="drive_waiting_browser">Completa l\'accesso nel browser e torna a Teldra.</string>
+    <string name="drive_waiting_browser">Completa l\'accesso nel browser e torna a RG Drive.</string>
     <string name="drive_my_drive">Il mio Drive</string>
     <string name="drive_shared">Condivisi con me</string>
     <string name="drive_search_hint">Nome del file</string>
@@ -28,9 +28,9 @@
     <string name="gdrive_err_no_session">Nessun accesso a Google Drive</string>
     <string name="gdrive_err_session_expired">Sessione Google scaduta</string>
     <string name="gdrive_err_no_upload_url">Nessun indirizzo di caricamento</string>
-    <string name="gdrive_page_ok_title">✓ Teldra collegato a Google Drive</string>
+    <string name="gdrive_page_ok_title">✓ RG Drive collegato a Google Drive</string>
     <string name="gdrive_page_fail_title">Impossibile collegarsi</string>
-    <string name="gdrive_page_ok_text">Puoi tornare all\'app Teldra.</string>
-    <string name="gdrive_page_fail_text">Torna all\'app Teldra e riprova.</string>
-    <string name="crash_report_subject">Teldra: segnalazione di errore</string>
+    <string name="gdrive_page_ok_text">Puoi tornare all\'app RG Drive.</string>
+    <string name="gdrive_page_fail_text">Torna all\'app RG Drive e riprova.</string>
+    <string name="crash_report_subject">RG Drive: segnalazione di errore</string>
 </resources>

@@ -78,7 +78,7 @@ class SettingsRepositoryImpl(
      * presas aqui ao valor do Teldra, mesmo que um APK antigo as tenha mudado.
      */
     private fun UserPreferences.teldraFixed(): UserPreferences = copy(
-        theme = AppTheme.DARK,
+        theme = AppTheme.LIGHT,
         themeColor = null,
         themeStyle = ThemeStyle.VIBRANT,
         launcherIcon = LauncherIcon.CLASSIC,

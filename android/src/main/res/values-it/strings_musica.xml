@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Textos do leitor de música do Teldra. -->
+<!-- Textos do leitor de música do RG Drive. -->
 <resources>
     <string name="music_now_playing">In riproduzione</string>
     <string name="music_close">Chiudi</string>
@@ -60,7 +60,7 @@
     <string name="music_tab_recent">Recenti</string>
     <string name="music_loading">Lettura dell\'indice…</string>
     <string name="music_empty">Ancora nessuna musica su questo disco.\nCarica file audio (MP3, FLAC, M4A, OGG…) e compariranno qui.</string>
-    <string name="music_artists_note">Artisti e album compaiono man mano che i brani vengono riprodotti (Teldra legge i tag di ogni file quando lo apre).</string>
+    <string name="music_artists_note">Artisti e album compaiono man mano che i brani vengono riprodotti (RG Drive legge i tag di ogni file quando lo apre).</string>
     <string name="music_artist_summary" formatted="true">%1$d album · %2$d brani</string>
     <string name="music_songs_count" formatted="true">%1$d brani</string>
     <string name="music_root">Radice</string>
@@ -76,23 +76,23 @@
     <string name="video_stop_casting">Interrompi trasmissione</string>
     <string name="video_dock_close">Chiudi video</string>
     <string name="video_dock_expand">Schermo intero</string>
-    <string name="video_open_vlc">Apri nel lettore VLC di Teldra</string>
+    <string name="video_open_vlc">Apri nel lettore VLC di RG Drive</string>
     <string name="music_crossfade">Transizione tra i brani</string>
     <string name="music_crossfade_hint">La fine di un brano sfuma e il successivo entra gradualmente. Disattivata per impostazione predefinita.</string>
     <string name="music_crossfade_off">Disattivata</string>
     <string name="music_seconds">%1$d s</string>
     <string name="music_gapless_albums">Senza pause all\'interno di un album</string>
-    <string name="music_widget_description">Musica Teldra: brano, precedente, riproduci/pausa, successivo</string>
+    <string name="music_widget_description">Musica RG Drive: brano, precedente, riproduci/pausa, successivo</string>
     <string name="video_cast_no_network">Cast: il telefono non è su una rete locale (Wi-Fi). Connettiti alla stessa Wi-Fi della TV.</string>
     <string name="video_cast_failed">Cast: la TV ha rifiutato il video (%1$s).</string>
     <string name="video_cast_unreachable">Cast: la TV non è riuscita a raggiungere il telefono. Verifica che siano sulla stessa Wi-Fi e che il router non isoli i dispositivi (rete ospiti / isolamento AP).</string>
-    <string name="video_cast_need_permission">Cast: Teldra ha bisogno dell\'autorizzazione «Dispositivi nelle vicinanze / rete locale» perché la TV possa prendere il video. Consentila in Impostazioni → App → Teldra → Autorizzazioni.</string>
+    <string name="video_cast_need_permission">Cast: RG Drive ha bisogno dell\'autorizzazione «Dispositivi nelle vicinanze / rete locale» perché la TV possa prendere il video. Consentila in Impostazioni → App → RG Drive → Autorizzazioni.</string>
     <string name="video_vlc_cast">Trasmetti con VLC (converte)</string>
     <string name="video_vlc_cast_hint">VLC converte sul telefono ciò che la TV non può riprodurre (es. Xvid in .avi). Il telefono può scaldarsi.</string>
     <string name="video_vlc_searching">Ricerca di dispositivi in rete…</string>
     <string name="cast_keepalive_channel">Trasmissione alla TV</string>
     <string name="cast_keepalive_title">Trasmissione a %1$s</string>
-    <string name="cast_keepalive_text">Teldra continua a inviare il video con lo schermo bloccato.</string>
+    <string name="cast_keepalive_text">RG Drive continua a inviare il video con lo schermo bloccato.</string>
     <string name="video_end_of_video">Fine di questo video</string>
     <string name="video_of" formatted="true">Video %1$d di %2$d</string>
     <string name="video_subs_title">Sottotitoli</string>
@@ -104,7 +104,7 @@
     <string name="video_subs_none_in_folder">Non ci sono altri sottotitoli in questa cartella.</string>
     <string name="video_subs_from_phone">Scegli dal telefono…</string>
     <string name="video_audio_track">Traccia audio</string>
-    <string name="video_audio_via_vlc">Per cambiare la traccia audio sulla TV, Teldra passa alla trasmissione con VLC (converte sul telefono, che può scaldarsi).</string>
+    <string name="video_audio_via_vlc">Per cambiare la traccia audio sulla TV, RG Drive passa alla trasmissione con VLC (converte sul telefono, che può scaldarsi).</string>
     <string name="video_subs_size">Dimensione</string>
     <string name="video_subs_small">Piccola</string>
     <string name="video_subs_medium">Media</string>
@@ -120,7 +120,7 @@
     <string name="video_stream_warning">Questo video richiede ~%1$s MB/s e l\'ultima velocità misurata era ~%2$s MB/s: potrebbe fermarsi per caricare.</string>
     <string name="video_stream_ok">OK</string>
     <string name="video_stream_heavy_title">Video pesante per la tua connessione</string>
-    <string name="video_stream_heavy_text">Si è dovuto fermare per caricare. In Teldra sul PC, fai clic destro sul video e scegli «🐢 Crea versione leggera» (~5 Mbps, fino a 1080p, «nome (light).mp4», l\'originale viene conservato); poi si riproduce senza pause.</string>
+    <string name="video_stream_heavy_text">Si è dovuto fermare per caricare. In RG Drive sul PC, fai clic destro sul video e scegli «🐢 Crea versione leggera» (~5 Mbps, fino a 1080p, «nome (light).mp4», l\'originale viene conservato); poi si riproduce senza pause.</string>
     <string name="video_stream_codec">Codec esatto: %1$s</string>
     <string name="video_stream_estimate">Versione leggera stimata: ≈ %1$s (originale: %2$s)</string>
     <string name="video_stream_bigger_codec">L\'MP4 sarà più grande: il codec originale comprime meglio di H.264, che è quello che il Chromecast riproduce. Sul telefono e sul PC l\'originale va bene.</string>
@@ -145,7 +145,7 @@
     <string name="music_sort_artist">Artista</string>
     <string name="music_sort_album">Album</string>
     <string name="music_sort_duration">Durata</string>
-    <string name="crash_title">Teldra si è chiuso a causa di un errore</string>
+    <string name="crash_title">RG Drive si è chiuso a causa di un errore</string>
     <string name="crash_body">È stato salvato un rapporto di errore. Invialo (condividilo o copialo nella chat) così la causa può essere corretta.</string>
     <string name="crash_share">Condividi</string>
     <string name="crash_copy">Copia</string>

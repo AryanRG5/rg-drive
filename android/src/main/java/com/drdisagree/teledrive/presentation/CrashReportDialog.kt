@@ -43,7 +43,7 @@ fun CrashReportDialog() {
         dismissButton = {
             TextButton(onClick = {
                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                cm.setPrimaryClip(ClipData.newPlainText("Teldra", text))
+                cm.setPrimaryClip(ClipData.newPlainText("RG Drive", text))
                 Toast.makeText(context, R.string.crash_copied, Toast.LENGTH_SHORT).show()
                 close()
             }) { Text(musicString(R.string.crash_copy)) }

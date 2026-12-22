@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Textos do leitor de música do Teldra. -->
+<!-- Textos do leitor de música do RG Drive. -->
 <resources>
     <string name="music_now_playing">Now playing</string>
     <string name="music_close">Close</string>
@@ -60,7 +60,7 @@
     <string name="music_tab_recent">Recent</string>
     <string name="music_loading">Reading the index…</string>
     <string name="music_empty">No music on this drive yet.\nUpload audio files (MP3, FLAC, M4A, OGG…) and they show up here.</string>
-    <string name="music_artists_note">Artists and albums appear as songs play (Teldra reads each file\'s tags when it opens it).</string>
+    <string name="music_artists_note">Artists and albums appear as songs play (RG Drive reads each file\'s tags when it opens it).</string>
     <string name="music_artist_summary" formatted="true">%1$d albums · %2$d songs</string>
     <string name="music_songs_count" formatted="true">%1$d songs</string>
     <string name="music_root">Root</string>
@@ -76,23 +76,23 @@
     <string name="video_stop_casting">Stop casting</string>
     <string name="video_dock_close">Close video</string>
     <string name="video_dock_expand">Full screen</string>
-    <string name="video_open_vlc">Open in Teldra\'s VLC player</string>
+    <string name="video_open_vlc">Open in RG Drive\'s VLC player</string>
     <string name="music_crossfade">Transition between songs</string>
     <string name="music_crossfade_hint">The end of one song fades out and the next fades in. Off by default.</string>
     <string name="music_crossfade_off">Off</string>
     <string name="music_seconds">%1$d s</string>
     <string name="music_gapless_albums">No gaps within an album</string>
-    <string name="music_widget_description">Teldra music: song, previous, play/pause, next</string>
+    <string name="music_widget_description">RG Drive music: song, previous, play/pause, next</string>
     <string name="video_cast_no_network">Cast: the phone is not on a local network (Wi-Fi). Connect to the same Wi-Fi as the TV.</string>
     <string name="video_cast_failed">Cast: the TV refused the video (%1$s).</string>
     <string name="video_cast_unreachable">Cast: the TV could not reach the phone. Check that both are on the same Wi-Fi and that the router does not isolate devices (guest network / AP isolation).</string>
-    <string name="video_cast_need_permission">Cast: Teldra needs the «Nearby devices / local network» permission so the TV can fetch the video. Allow it in Settings → Apps → Teldra → Permissions.</string>
+    <string name="video_cast_need_permission">Cast: RG Drive needs the «Nearby devices / local network» permission so the TV can fetch the video. Allow it in Settings → Apps → RG Drive → Permissions.</string>
     <string name="video_vlc_cast">Cast with VLC (converts)</string>
     <string name="video_vlc_cast_hint">VLC converts on the phone what the TV cannot play (e.g. Xvid in .avi). The phone may get warm.</string>
     <string name="video_vlc_searching">Looking for devices on the network…</string>
     <string name="cast_keepalive_channel">Casting to the TV</string>
     <string name="cast_keepalive_title">Casting to %1$s</string>
-    <string name="cast_keepalive_text">Teldra keeps sending the video while the screen is locked.</string>
+    <string name="cast_keepalive_text">RG Drive keeps sending the video while the screen is locked.</string>
     <string name="video_end_of_video">End of this video</string>
     <string name="video_of" formatted="true">Video %1$d of %2$d</string>
     <string name="video_subs_title">Subtitles</string>
@@ -104,7 +104,7 @@
     <string name="video_subs_none_in_folder">There are no other subtitles in this folder.</string>
     <string name="video_subs_from_phone">Choose from the phone…</string>
     <string name="video_audio_track">Audio track</string>
-    <string name="video_audio_via_vlc">To change the audio track on the TV, Teldra switches to casting with VLC (it converts on the phone, which may get warm).</string>
+    <string name="video_audio_via_vlc">To change the audio track on the TV, RG Drive switches to casting with VLC (it converts on the phone, which may get warm).</string>
     <string name="video_subs_size">Size</string>
     <string name="video_subs_small">Small</string>
     <string name="video_subs_medium">Medium</string>
@@ -120,7 +120,7 @@
     <string name="video_stream_warning">This video needs ~%1$s MB/s and the last speed measured was ~%2$s MB/s: it may pause to load.</string>
     <string name="video_stream_ok">OK</string>
     <string name="video_stream_heavy_title">Heavy video for your connection</string>
-    <string name="video_stream_heavy_text">It had to stop to load. In Teldra on the PC, right-click the video and choose «🐢 Create light version» (~5 Mbps, up to 1080p, «name (light).mp4», the original is kept); it then plays without pauses.</string>
+    <string name="video_stream_heavy_text">It had to stop to load. In RG Drive on the PC, right-click the video and choose «🐢 Create light version» (~5 Mbps, up to 1080p, «name (light).mp4», the original is kept); it then plays without pauses.</string>
     <string name="video_stream_codec">Exact codec: %1$s</string>
     <string name="video_stream_estimate">Estimated light version: ≈ %1$s (original: %2$s)</string>
     <string name="video_stream_bigger_codec">The MP4 will be larger: the original codec compresses better than H.264, which is what the Chromecast plays. On the phone and the PC, the original is fine.</string>
@@ -145,7 +145,7 @@
     <string name="music_sort_artist">Artist</string>
     <string name="music_sort_album">Album</string>
     <string name="music_sort_duration">Duration</string>
-    <string name="crash_title">Teldra closed because of an error</string>
+    <string name="crash_title">RG Drive closed because of an error</string>
     <string name="crash_body">An error report was saved. Send it (share or copy it into the chat) so the cause can be fixed.</string>
     <string name="crash_share">Share</string>
     <string name="crash_copy">Copy</string>
