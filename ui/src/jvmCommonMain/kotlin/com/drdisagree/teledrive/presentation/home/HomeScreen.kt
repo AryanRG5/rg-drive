@@ -148,6 +148,7 @@ import com.drdisagree.teledrive.resources.home_backup_nothing_to_back_up
 import com.drdisagree.teledrive.resources.home_backup_paused
 import com.drdisagree.teledrive.resources.home_backup_waiting_charger
 import com.drdisagree.teledrive.resources.home_backup_waiting_wifi
+import com.drdisagree.teledrive.resources.home_backup_waiting_time
 import com.drdisagree.teledrive.resources.home_cancel_backup_action
 import com.drdisagree.teledrive.resources.home_cancel_backup_title
 import com.drdisagree.teledrive.resources.home_choose_folders
