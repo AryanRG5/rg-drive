@@ -1,0 +1,180 @@
+Downloading https://services.gradle.org/distributions/gradle-9.7.0-bin.zip
+..............10%..............20%..............30%...............40%..............50%...............60%..............70%..............80%...............90%..............100%
+
+Welcome to Gradle 9.7.0!
+
+Here are the highlights of this release:
+ - Isolated Projects graduates to incubating
+ - Broader Configuration Cache compatibility
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.0/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+Calculating task graph as no cached configuration is available for tasks: :android:assembleReview
+> Task :ui:androidPreBuild UP-TO-DATE
+> Task :shared:androidPreBuild UP-TO-DATE
+> Task :ui:preAndroidMainBuild UP-TO-DATE
+> Task :android:preBuild UP-TO-DATE
+> Task :android:preReviewBuild UP-TO-DATE
+> Task :shared:preAndroidMainBuild UP-TO-DATE
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui:mergeAndroidMainJniLibFolders
+> Task :android:mergeReviewJniLibFolders
+> Task :shared:mergeAndroidMainJniLibFolders
+> Task :ui:kmpPartiallyResolvedDependenciesChecker
+> Task :ui:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :ui:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :ui:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :ui:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :ui:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :ui:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :ui:copyAndroidMainJniLibsProjectOnly
+> Task :shared:copyAndroidMainJniLibsProjectOnly
+> Task :ui:convertXmlValueResourcesForJvmCommonMain NO-SOURCE
+> Task :ui:copyNonXmlValueResourcesForJvmCommonMain NO-SOURCE
+> Task :ui:prepareComposeResourcesTaskForJvmCommonMain NO-SOURCE
+> Task :ui:generateResourceAccessorsForJvmCommonMain NO-SOURCE
+> Task :ui:generateAndroidMainEmptyResourceFiles
+> Task :ui:composeResourcesWithLegacyCodes
+> Task :ui:generateComposeResClass
+> Task :ui:generateExpectResourceCollectorsForCommonMain
+> Task :ui:convertXmlValueResourcesForCommonMain
+> Task :ui:copyNonXmlValueResourcesForCommonMain
+> Task :ui:prepareComposeResourcesTaskForCommonMain
+> Task :ui:generateResourceAccessorsForCommonMain
+> Task :ui:generateActualResourceCollectorsForAndroidMain
+> Task :ui:copyAndroidMainComposeResourcesToAndroidAssets
+> Task :ui:packageAndroidMainResources
+> Task :ui:parseAndroidMainLocalResources
+> Task :ui:generateAndroidMainRFile
+> Task :android:generateReviewBuildConfig
+> Task :android:generateReviewResources
+> Task :android:packageReviewResources
+> Task :shared:generateAndroidMainEmptyResourceFiles
+> Task :android:checkReviewDuplicateClasses
+> Task :android:javaPreCompileReview
+> Task :shared:prepareAndroidMainArtProfile
+> Task :ui:prepareAndroidMainArtProfile
+> Task :android:processReviewNavigationResources
+> Task :android:mergeReviewArtProfile
+> Task :shared:writeAndroidMainAarMetadata
+> Task :android:parseReviewLocalResources
+> Task :ui:writeAndroidMainAarMetadata
+> Task :android:generateReviewRFile
+> Task :android:mapReviewSourceSetPaths
+> Task :android:compileReviewNavigationResources
+> Task :android:mergeReviewNativeLibs
+> Task :android:checkReviewAarMetadata
+> Task :android:createReviewCompatibleScreenManifests
+> Task :android:extractDeepLinksReview
+> Task :shared:processAndroidMainManifest
+
+> Task :android:stripReviewDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libc++_shared.so, libdatastore_shared_counter.so, libsqliteJni.so, libtdjni.so, libvlc.so, libvlcjni.so. Run with --info option to learn more.
+
+> Task :ui:processAndroidMainManifest
+> Task :android:extractReviewNativeSymbolTables
+> Task :android:mergeReviewNativeDebugMetadata NO-SOURCE
+> Task :ui:mapAndroidMainSourceSetPaths
+> Task :ui:compileAndroidMainLibraryResources
+> Task :android:extractProguardFiles
+> Task :android:mergeReviewStartupProfile
+> Task :android:generateReviewAssets UP-TO-DATE
+> Task :ui:generateAndroidMainAssets UP-TO-DATE
+> Task :ui:mergeAndroidMainAssets
+> Task :android:mergeReviewAssets
+> Task :android:compressReviewAssets
+> Task :android:extractReviewVersionControlInfo
+> Task :shared:prepareLintJarForPublish
+> Task :ui:prepareLintJarForPublish
+> Task :android:processReviewMainManifest
+> Task :android:processReviewManifest
+> Task :android:processReviewManifestForPackage
+> Task :shared:checkAndroidMainAarMetadata
+> Task :ui:checkAndroidMainAarMetadata
+> Task :android:mergeReviewResources
+> Task :android:collectReviewDependencies
+> Task :android:sdkReviewDependencyData
+> Task :android:validateSigningReview
+> Task :android:writeReviewAppMetadata
+> Task :android:writeReviewSigningConfigVersions
+> Task :shared:extractAndroidMainAnnotations
+> Task :shared:kspAndroidMain
+> Task :shared:copyRoomSchemas NO-SOURCE
+> Task :android:processReviewResources
+> Task :shared:compileAndroidMain
+w: file:///home/runner/work/rg-drive/rg-drive/shared/src/jvmCommonMain/kotlin/com/drdisagree/teledrive/data/repository/KeyBackupRepositoryImpl.kt:182:48 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/rg-drive/rg-drive/shared/src/jvmCommonMain/kotlin/com/drdisagree/teledrive/data/repository/KeyBackupRepositoryImpl.kt:182:99 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+
+> Task :shared:mergeAndroidMainGeneratedProguardFiles
+> Task :shared:exportAndroidMainConsumerProguardFiles
+> Task :shared:processAndroidMainJavaRes
+> Task :shared:bundleAndroidMainClassesToRuntimeJar
+> Task :shared:mergeAndroidMainJavaResource
+> Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :shared:createFullJarAndroidMain
+> Task :shared:syncAndroidMainLibJars
+> Task :shared:bundleAndroidMainLocalLintAar
+> Task :ui:extractAndroidMainAnnotations
+
+> Task :ui:compileAndroidMain
+w: file:///home/runner/work/rg-drive/rg-drive/ui/src/jvmCommonMain/kotlin/com/drdisagree/teledrive/presentation/components/FocusRing.kt:58:10 'fun Modifier.onFocusedBoundsChanged(onPositioned: (LayoutCoordinates?) -> Unit): Modifier' is deprecated. onFocusedBoundsChanged doesn't reliably observe focus bounds changes through layout coordinate changes and focus changes. In a future release, the existing best-effort implementation will be removed, resulting in this becoming a no-op Modifier where onPositioned will never be called. Use FocusTargetModifierNode.getFocusedRect() instead to query this information on demand as needed.
+w: file:///home/runner/work/rg-drive/rg-drive/ui/src/jvmCommonMain/kotlin/com/drdisagree/teledrive/presentation/components/UpdateDialog.kt:84:30 Unnecessary non-null assertion (!!) on a non-null receiver of type 'UpdateInstaller'.
+w: file:///home/runner/work/rg-drive/rg-drive/ui/src/jvmCommonMain/kotlin/com/drdisagree/teledrive/presentation/components/UpdateDialog.kt:172:44 Condition is always 'false'.
+w: file:///home/runner/work/rg-drive/rg-drive/ui/src/jvmCommonMain/kotlin/com/drdisagree/teledrive/presentation/preview/document/DocxReader.kt:218:37 Unnecessary safe call on a non-null receiver of type 'Map<Int, DocxReader.Level>'.
+w: file:///home/runner/work/rg-drive/rg-drive/ui/src/jvmCommonMain/kotlin/com/drdisagree/teledrive/presentation/search/SearchScreen.kt:475:45 Unnecessary safe call on a non-null receiver of type 'DriveFile'.
+w: file:///home/runner/work/rg-drive/rg-drive/ui/src/jvmCommonMain/kotlin/com/drdisagree/teledrive/presentation/search/SearchScreen.kt:482:56 Unnecessary safe call on a non-null receiver of type 'DriveFile'.
+
+> Task :ui:mergeAndroidMainGeneratedProguardFiles
+> Task :ui:exportAndroidMainConsumerProguardFiles
+> Task :ui:processAndroidMainJavaRes
+> Task :ui:mergeAndroidMainJavaResource
+> Task :ui:bundleAndroidMainClassesToCompileJar
+> Task :ui:bundleAndroidMainClassesToRuntimeJar
+> Task :ui:createFullJarAndroidMain
+> Task :ui:syncAndroidMainLibJars
+> Task :ui:bundleAndroidMainLocalLintAar
+
+> Task :android:compileReviewKotlin
+w: file:///home/runner/work/rg-drive/rg-drive/android/src/main/java/com/drdisagree/teledrive/core/music/CastHandoff.kt:233:82 Redundant call of conversion method.
+w: file:///home/runner/work/rg-drive/rg-drive/android/src/main/java/com/drdisagree/teledrive/core/music/CastStreamServer.kt:167:29 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///home/runner/work/rg-drive/rg-drive/android/src/main/java/com/drdisagree/teledrive/core/music/MusicPlaybackService.kt:605:22 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/rg-drive/rg-drive/android/src/main/java/com/drdisagree/teledrive/presentation/gdrive/DriveScreen.kt:289:17 'fun TabRow(selectedTabIndex: Int, modifier: Modifier = ..., containerColor: Color = ..., contentColor: Color = ..., indicator: ComposableFunction1<List<TabPosition>, Unit> = ..., divider: ComposableFunction0<Unit> = ..., tabs: ComposableFunction0<Unit>): Unit' is deprecated. Replaced with PrimaryTabRow and SecondaryTabRow.
+w: file:///home/runner/work/rg-drive/rg-drive/android/src/main/java/com/drdisagree/teledrive/presentation/platform/TvFocus.kt:29:43 'constructor(color: Color = ..., rippleAlpha: RippleAlpha? = ...): RippleConfiguration' is deprecated. Use other configuration options in RippleThemeConfiguration and RippleConfiguration.
+w: file:///home/runner/work/rg-drive/rg-drive/android/src/main/java/com/drdisagree/teledrive/presentation/preview/CastDevicePicker.kt:67:33 Redundant call of conversion method.
+w: file:///home/runner/work/rg-drive/rg-drive/android/src/main/java/com/drdisagree/teledrive/presentation/preview/CastDevicePicker.kt:140:41 Redundant call of conversion method.
+w: file:///home/runner/work/rg-drive/rg-drive/android/src/main/java/com/drdisagree/teledrive/presentation/preview/CastDevicePicker.kt:141:44 Redundant call of conversion method.
+w: file:///home/runner/work/rg-drive/rg-drive/android/src/main/java/com/drdisagree/teledrive/presentation/preview/CastDevicePicker.kt:183:54 'static field DEVICE_TYPE_SPEAKER: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/rg-drive/rg-drive/android/src/main/java/com/drdisagree/teledrive/presentation/preview/PreviewScreen.kt:317:25 Unnecessary safe call on a non-null receiver of type 'Activity'.
+w: file:///home/runner/work/rg-drive/rg-drive/android/src/main/java/com/drdisagree/teledrive/presentation/preview/PreviewScreen.kt:318:25 Unnecessary safe call on a non-null receiver of type 'Activity'.
+w: file:///home/runner/work/rg-drive/rg-drive/android/src/main/java/com/drdisagree/teledrive/presentation/preview/VideoCast.kt:361:52 Unnecessary safe call on a non-null receiver of type 'Job'.
+w: file:///home/runner/work/rg-drive/rg-drive/android/src/main/java/com/drdisagree/teledrive/presentation/preview/VlcVideoPlayer.kt:275:48 Unnecessary safe call on a non-null receiver of type 'Job'.
+
+> Task :android:processReviewJavaRes
+> Task :android:mergeReviewJavaResource
+> Task :android:compileReviewJavaWithJavac
+> Task :android:mergeReviewGeneratedProguardFiles
+> Task :android:expandReviewArtProfileWildcards
+> Task :android:produceReviewComposeMapping
+> Task :android:reportReviewComposeMappingErrors
+> Task :android:generateReviewLintVitalReportModel
+> Task :android:lintVitalAnalyzeReview
+> Task :android:minifyReviewWithR8
+> Task :android:lintVitalReportReview
+> Task :android:lintVitalReview
+> Task :android:convertShrunkResourcesToBinaryReview
+> Task :android:optimizeReviewResources
+> Task :android:mergeReviewComposeMapping
+> Task :android:compileReviewArtProfile
+> Task :android:packageReview
+> Task :android:assembleReview
+> Task :android:createReviewApkListingFileRedirect
+
+[Incubating] Problems report is available at: file:///home/runner/work/rg-drive/rg-drive/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 5m 55s
+108 actionable tasks: 108 executed
+Configuration cache entry stored.
