@@ -1,0 +1,38 @@
+name: Release RG Drive
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Permanent signing key from secret
+        env:
+          RGDRIVE_KEYSTORE_B64: ${{ secrets.RGDRIVE_KEYSTORE_B64 }}
+          RGDRIVE_KEYSTORE_PASSWORD: ${{ secrets.RGDRIVE_KEYSTORE_PASSWORD }}
+          RGDRIVE_KEY_ALIAS: ${{ secrets.RGDRIVE_KEY_ALIAS }}
+          RGDRIVE_KEY_PASSWORD: ${{ secrets.RGDRIVE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$RGDRIVE_KEYSTORE_B64" ]; then echo "RGDRIVE_KEYSTORE_B64 secret missing"; exit 1; fi
+          echo "$RGDRIVE_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/rgdrive.keystore"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/rgdrive.keystore" >> $GITHUB_ENV
+          echo "KEYSTORE_PASSWORD=$RGDRIVE_KEYSTORE_PASSWORD" >> $GITHUB_ENV
+          echo "KEY_ALIAS=$RGDRIVE_KEY_ALIAS" >> $GITHUB_ENV
+          echo "KEY_PASSWORD=$RGDRIVE_KEY_PASSWORD" >> $GITHUB_ENV
+      - run: ./gradlew :android:assembleReview -PsplitAbis=false -Pabi=arm64-v8a
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          APK=$(ls android/build/outputs/apk/review/*.apk | head -1)
+          cp "$APK" "RG_Drive_${VERSION}.apk"
+          ls -lh "RG_Drive_${VERSION}.apk"
+          gh release create "$GITHUB_REF_NAME" "RG_Drive_${VERSION}.apk" \
+            --title "RG Drive ${VERSION}" \
+            --notes "RG Drive ${VERSION} — dashboard, forum topics, PIN, smart filter, Google metadata backup. Installs over previous version; existing backup/data stays."
