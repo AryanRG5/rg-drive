@@ -868,7 +868,8 @@ class DesktopTelegramClient(
         mimeType: String,
         caption: String,
         thumbnailPath: String?,
-        topicName: String?
+        topicName: String?,
+        internalGeneral: Boolean
     ): Flow<TelegramUploadEvent> = callbackFlow<TelegramUploadEvent> {
         val thumbnail = thumbnailPath?.let {
             TdApi.InputThumbnail(TdApi.InputFileLocal(it), THUMBNAIL_EDGE, THUMBNAIL_EDGE)
@@ -985,7 +986,8 @@ class DesktopTelegramClient(
         fileName: String,
         mimeType: String,
         caption: String,
-        topicName: String?
+        topicName: String?,
+        internalGeneral: Boolean
     ): RemoteDocument {
         val content = TdApi.InputMessageDocument(
             TdApi.InputDocument(TdApi.InputFileRemote(remoteFileId), null, false),

@@ -79,7 +79,8 @@ class IndexSnapshot(
                 localPath = staging.absolutePath,
                 fileName = IndexSnapshotFile.FILE_NAME,
                 mimeType = "application/gzip",
-                caption = "${IndexSnapshotFile.MARKER} $fingerprint"
+                caption = "${IndexSnapshotFile.MARKER} $fingerprint",
+                internalGeneral = true
             ).collect { event ->
                 if (event is TelegramUploadEvent.Completed) uploaded = event.document
             }

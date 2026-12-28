@@ -8,43 +8,66 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.drdisagree.teledrive.core.security.AppPinStore
 import com.drdisagree.teledrive.presentation.platform.LocalDeviceOwnerGate
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.lock_prompt_title
 import com.drdisagree.teledrive.resources.lock_screen_title
 import com.drdisagree.teledrive.resources.lock_unlock
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.koin.compose.koinInject
 
-/** Falls back to the device credential when biometrics are unavailable or locked out. */
+/**
+ * Falls back to the device credential when biometrics are unavailable or locked out.
+ * RG Drive: when an app PIN is set it is offered first as an alternative to
+ * fingerprint; fingerprint / screen lock remains available and is also the recovery
+ * path for a forgotten PIN (it clears the PIN, then unlocks).
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LockScreen(onUnlocked: () -> Unit) {
     val deviceOwnerGate = LocalDeviceOwnerGate.current
+    val pinStore = koinInject<AppPinStore>()
+    val pinState by pinStore.state.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
     var statusText by remember { mutableStateOf<String?>(null) }
     var promptTrigger by remember { mutableIntStateOf(0) }
+    var entered by remember { mutableStateOf("") }
+    var checking by remember { mutableStateOf(false) }
     val promptTitle = stringResource(Res.string.lock_prompt_title)
 
     LaunchedEffect(promptTrigger) {
+        // With a PIN set, wait for the PIN instead of jumping straight to fingerprint.
+        if (promptTrigger == 0 && pinState.isSet) return@LaunchedEffect
         deviceOwnerGate.require(
             title = promptTitle,
             subtitle = "",
@@ -54,11 +77,34 @@ fun LockScreen(onUnlocked: () -> Unit) {
         }
     }
 
+    fun submitPin() {
+        val pin = entered.toCharArray()
+        entered = ""
+        checking = true
+        scope.launch {
+            val result = withContext(Dispatchers.IO) { pinStore.verify(pin) }
+            pin.fill('0')
+            checking = false
+            when (result) {
+                AppPinStore.VerifyResult.Success -> onUnlocked()
+                AppPinStore.VerifyResult.Wrong -> statusText = "Wrong PIN. Try again."
+                is AppPinStore.VerifyResult.LockedOut ->
+                    statusText =
+                        "Too many wrong tries. Wait ${result.retryAfterMs / 1000 + 1} seconds, " +
+                                "or use fingerprint."
+                AppPinStore.VerifyResult.Unreadable ->
+                    statusText = "The saved PIN could not be read. Use fingerprint to reset it."
+                AppPinStore.VerifyResult.NotSet -> statusText = null
+            }
+        }
+    }
+
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .safeDrawingPadding()
+                .verticalScroll(rememberScrollState())
                 .padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -82,7 +128,51 @@ fun LockScreen(onUnlocked: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Spacer(Modifier.height(28.dp))
+            if (pinState.isSet) {
+                Spacer(Modifier.height(24.dp))
+                Text(
+                    text = "Enter PIN",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(14.dp))
+                PinDots(entered = entered.length, length = pinState.length)
+                Spacer(Modifier.height(18.dp))
+                if (checking) {
+                    CircularProgressIndicator()
+                    Spacer(Modifier.height(18.dp))
+                }
+                PinPad(
+                    enabled = !checking,
+                    onDigit = { digit ->
+                        if (entered.length < pinState.length) {
+                            statusText = null
+                            entered += digit
+                            if (entered.length == pinState.length) submitPin()
+                        }
+                    },
+                    onBackspace = { entered = entered.dropLast(1) }
+                )
+                Spacer(Modifier.height(10.dp))
+                TextButton(
+                    enabled = !checking,
+                    onClick = {
+                        deviceOwnerGate.require(
+                            title = "Reset app PIN",
+                            subtitle = "Confirm with fingerprint or screen lock",
+                            onDenied = { error -> statusText = error }
+                        ) {
+                            scope.launch {
+                                withContext(Dispatchers.IO) { pinStore.clear() }
+                                onUnlocked()
+                            }
+                        }
+                    }
+                ) {
+                    Text("Forgot PIN?")
+                }
+            }
+            Spacer(Modifier.height(20.dp))
             Button(
                 onClick = { promptTrigger++ },
                 shapes = ButtonDefaults.shapes()

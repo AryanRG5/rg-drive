@@ -307,6 +307,24 @@
     <string name="home_transfer_history">Transfer history</string>
     <string name="home_transfer_history_subtitle">Uploads and downloads</string>
     <string name="home_waiting_count">%1$d waiting</string>
+    <!-- RG Drive dashboard -->
+    <string name="rg_dashboard_tagline">by HOM Nexora</string>
+    <string name="rg_dashboard_uploaded">Uploaded</string>
+    <string name="rg_dashboard_no_limit">No storage limit</string>
+    <string name="rg_dashboard_backed_up">%1$d of %2$d backed up</string>
+    <string name="rg_dashboard_group">Telegram group</string>
+    <string name="rg_dashboard_no_group">No group selected</string>
+    <string name="rg_dashboard_change">Change</string>
+    <string name="rg_dashboard_categories">Categories</string>
+    <string name="rg_category_other_files">Other Files</string>
+    <string name="rg_dashboard_quick_access">Quick access</string>
+    <string name="rg_dashboard_downloads">Downloads</string>
+    <string name="rg_dashboard_recent_empty">Nothing recent yet</string>
+    <string name="rg_dashboard_upload_queue">Upload queue</string>
+    <string name="rg_dashboard_queued_uploads">%1$d waiting to upload</string>
+    <string name="rg_dashboard_queue_empty">Queue is empty</string>
+    <string name="rg_dashboard_search_subtitle">Find files in your drive</string>
+    <string name="rg_dashboard_settings_subtitle">App, backup and security</string>
 
     <!-- Search -->
     <string name="search_section_files">Files</string>

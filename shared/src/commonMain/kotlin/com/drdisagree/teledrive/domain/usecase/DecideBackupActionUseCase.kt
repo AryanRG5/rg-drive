@@ -14,11 +14,19 @@ class DecideBackupActionUseCase(
         existingRecord: ExistingBackupRecord?,
         exclusions: List<Exclusion>,
         maxFileSizeBytes: Long,
-        contentHashProvider: () -> String?
+        contentHashProvider: () -> String?,
+        /**
+         * RG Drive Smart File Filter already judged this file (configurable junk rules
+         * replace the fixed main-type/cache rules below, so real files with other
+         * extensions are no longer dropped).
+         */
+        smartFiltered: Boolean = false
     ): BackupDecision {
         // RG Drive: auto-backup only main file types; never cache/temp/system files.
         // Manual uploads do not pass through here, so user-chosen files are unaffected.
-        if (!isMainFileType(candidate.absolutePath) || isCacheOrTemp(candidate)) {
+        if (!smartFiltered &&
+            (!isMainFileType(candidate.absolutePath) || isCacheOrTemp(candidate))
+        ) {
             return BackupDecision.SKIP_EXCLUDED
         }
         if (evaluateExclusions(candidate, exclusions)) return BackupDecision.SKIP_EXCLUDED

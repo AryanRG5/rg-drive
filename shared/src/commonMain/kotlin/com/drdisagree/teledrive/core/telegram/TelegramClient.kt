@@ -21,10 +21,15 @@ interface TelegramClient {
 
     suspend fun createStorageChannel(label: String): StorageChannel
 
-    /** Upload se pehle drive check; channel ho to saaf error throw karo. */
+    /**
+     * Upload gate: the drive must be a private forum supergroup with the six
+     * RG Drive category topics verified. A channel, or a group whose topics
+     * cannot be created/verified, throws a guided error; uploads never fall
+     * back to a channel or the General topic.
+     */
     suspend fun validateUploadDrive(chatId: Long) {}
 
-    /** Maujooda group drive me categories (topics) bana do; group na ho to error. */
+    /** Creates/verifies the six category topics in an existing forum group. */
     suspend fun ensureDriveCategories(chatId: Long) {}
 
     /** Replaces a message's document in place, keeping its id and manifest. */
@@ -106,8 +111,18 @@ interface TelegramClient {
         mimeType: String,
         caption: String,
         thumbnailPath: String? = null,
-        /** RG Drive: forum group me is naam ke topic me bhejo; channel par ignore. */
-        topicName: String? = null
+        /**
+         * RG Drive category topic to send to. Null derives the category from
+         * [fileName]/[mimeType] via [RgFileRouting]; callers that know the
+         * original file (encrypted/split uploads) pass it explicitly.
+         */
+        topicName: String? = null,
+        /**
+         * True only for internal system documents (folder state, index, key
+         * backup, APK icons), which deliberately live in the General topic
+         * after the forum group and its topics have been verified.
+         */
+        internalGeneral: Boolean = false
     ): Flow<TelegramUploadEvent>
 
     /** Telegram stores one copy server side, so this costs no upload bandwidth. */
@@ -117,7 +132,10 @@ interface TelegramClient {
         fileName: String,
         mimeType: String,
         caption: String,
-        topicName: String? = null
+        /** Category topic; null derives it from [fileName]/[mimeType]. */
+        topicName: String? = null,
+        /** Internal system documents only; see [uploadDocument]. */
+        internalGeneral: Boolean = false
     ): RemoteDocument
 
     /** Cancelling the collection cancels the download. */

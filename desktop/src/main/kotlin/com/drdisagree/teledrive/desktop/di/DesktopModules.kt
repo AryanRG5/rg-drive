@@ -34,6 +34,7 @@ import com.drdisagree.teledrive.core.proxy.ProxyProbe
 import com.drdisagree.teledrive.core.publish.PublishOutboxDrainer
 import com.drdisagree.teledrive.core.publish.PublishScheduler
 import com.drdisagree.teledrive.core.security.AppLockManager
+import com.drdisagree.teledrive.core.security.AppPinStore
 import com.drdisagree.teledrive.core.telegram.DesktopTelegramClient
 import com.drdisagree.teledrive.core.telegram.TdlibDatabaseKeyProvider
 import com.drdisagree.teledrive.core.telegram.TelegramClient
@@ -138,6 +139,7 @@ val desktopModule = module {
     singleOf(::TelegramPacer)
     singleOf(::ProxyProbe)
     singleOf(::AppLockManager)
+    singleOf(::AppPinStore)
     single { UpdateChecker(BuildInfo.VERSION) }
     singleOf(::DesktopPermissionChecker) bind PermissionChecker::class
     singleOf(::DesktopStandardFolderPaths) bind StandardFolderPaths::class

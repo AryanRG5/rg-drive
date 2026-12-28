@@ -5,6 +5,7 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val telegramModule = module {
+    singleOf(::RgForumTopicStore)
     singleOf(::TdLibTelegramClient) bind TelegramClient::class
     singleOf(::TelegramPacer)
 }

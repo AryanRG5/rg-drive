@@ -3,8 +3,8 @@
 **Your Telegram group as a personal cloud drive. Free and open source.**
 
 RG Drive turns a private Telegram group with topics into your own drive:
-every category is a topic (Photos, Videos, Documents, Audio, APK/EXE,
-Archives, Web Files, Others), and each uploaded file carries a clean
+every category is a topic (Photos, Videos, Audio, Documents, Archives,
+Other Files), and each uploaded file carries a clean
 caption with its category, folder and date — no code text.
 
 ## What it does

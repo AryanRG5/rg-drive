@@ -160,15 +160,39 @@ class ChannelRepositoryImpl(
         )
         seedDefaultsOnce(created.chatId)
         protect(created.chatId)
-        SafeLog.d(TAG, "Registered a new drive channel")
+        SafeLog.d(TAG, "Registered a new RG Drive forum group")
         AppResult.Success(channelDao.byId(created.chatId)!!.toDomain(activeId = null))
     }
 
     override suspend fun switchTo(chatId: Long, index: Boolean): AppResult<Unit> {
         val current = settingsRepository.preferences.first().storageChatId
-        if (current == chatId) return AppResult.Success(Unit)
+        if (current == chatId) {
+            // Re-selecting the current drive still has to pass the forum gate;
+            // a legacy channel must not report success here.
+            return try {
+                telegramClient.ensureDriveCategories(chatId)
+                AppResult.Success(Unit)
+            } catch (e: TelegramException) {
+                AppResult.Failure(
+                    if (e.isRateLimit) AppError.RateLimited(e.retryAfterSeconds ?: 0)
+                    else AppError.TelegramError(e.code, e.message)
+                )
+            }
+        }
 
         val known = channelDao.byId(chatId) ?: return AppResult.Failure(AppError.NotFound)
+        // RG Drive: only a private forum supergroup with the six verified
+        // category topics can become the drive. Verify/create topics before
+        // switching so a channel or a failed setup surfaces the guided error
+        // and leaves the current drive untouched (no channel/General fallback).
+        try {
+            telegramClient.ensureDriveCategories(chatId)
+        } catch (e: TelegramException) {
+            return AppResult.Failure(
+                if (e.isRateLimit) AppError.RateLimited(e.retryAfterSeconds ?: 0)
+                else AppError.TelegramError(e.code, e.message)
+            )
+        }
         // Teldra: o disco que era o principal continua ligado (ou desligado) como estava,
         // e o novo principal fica ligado.
         settingsRepository.update { p ->
@@ -181,10 +205,6 @@ class ChannelRepositoryImpl(
             )
         }
         channelDao.touch(chatId, System.currentTimeMillis())
-        // Maujooda group select ho to categories usi me bana do;
-        // channel ho to sirf log — purani files khulni chahiye, error nahi.
-        runCatching { telegramClient.ensureDriveCategories(chatId) }
-            .onFailure { SafeLog.w(TAG, "Categories ensure failed: ${it.message}") }
         channelOwnership.claimUnowned(chatId)
         seedDefaultsOnce(chatId)
 

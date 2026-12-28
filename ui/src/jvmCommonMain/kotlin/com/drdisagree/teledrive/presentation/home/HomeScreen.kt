@@ -69,6 +69,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -184,6 +185,7 @@ import com.drdisagree.teledrive.resources.trash
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -205,6 +207,7 @@ fun HomeScreen(
     onOpenFiles: () -> Unit = {},
     onOpenDocuments: () -> Unit = {},
     onOpenSearch: () -> Unit = {},
+    onOpenCategorySearch: (com.drdisagree.teledrive.domain.model.FileCategory) -> Unit = {},
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -388,6 +391,21 @@ fun HomeScreen(
         ) {
             Box {
                 val homeListState = rememberLazyListState()
+                val homeScope = rememberCoroutineScope()
+                // Index of the Recent item below, so the dashboard's Recent
+                // tile can scroll straight to it (items before it, in order:
+                // locked-files, dashboard, permissions, backup, pending-sync,
+                // favorites).
+                val recentItemIndex = listOf(
+                    lockedCount > 0,
+                    true,
+                    state.missingPermissions.isNotEmpty(),
+                    capabilities.supportsAutoBackup,
+                    pendingSync.visible,
+                    state.favoriteFolders.isNotEmpty()
+                ).count { it }
+                val hasRecentSection =
+                    state.showRecentSection && state.recentFiles.isNotEmpty()
                 LazyColumn(
                     state = homeListState,
                     modifier = Modifier.fillMaxSize(),
@@ -404,13 +422,26 @@ fun HomeScreen(
                             com.drdisagree.teledrive.presentation.components.LockedFilesCard(lockedCount, { viewModel.resetUnlockHint(); showUnlockDialog = true }, Modifier.animateItem(), onForgot = { viewModel.openRecovery() })
                         }
                     }
-                    item(key = "teldra-disks") {
+                    item(key = "rg-dashboard") {
                         Column(Modifier.animateItem()) {
-                            TeldraDisksAndTypes(
-                                refreshKey = refreshCount,
-                                onOpenTelegram = onOpenFiles,
-                                onOpenDrive = onOpenGoogleDrive,
-                                onOpenGallery = onOpenGallery
+                            RgDashboard(
+                                state = state,
+                                onOpenChannels = onOpenChannels,
+                                onOpenGallery = onOpenGallery,
+                                onOpenCategorySearch = onOpenCategorySearch,
+                                onOpenCollection = onOpenCollection,
+                                onOpenTransfers = onOpenTransfers,
+                                onOpenSearch = onOpenSearch,
+                                onOpenSettings = onOpenSettings,
+                                onOpenRecent = if (hasRecentSection) {
+                                    {
+                                        homeScope.launch {
+                                            homeListState.animateScrollToItem(recentItemIndex)
+                                        }
+                                    }
+                                } else {
+                                    onOpenFiles
+                                }
                             )
                         }
                     }
@@ -542,20 +573,8 @@ fun HomeScreen(
                             }
                         }
                     }
-                    if (state.storage.isNotEmpty()) {
-                        item(key = "storage") {
-                            Column(Modifier.animateItem()) {
-                                SectionHeader(stringResource(Res.string.home_section_storage))
-                                Spacer(Modifier.height(8.dp))
-                                StorageCard(
-                                    slices = state.storage,
-                                    modifier = Modifier.focusable(
-                                        enabled = LocalPlatformCapabilities.current.usesRemoteControl
-                                    )
-                                )
-                            }
-                        }
-                    }
+                    // Storage breakdown now lives in the dashboard banner +
+                    // category grid at the top, so the old storage card is gone.
                     item(key = "collections") {
                         Column(Modifier.animateItem()) {
                             CollectionLinks(

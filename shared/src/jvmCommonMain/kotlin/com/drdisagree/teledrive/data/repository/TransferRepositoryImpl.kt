@@ -4,6 +4,8 @@ import com.drdisagree.teledrive.core.common.AppError
 import com.drdisagree.teledrive.core.common.AppResult
 import com.drdisagree.teledrive.core.common.SafeLog
 import com.drdisagree.teledrive.core.files.StorageInspector
+import com.drdisagree.teledrive.core.filter.SmartFileFilter
+import com.drdisagree.teledrive.core.filter.SmartFilterStore
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramException
 import com.drdisagree.teledrive.core.telegram.TelegramLimits
@@ -38,7 +40,9 @@ class TransferRepositoryImpl(
     private val settingsRepository: SettingsRepository,
     private val validateUpload: ValidateUploadUseCase,
     private val storageInspector: StorageInspector,
-    private val backupSessionTracker: BackupSessionTracker
+    private val backupSessionTracker: BackupSessionTracker,
+    /** RG Drive Smart File Filter; null only in tests that build this by hand. */
+    private val smartFilterStore: SmartFilterStore? = null
 ) : TransferRepository {
 
     private val enqueueLock = Mutex()
@@ -218,6 +222,40 @@ class TransferRepositoryImpl(
         transferDao.unfinishedIdsForFiles(listOf(fileId)).firstOrNull()
             ?.let { return AppResult.Success(it) }
 
+        // RG Drive Smart File Filter (pre-upload gate for manual uploads; backup
+        // files were already judged in the backup scan, and a file that already has
+        // a remote copy is not judged again). Excluded files stay on the phone.
+        if (type == TransferType.UPLOAD && entity.messageId == null) {
+            smartFilterStore?.let { store ->
+                val localFile = File(entity.localPath)
+                if (localFile.exists()) {
+                    when (val verdict = store.evaluate(localFile, entity.name, manual = true)) {
+                        is SmartFileFilter.Decision.Exclude -> {
+                            store.recordExcluded(verdict.reason)
+                            return AppResult.Failure(
+                                AppError.UnsupportedOperation(
+                                    "Smart File Filter excluded ${entity.name}: " +
+                                            verdict.reason.label
+                                )
+                            )
+                        }
+                        is SmartFileFilter.Decision.Allow -> {
+                            if (verdict.mimeCorrected &&
+                                verdict.effectiveMime != entity.mimeType
+                            ) {
+                                fileDao.upsert(
+                                    entity.copy(
+                                        mimeType = verdict.effectiveMime,
+                                        category = com.drdisagree.teledrive.domain.model
+                                            .FileCategory.fromMimeType(verdict.effectiveMime)
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         val limits = currentLimits()
         val prefs = settingsRepository.preferences.first()

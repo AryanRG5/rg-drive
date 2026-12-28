@@ -9,6 +9,7 @@ import com.drdisagree.teledrive.core.dispatchers.DispatcherProvider
 import com.drdisagree.teledrive.core.files.AppStoragePaths
 import com.drdisagree.teledrive.core.files.HashAccumulator
 import com.drdisagree.teledrive.core.media.ThumbnailStore
+import com.drdisagree.teledrive.core.telegram.RgFileRouting
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramUploadEvent
 import com.drdisagree.teledrive.data.local.dao.FilePartDao
@@ -99,7 +100,10 @@ class PartUploader(
                     fileName = partName,
                     mimeType = if (encrypt) OCTET_STREAM else entity.mimeType,
                     caption = manifestCodec.encode(partManifest, encrypt, chatId, keepManifest = true),
-                    thumbnailPath = if (index == 0) thumbnailPath else null
+                    thumbnailPath = if (index == 0) thumbnailPath else null,
+                    // Every part goes to the original file's category topic,
+                    // never General, even when the part name is opaque.
+                    topicName = RgFileRouting.nameFor(entity.name, entity.mimeType)
                 ).collect { event ->
                     when (event) {
                         is TelegramUploadEvent.Started -> Unit

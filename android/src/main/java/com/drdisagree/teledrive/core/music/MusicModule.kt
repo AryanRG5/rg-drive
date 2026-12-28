@@ -9,6 +9,11 @@ val musicModule = module {
     single { MusicStore(androidContext()) }
     single { com.drdisagree.teledrive.core.gdrive.GDriveAuth(androidContext()) }
     single { com.drdisagree.teledrive.core.gdrive.GDriveApi(get()) }
+    single {
+        com.drdisagree.teledrive.core.gdrive.GoogleMetadataBackup(
+            androidContext(), get(), get(), get(), get(), get()
+        )
+    }
     single { MusicDataSourceFactory(get(), get(), get(), get()) }
     single { MusicController(androidContext(), get(), get()) }
     single { LyricsLoader(get(), get()) }

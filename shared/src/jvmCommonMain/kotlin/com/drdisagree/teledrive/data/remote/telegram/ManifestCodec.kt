@@ -1,7 +1,7 @@
 package com.drdisagree.teledrive.data.remote.telegram
 
 import com.drdisagree.teledrive.core.crypto.KeyRing
-import com.drdisagree.teledrive.core.telegram.DriveCategories
+import com.drdisagree.teledrive.core.telegram.RgFileRouting
 import kotlin.io.encoding.Base64
 import com.drdisagree.teledrive.core.crypto.CryptoKeys
 import com.drdisagree.teledrive.core.crypto.StreamCrypto
@@ -49,12 +49,12 @@ class ManifestCodec(
             PREFIX_PLAIN + payload
         } else {
             // RG Drive: saaf caption — category emoji, folder path, date. Koi code text nahi.
-            val category = DriveCategories.nameFor(manifest.name, manifest.mimeType)
+            val category = RgFileRouting.nameFor(manifest.name, manifest.mimeType)
             val folder = manifest.folderPath.ifEmpty { category }
             val date = java.time.Instant.ofEpochMilli(manifest.createdAt)
                 .atZone(java.time.ZoneId.of("Asia/Karachi"))
                 .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"))
-            DriveCategories.emojiFor(category) + " " + category +
+            RgFileRouting.emojiFor(category) + " " + category +
                 " | 📁 Folder: " + folder + " | 📅 Date: " + date
         }
     }

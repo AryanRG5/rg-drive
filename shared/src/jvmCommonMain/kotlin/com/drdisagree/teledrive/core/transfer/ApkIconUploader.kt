@@ -66,7 +66,8 @@ class ApkIconUploader(
                     fileName = iconFileName,
                     mimeType = iconMimeType,
                     caption = ICON_CAPTION,
-                    thumbnailPath = null
+                    thumbnailPath = null,
+                    internalGeneral = true
                 ).first { it is TelegramUploadEvent.Completed } as? TelegramUploadEvent.Completed
             }.getOrNull()?.let { completed ->
                 val doc = completed.document

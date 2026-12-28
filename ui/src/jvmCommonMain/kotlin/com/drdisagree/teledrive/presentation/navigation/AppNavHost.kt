@@ -131,7 +131,10 @@ fun AppNavHost(
                     onOpenDocuments = {
                         navController.navigateOnce(Route.Search(FileCategory.DOCUMENT.name))
                     },
-                    onOpenSearch = { navController.navigateOnce(Route.Search()) }
+                    onOpenSearch = { navController.navigateOnce(Route.Search()) },
+                    onOpenCategorySearch = { category ->
+                        navController.navigateOnce(Route.Search(category.name))
+                    }
                 )
             }
         }

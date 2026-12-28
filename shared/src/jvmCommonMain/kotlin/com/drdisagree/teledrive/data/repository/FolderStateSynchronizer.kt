@@ -86,7 +86,8 @@ class FolderStateSynchronizer(
                 localPath = staging.absolutePath,
                 fileName = RemoteFolderState.FILE_NAME,
                 mimeType = "application/json",
-                caption = RemoteFolderState.MARKER
+                caption = RemoteFolderState.MARKER,
+                internalGeneral = true
             ).collect { event ->
                 if (event is TelegramUploadEvent.Completed) Unit
             }

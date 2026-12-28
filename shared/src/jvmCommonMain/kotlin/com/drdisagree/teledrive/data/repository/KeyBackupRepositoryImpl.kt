@@ -70,7 +70,8 @@ class KeyBackupRepositoryImpl(
                 localPath = staging.absolutePath,
                 fileName = KeyBackupCodec.BACKUP_FILE_NAME,
                 mimeType = "application/octet-stream",
-                caption = BACKUP_MARKER
+                caption = BACKUP_MARKER,
+                internalGeneral = true
             ).collect { event ->
                 if (event is TelegramUploadEvent.Completed) Unit
             }

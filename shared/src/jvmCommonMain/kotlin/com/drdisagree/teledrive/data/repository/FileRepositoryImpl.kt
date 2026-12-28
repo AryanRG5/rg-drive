@@ -17,9 +17,11 @@ import com.drdisagree.teledrive.core.files.LocalCopyDeleter
 import com.drdisagree.teledrive.core.files.Markdown
 import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.core.files.NoteStore
+import com.drdisagree.teledrive.core.filter.SmartFileFilter
+import com.drdisagree.teledrive.core.filter.SmartFilterStore
 import com.drdisagree.teledrive.core.media.MediaMetadataExtractor
 import com.drdisagree.teledrive.core.publish.PublishScheduler
-import com.drdisagree.teledrive.core.telegram.DriveCategories
+import com.drdisagree.teledrive.core.telegram.RgFileRouting
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramDownloadEvent
 import com.drdisagree.teledrive.core.telegram.TelegramException
@@ -75,7 +77,9 @@ class FileRepositoryImpl(
     private val wrappedKeyRepository: WrappedKeyRepository,
     private val settingsRepository: SettingsRepository,
     private val fileImporter: FileImporter,
-    private val mediaMetadataExtractor: MediaMetadataExtractor
+    private val mediaMetadataExtractor: MediaMetadataExtractor,
+    /** RG Drive Smart File Filter; null only in tests that build this by hand. */
+    private val smartFilterStore: SmartFilterStore? = null
 ) : FileRepository {
 
     override suspend fun resolveImportFolder(relativePath: String, parentId: String?): String? =
@@ -460,7 +464,7 @@ class FileRepositoryImpl(
             fileName = if (copy.isEncrypted) "${copy.id}.tde" else copy.name,
             mimeType = if (copy.isEncrypted) "application/octet-stream" else copy.mimeType,
             caption = manifestCodec.encode(manifest, copy.isEncrypted),
-            topicName = DriveCategories.nameFor(copy.name, copy.mimeType)
+            topicName = RgFileRouting.nameFor(copy.name, copy.mimeType)
         )
         AppResult.Success(
             copy.copy(
@@ -599,7 +603,22 @@ class FileRepositoryImpl(
         reviveTrashedCopy(localPath) { folderId }?.let { return AppResult.Success(it) }
 
         val name = fileDao.freeNameIn(folderId, displayName ?: source.name)
-        val mime = MimeTypes.fromFileName(name)
+        // RG Drive Smart File Filter (pre-upload): junk/cache files are kept out and
+        // counted, never deleted; a fake type is corrected to Other Files or rejected.
+        var mime = MimeTypes.fromFileName(name)
+        smartFilterStore?.let { store ->
+            when (val verdict = store.evaluate(source, name, manual = true)) {
+                is SmartFileFilter.Decision.Exclude -> {
+                    store.recordExcluded(verdict.reason)
+                    return AppResult.Failure(
+                        AppError.UnsupportedOperation(
+                            "Smart File Filter excluded ${source.name}: ${verdict.reason.label}"
+                        )
+                    )
+                }
+                is SmartFileFilter.Decision.Allow -> mime = verdict.effectiveMime
+            }
+        }
         val now = System.currentTimeMillis()
         val capturedAt = mediaMetadataExtractor.extract(source, mime).capturedAt
         val entity = FileEntity(

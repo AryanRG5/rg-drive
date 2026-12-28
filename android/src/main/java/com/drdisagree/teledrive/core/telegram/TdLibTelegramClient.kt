@@ -50,8 +50,16 @@ import org.drinkless.tdlib.TdApi
 class TdLibTelegramClient(
     private val context: Context,
     private val databaseKeyProvider: TdlibDatabaseKeyProvider,
-    private val pacer: TelegramPacer
+    private val pacer: TelegramPacer,
+    topicStore: RgForumTopicStore
 ) : TelegramClient {
+
+    /** Forum group/topics logic lives in RgForumTopics.kt; this client only wires send/pacing. */
+    private val rgForumTopics = RgForumTopics(
+        store = topicStore,
+        send = { function -> send(function) },
+        pacedSend = { function -> paced { send(function) } }
+    )
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val clientMutex = Mutex()
@@ -485,57 +493,51 @@ class TdLibTelegramClient(
         storageChatMutex.withLock {
             awaitAuthorized()
             knownChatId?.let { candidate ->
-                if (isStorageChat(candidate)) {
-                    runCatching {
-                        val chat = send<TdApi.Chat>(TdApi.GetChat(candidate))
-                        SafeLog.d(TAG, "Using drive '${chat.title}' #$candidate")
+                val kind = try {
+                    rgForumTopics.chatKind(candidate)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
+                if (kind != null) {
+                    if (!kind.isGroup || !kind.isPrivate) {
+                        // The stored drive is a channel / public / non-supergroup.
+                        // Never silently replace it or fall back to it: surface
+                        // the guided forum setup error.
+                        rgForumTopics.ensure(candidate, forceVerify = true)
                     }
-                    // maujooda group me categories khud banao; fail ho to upload par error ayega
-                    runCatching { ensureCategoryTopics(candidate) }
-                        .onFailure { SafeLog.w(TAG, "Categories ensure failed: ${it.message}") }
+                    // Existing private group: verify/create topics now
+                    // (best-effort for sync; upload gate stays strict).
+                    rgForumTopics.ensureBestEffort(candidate, "stored")
+                    SafeLog.d(TAG, "Using drive '${kind.title}' #$candidate")
                     return@withLock candidate
                 }
+                // Stored chat could not be read (deleted/not synced yet):
+                // fall through to discovery, which only accepts forum groups.
             }
             repeat(DISCOVERY_ATTEMPTS) { attempt ->
                 findStorageChat()?.let { found ->
-                    runCatching { ensureCategoryTopics(found) }
-                        .onFailure { SafeLog.w(TAG, "Categories ensure failed: ${it.message}") }
+                    rgForumTopics.ensureBestEffort(found, "discovered")
                     return@withLock found
                 }
                 if (attempt < DISCOVERY_ATTEMPTS - 1) delay(DISCOVERY_RETRY_MS.milliseconds)
             }
-            val chat = send(
-                TdApi.CreateNewSupergroupChat(
-                    STORAGE_CHAT_TITLE,
-                    true, // isForum: topics wala group
-                    false, // isChannel: channel NAHI
-                    STORAGE_CHAT_MARKER,
-                    null,
-                    0,
-                    false
-                )
-            )
-            SafeLog.d(TAG, "Created a new storage group")
-            ensureCategoryTopics(chat.id)
+            // No forum group found: create the one RG Drive forum supergroup
+            // with its six topics. Throws a guided error on failure; never
+            // creates or falls back to a channel.
+            val chat = rgForumTopics.createForumGroup(STORAGE_CHAT_TITLE, STORAGE_CHAT_MARKER)
+            SafeLog.d(TAG, "Created a new RG Drive forum group")
             chat.id
         }
 
     override suspend fun createStorageChannel(label: String): StorageChannel {
         awaitAuthorized()
         val title = driveTitle(label)
-        val chat = send(
-            TdApi.CreateNewSupergroupChat(
-                title,
-                true, // isForum: topics wala group
-                false, // isChannel: channel NAHI
-                STORAGE_CHAT_MARKER,
-                null,
-                0,
-                false
-            )
-        )
-        ensureCategoryTopics(chat.id)
-        SafeLog.d(TAG, "Created an additional storage group")
+        // New drive = one private forum supergroup + six verified topics.
+        // Throws a guided error (with the real Telegram error) on failure.
+        val chat = rgForumTopics.createForumGroup(title, STORAGE_CHAT_MARKER)
+        SafeLog.d(TAG, "Created an additional RG Drive forum group")
         return StorageChannel(chatId = chat.id, title = title, documentCount = 0)
     }
 
@@ -546,6 +548,20 @@ class TdLibTelegramClient(
         caption: String
     ): RemoteDocument {
         awaitAuthorized()
+        // An in-place edit keeps the message in its current topic, so only
+        // allow it when the message already sits in a category topic of a
+        // verified forum group. Channel/General messages must be re-uploaded
+        // through the category routing instead.
+        rgForumTopics.validateUploadDrive(chatId)
+        val existing = send<TdApi.Message>(TdApi.GetMessage(chatId, messageId))
+        val existingTopic = existing.messageTopicId()?.let { topicNames(chatId)[it] }
+        if (!RgFileRouting.isCategoryTopic(existingTopic)) {
+            throw TelegramException(
+                400,
+                "Ye file category topic me nahi hai, is liye in-place edit rok diya gaya hai. " +
+                    "File dobara upload karo taake wo apni category topic me jaye."
+            )
+        }
         val edited = paced {
             send<TdApi.Message>(
                 TdApi.EditMessageMedia(
@@ -649,7 +665,8 @@ class TdLibTelegramClient(
     override suspend fun deleteStorageChannel(chatId: Long) {
         awaitAuthorized()
         send<TdApi.Ok>(TdApi.DeleteChat(chatId))
-        SafeLog.d(TAG, "Deleted a storage channel")
+        rgForumTopics.forget(chatId)
+        SafeLog.d(TAG, "Deleted a storage drive")
     }
 
 
@@ -752,11 +769,14 @@ class TdLibTelegramClient(
             runCatching {
                 val chat = send<TdApi.Chat>(TdApi.GetChat(chatId))
                 val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatching null
-                if (!isOwnPrivateChannel(type.supergroupId)) return@runCatching null
-                // RG Drive: maujooda topics wala group (jese "Cloud Data Storage") bhi
-                // drive ke tor par chuna ja sakta hai, agar us me categories/topics hon.
-                // RG Drive: apne private groups hamesha drive list me dikhao,
-                // chahe naam kuch bhi ho ya topics abhi na bane hon.
+                if (!isOwnPrivateSupergroup(type.supergroupId)) return@runCatching null
+                // RG Drive: apne private groups hamesha list me dikhao taake
+                // manual banaya hua forum group select ho sake, chahe naam kuch
+                // bhi ho ya topics abhi na bane hon (select karne par topics
+                // verify/create hote hain). Legacy channel sirf drive title ya
+                // marker ke saath list hota hai taake purani files dikh/delete
+                // ho saken; channel select/upload forum gate par guided error
+                // deta hai, kabhi fallback nahi banta.
                 val isOwnGroup = !type.isChannel
                 if (!isDriveTitle(chat.title) && !hasStorageMarker(type.supergroupId) &&
                     !isOwnGroup
@@ -792,24 +812,7 @@ class TdLibTelegramClient(
         )
     ).totalCount
 
-    private suspend fun isStorageChat(chatId: Long): Boolean = runCatching {
-        val chat = send(TdApi.GetChat(chatId))
-        SafeLog.d(TAG, "Validating stored storage chat")
-        val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatching false
-        val fullInfo = send(TdApi.GetSupergroupFullInfo(type.supergroupId))
-        if (fullInfo.description.contains(STORAGE_CHAT_MARKER)) return@runCatching true
-        if (!isOwnPrivateChannel(type.supergroupId)) return@runCatching false
-        // Chuna hua topics group drive hai; us ki description nahi cherni.
-        if (!type.isChannel &&
-            runCatching { forumTopics(chatId).isNotEmpty() }.getOrDefault(false)
-        ) return@runCatching true
-        if (!isDriveTitle(chat.title)) return@runCatching false
-        writeMarker(chatId, fullInfo.description)
-        true
-    }.onFailure { SafeLog.d(TAG, "Stored storage chat rejected: ${it.message}") }
-        .getOrDefault(false)
-
-    private suspend fun isOwnPrivateChannel(supergroupId: Long): Boolean = runCatching {
+    private suspend fun isOwnPrivateSupergroup(supergroupId: Long): Boolean = runCatching {
         val supergroup = send(TdApi.GetSupergroup(supergroupId))
         supergroup.status is TdApi.ChatMemberStatusCreator &&
                 supergroup.usernames?.activeUsernames.isNullOrEmpty()
@@ -823,7 +826,7 @@ class TdLibTelegramClient(
             description + MARKER_SEPARATOR + STORAGE_CHAT_MARKER
         }
         runCatching { send(TdApi.SetChatDescription(chatId, updated)) }
-            .onSuccess { SafeLog.d(TAG, "Restored storage marker on existing channel") }
+            .onSuccess { SafeLog.d(TAG, "Restored storage marker on existing forum group") }
             .onFailure { SafeLog.w(TAG, "Could not restore storage marker", it) }
     }
 
@@ -862,6 +865,9 @@ class TdLibTelegramClient(
             runCatching {
                 val chat = send(TdApi.GetChat(chatId))
                 val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatching null
+                // RG Drive: discovery sirf forum group qabool karti hai. Purana
+                // titled channel kabhi drive ke tor par adopt nahi hota.
+                if (type.isChannel) return@runCatching null
                 if (chat.title != STORAGE_CHAT_TITLE) {
                     null
                 } else {
@@ -870,12 +876,13 @@ class TdLibTelegramClient(
             }.getOrNull()
         }
         if (titled.isEmpty()) return null
-        SafeLog.d(TAG, "Found ${titled.size} channels named like the drive")
+        SafeLog.d(TAG, "Found ${titled.size} forum groups named like the drive")
 
-        val marked = titled.filter { (_, supergroupId) -> hasStorageMarker(supergroupId) }
-        val usable = marked.ifEmpty {
-            titled.filter { (_, supergroupId) -> isOwnPrivateChannel(supergroupId) }
+        val ownPrivate = titled.filter { (_, supergroupId) ->
+            isOwnPrivateSupergroup(supergroupId)
         }
+        val marked = ownPrivate.filter { (_, supergroupId) -> hasStorageMarker(supergroupId) }
+        val usable = marked.ifEmpty { ownPrivate }
         val chosen = usable.minByOrNull { it.second } ?: return null
         if (marked.isEmpty()) {
             val fullInfo = runCatching { send(TdApi.GetSupergroupFullInfo(chosen.second)) }
@@ -888,7 +895,7 @@ class TdLibTelegramClient(
     private suspend fun hasStorageMarker(supergroupId: Long): Boolean = runCatching {
         send(TdApi.GetSupergroupFullInfo(supergroupId)).description
             .contains(STORAGE_CHAT_MARKER)
-    }.onFailure { SafeLog.d(TAG, "Channel description unavailable: ${it.message}") }
+    }.onFailure { SafeLog.d(TAG, "Supergroup description unavailable: ${it.message}") }
         .getOrDefault(false)
 
     /**
@@ -907,17 +914,18 @@ class TdLibTelegramClient(
         }
     }
 
-    /** Only an own private channel with the drive title is adopted. */
+    /** Only an own private forum group with the drive title is adopted. */
     private suspend fun adoptStorageChat(chatIds: Collection<Long>): Long? {
         for (chatId in chatIds) {
             val adopted = runCatching {
                 val chat = send(TdApi.GetChat(chatId))
                 if (chat.title != STORAGE_CHAT_TITLE) return@runCatching null
                 val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatching null
-                if (!isOwnPrivateChannel(type.supergroupId)) return@runCatching null
+                if (type.isChannel) return@runCatching null
+                if (!isOwnPrivateSupergroup(type.supergroupId)) return@runCatching null
                 val fullInfo = send(TdApi.GetSupergroupFullInfo(type.supergroupId))
                 writeMarker(chatId, fullInfo.description)
-                SafeLog.d(TAG, "Adopted existing storage channel")
+                SafeLog.d(TAG, "Adopted existing RG Drive forum group")
                 chatId
             }.getOrNull()
             if (adopted != null) return adopted
@@ -926,205 +934,43 @@ class TdLibTelegramClient(
     }
 
 
-    // ---- RG Drive topics (group + categories) ----
-    // TDLib version ke hisaab se topic API ki shaklein badalti hain, is liye reflection:
-    // jo constructor/field maujood ho wahi istemal hota hai, build nahi tootta.
-    private val topicMutex = Mutex()
-    private val topicIdByName = mutableMapOf<Long, MutableMap<String, Long>>()
-    private val topicNameById = mutableMapOf<Long, Map<Long, String>>()
-
-    private fun tdClass(name: String): Class<*> =
-        Class.forName("org.drinkless.tdlib.TdApi\$$name")
-
-    private fun Any?.fieldLong(name: String): Long? = runCatching {
-        val f = this!!.javaClass.getField(name)
-        (f.get(this) as? Number)?.toLong()
-    }.getOrNull()
-
-    private fun Any?.fieldString(name: String): String? = runCatching {
-        this!!.javaClass.getField(name).get(this) as? String
-    }.getOrNull()
-
-    /** (name, idForMessageTopicForum) list; khaali agar chat forum group nahi. */
-    private suspend fun forumTopics(chatId: Long): List<Pair<String, Long>> {
-        val chat = runCatching { send<TdApi.Chat>(TdApi.GetChat(chatId)) }.getOrNull()
-            ?: return emptyList()
-        val type = chat.type as? TdApi.ChatTypeSupergroup ?: return emptyList()
-        if (type.isChannel) return emptyList()
-        val function = runCatching {
-            val cls = tdClass("GetForumTopics")
-            val ctor = cls.constructors.maxByOrNull { it.parameterCount }!!
-            // limit aakhri int hai (100); baqi ints offset hain (0), pehla long chatId
-            val lastInt = ctor.parameterTypes.indexOfLast { it == Integer.TYPE }
-            var seenLong = false
-            val args: Array<Any?> = ctor.parameterTypes.mapIndexed { i, t ->
-                when {
-                    t == java.lang.Long.TYPE -> if (!seenLong) { seenLong = true; chatId } else 0L
-                    t == String::class.java -> ""
-                    t == Integer.TYPE -> if (i == lastInt) 100 else 0
-                    t == java.lang.Boolean.TYPE -> false
-                    else -> null
-                }
-            }.toTypedArray()
-            @Suppress("UNCHECKED_CAST")
-            ctor.newInstance(*args) as TdApi.Function<TdApi.Object>
-        }.getOrNull() ?: return emptyList()
-        val result = runCatching { send(function) }.getOrNull() ?: return emptyList()
-        val topics = runCatching {
-            result.javaClass.getField("topics").get(result) as? Array<*>
-        }.getOrNull() ?: return emptyList()
-        val forumIdIsInt = runCatching {
-            tdClass("MessageTopicForum").constructors.first().parameterTypes[0] == Integer.TYPE
-        }.getOrDefault(false)
-        return topics.mapNotNull { topic ->
-            val info = runCatching {
-                topic!!.javaClass.getField("info").get(topic)
-            }.getOrNull() ?: topic
-            val name = info.fieldString("name") ?: return@mapNotNull null
-            val id = if (forumIdIsInt) {
-                info.fieldLong("forumTopicId") ?: info.fieldLong("messageThreadId")
-            } else {
-                info.fieldLong("messageThreadId") ?: info.fieldLong("forumTopicId")
-            } ?: return@mapNotNull null
-            name to id
-        }
-    }
-
-    private suspend fun topicNames(chatId: Long): Map<Long, String> {
-        topicNameById[chatId]?.let { return it }
-        val topics = forumTopics(chatId)
-        if (topics.isEmpty()) return emptyMap()
-        // message.topicId dono shaklon me aa sakta hai; dono id naam se jor do
-        val map = topics.associate { (name, id) -> id to name }
-        topicNameById[chatId] = map
-        topicIdByName.getOrPut(chatId) { mutableMapOf() }
-            .putAll(topics.associate { (name, id) -> name to id })
-        return map
-    }
-
-    private fun TdApi.Message.messageTopicId(): Long? = runCatching {
-        val topic = javaClass.getField("topicId").get(this) ?: return null
-        topic.fieldLong("forumTopicId") ?: topic.fieldLong("messageThreadId")
-    }.getOrNull()
-
-    private suspend fun createTopic(chatId: Long, name: String): Long? {
-        val function = runCatching {
-            val cls = tdClass("CreateForumTopic")
-            val ctor = cls.constructors.maxByOrNull { it.parameterCount }!!
-            val args: Array<Any?> = ctor.parameterTypes.map { t ->
-                when {
-                    t == java.lang.Long.TYPE -> chatId
-                    t == String::class.java -> name
-                    t == Integer.TYPE -> 0x6FB9F0
-                    t == java.lang.Boolean.TYPE -> false
-                    t.simpleName == "ForumTopicIcon" -> {
-                        val iconCtor = t.constructors.maxByOrNull { it.parameterCount }!!
-                        iconCtor.newInstance(
-                            *iconCtor.parameterTypes.map { p ->
-                                if (p == Integer.TYPE) 0x6FB9F0 else 0L
-                            }.toTypedArray()
-                        )
-                    }
-                    else -> null
-                }
-            }.toTypedArray()
-            @Suppress("UNCHECKED_CAST")
-            ctor.newInstance(*args) as TdApi.Function<TdApi.Object>
-        }.getOrNull() ?: return null
-        runCatching { paced { send(function) } }
-            .onFailure { SafeLog.w(TAG, "Topic create failed $name: ${it.message}") }
-        return forumTopics(chatId).firstOrNull { it.first == name }?.second
-    }
+    // ---- RG Drive forum topics: logic in RgForumTopics.kt / RgFileRouting.kt ----
 
     override suspend fun ensureDriveCategories(chatId: Long) {
         awaitAuthorized()
-        ensureCategoryTopics(chatId)
+        rgForumTopics.ensure(chatId, forceVerify = true)
     }
 
     override suspend fun validateUploadDrive(chatId: Long) {
-        val chat = send<TdApi.Chat>(TdApi.GetChat(chatId))
-        val type = chat.type as? TdApi.ChatTypeSupergroup
-            ?: throw TelegramException(400, "Ye drive group nahi hai — Settings se naya RG Drive group drive banao, phir upload karo")
-        if (type.isChannel) {
-            throw TelegramException(400, "Ye channel hai, group nahi — categories channel me nahi banti. Settings → Telegram drives → New drive se naya group drive banao, phir upload karo")
-        }
+        awaitAuthorized()
+        rgForumTopics.validateUploadDrive(chatId)
     }
 
-    /** Maujooda group me topics band hon to pehle forum on karo. */
-    private suspend fun enableForum(chatId: Long) {
-        val chat = send<TdApi.Chat>(TdApi.GetChat(chatId))
-        val type = chat.type as? TdApi.ChatTypeSupergroup
-            ?: throw TelegramException(400, "RG Drive group nahi hai, categories nahi ban sakti")
-        if (type.isChannel) {
-            throw TelegramException(400, "Ye channel hai, group nahi — categories ke liye naya RG Drive group banao")
-        }
-        val function = runCatching {
-            val cls = tdClass("ToggleSupergroupIsForum")
-            val ctor = cls.constructors.maxByOrNull { it.parameterCount }!!
-            var boolIndex = 0
-            val args: Array<Any?> = ctor.parameterTypes.map { t ->
-                when {
-                    t == java.lang.Long.TYPE -> type.supergroupId
-                    // pehla boolean isForum=true, baqi (hasHiddenMembers) false
-                    t == java.lang.Boolean.TYPE -> (boolIndex++ == 0)
-                    else -> null
-                }
-            }.toTypedArray()
-            @Suppress("UNCHECKED_CAST")
-            ctor.newInstance(*args) as TdApi.Function<TdApi.Object>
-        }.getOrElse {
-            throw TelegramException(500, "Topics on karne ka function nahi mila: ${it.message}")
-        }
-        runCatching { paced { send(function) } }
-            .onFailure { SafeLog.w(TAG, "ToggleSupergroupIsForum: ${it.message}") }
-    }
+    private suspend fun topicNames(chatId: Long): Map<Long, String> =
+        rgForumTopics.topicNames(chatId)
 
-    /** Saari categories banao aur verify karo; na banein to error, upload nahi hoga. */
-    private suspend fun ensureCategoryTopicsLocked(chatId: Long) {
-        enableForum(chatId)
-        repeat(2) {
-            val existing = forumTopics(chatId).map { it.first }.toSet()
-            val missing = com.drdisagree.teledrive.core.telegram.DriveCategories.ALL
-                .filter { it !in existing }
-            if (missing.isEmpty()) {
-                topicNameById.remove(chatId)
-                topicNames(chatId)
-                return
-            }
-            for (name in missing) createTopic(chatId, name)
-        }
-        val stillMissing = com.drdisagree.teledrive.core.telegram.DriveCategories.ALL
-            .filter { name -> forumTopics(chatId).none { it.first == name } }
-        if (stillMissing.isNotEmpty()) {
-            throw TelegramException(
-                500,
-                "Categories nahi ban sakin: ${stillMissing.joinToString()}. Upload rok diya gaya hai."
-            )
-        }
-        topicNameById.remove(chatId)
-        topicNames(chatId)
-    }
+    private fun TdApi.Message.messageTopicId(): Long? =
+        rgForumTopics.messageTopicId(this)
 
-    private suspend fun ensureCategoryTopics(chatId: Long) {
-        topicMutex.withLock { ensureCategoryTopicsLocked(chatId) }
-    }
-
-    /** Category ka topic; pehle saari categories ensure, fail par error (general me upload nahi). */
-    private suspend fun topicFor(chatId: Long, name: String): TdApi.MessageTopic {
-        val id = topicMutex.withLock {
-            ensureCategoryTopicsLocked(chatId)
-            topicIdByName[chatId]?.get(name)
-                ?: forumTopics(chatId).firstOrNull { it.first == name }?.second
-                ?: throw TelegramException(500, "Category '$name' ka topic nahi mila, upload rok diya gaya hai")
+    /**
+     * Resolves the SendMessage topic for an upload/copy. User files always go
+     * to their category topic (derived from name/MIME when not passed);
+     * only explicit internal system documents go to General, after the forum
+     * group and its six topics have been verified.
+     */
+    private suspend fun resolveUploadTopic(
+        chatId: Long,
+        fileName: String,
+        mimeType: String,
+        topicName: String?,
+        internalGeneral: Boolean
+    ): TdApi.MessageTopic? {
+        if (internalGeneral) {
+            rgForumTopics.ensureForInternalGeneral(chatId)
+            return null
         }
-        return runCatching {
-            val cls = tdClass("MessageTopicForum")
-            val ctor = cls.constructors.first()
-            val arg: Any = if (ctor.parameterTypes[0] == Integer.TYPE) id.toInt() else id
-            ctor.newInstance(arg) as TdApi.MessageTopic
-        }.getOrElse {
-            throw TelegramException(500, "Topic id set nahi ho saka: ${it.message}")
-        }
+        val category = topicName ?: RgFileRouting.nameFor(fileName, mimeType)
+        return rgForumTopics.topicFor(chatId, category)
     }
 
     override fun uploadDocument(
@@ -1134,7 +980,8 @@ class TdLibTelegramClient(
         mimeType: String,
         caption: String,
         thumbnailPath: String?,
-        topicName: String?
+        topicName: String?,
+        internalGeneral: Boolean
     ): Flow<TelegramUploadEvent> = callbackFlow<TelegramUploadEvent> {
         val thumbnail = thumbnailPath?.let {
             TdApi.InputThumbnail(TdApi.InputFileLocal(it), THUMBNAIL_EDGE, THUMBNAIL_EDGE)
@@ -1199,7 +1046,7 @@ class TdLibTelegramClient(
         }
 
         subscribed.await()
-        val topic = topicName?.let { topicFor(chatId, it) }
+        val topic = resolveUploadTopic(chatId, fileName, mimeType, topicName, internalGeneral)
         val pending: TdApi.Message =
             paced { send(TdApi.SendMessage(chatId, topic, null, null, null, content)) }
         sentMessageId = pending.id
@@ -1254,7 +1101,8 @@ class TdLibTelegramClient(
         fileName: String,
         mimeType: String,
         caption: String,
-        topicName: String?
+        topicName: String?,
+        internalGeneral: Boolean
     ): RemoteDocument {
         val content = TdApi.InputMessageDocument(
             TdApi.InputFileRemote(remoteFileId),
@@ -1278,7 +1126,7 @@ class TdLibTelegramClient(
                 }
             }
             subscribed.await()
-            val topic = topicName?.let { topicFor(chatId, it) }
+            val topic = resolveUploadTopic(chatId, fileName, mimeType, topicName, internalGeneral)
             val pending: TdApi.Message =
                 paced { send(TdApi.SendMessage(chatId, topic, null, null, null, content)) }
             pendingMessageId.complete(pending.id)

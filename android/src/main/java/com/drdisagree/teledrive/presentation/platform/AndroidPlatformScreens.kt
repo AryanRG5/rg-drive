@@ -25,4 +25,9 @@ object AndroidPlatformScreens : PlatformScreens {
     override fun GoogleDrive(onBack: () -> Unit) {
         com.drdisagree.teledrive.presentation.gdrive.DriveScreen(onBack = onBack)
     }
+
+    @Composable
+    override fun GoogleMetadataBackupSettings() {
+        com.drdisagree.teledrive.presentation.gdrive.GoogleMetadataBackupSection()
+    }
 }

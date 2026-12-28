@@ -8,6 +8,8 @@ import com.drdisagree.teledrive.core.files.AppStoragePaths
 import com.drdisagree.teledrive.core.files.DriveFolderMapper
 import com.drdisagree.teledrive.core.files.Hashing
 import com.drdisagree.teledrive.core.files.MimeTypes
+import com.drdisagree.teledrive.core.filter.SmartFileFilter
+import com.drdisagree.teledrive.core.filter.SmartFilterStore
 import com.drdisagree.teledrive.core.media.MediaMetadataExtractor
 import com.drdisagree.teledrive.core.transfer.BackupSessionTracker
 import com.drdisagree.teledrive.data.local.dao.BackupDao
@@ -57,7 +59,9 @@ class BackupRepositoryImpl(
     private val fileRepository: FileRepository,
     private val channelRepository: ChannelRepository,
     private val storagePaths: AppStoragePaths,
-    private val dispatchers: DispatcherProvider
+    private val dispatchers: DispatcherProvider,
+    /** RG Drive Smart File Filter; null only in tests that build this by hand. */
+    private val smartFilterStore: SmartFilterStore? = null
 ) : BackupRepository {
 
     private val scanLock = Mutex()
@@ -107,7 +111,9 @@ class BackupRepositoryImpl(
             }
             root.walkTopDown()
                 .onEnter { dir -> dir == root || !skipHidden || !isHiddenName(dir) }
-                .filter { it.isFile && it.length() > 0 }
+                // Zero-byte files stay candidates so the Smart File Filter can count
+                // them as excluded instead of silently ignoring them.
+                .filter { it.isFile }
                 .forEach { candidates.add(it) }
         }
 
@@ -115,10 +121,14 @@ class BackupRepositoryImpl(
             return AppResult.Failure(AppError.BackupFoldersUnreadable)
         }
 
+        // RG Drive Smart File Filter: configurable junk/type rules for this scan.
+        val filterConfig = smartFilterStore?.currentConfig()
+        val filterExcluded = mutableMapOf<SmartFileFilter.Reason, Int>()
+
         var totalBytes = 0L
         var skipped = 0
         val reasons = mutableMapOf<BackupDecision, Int>()
-        val toBackup = mutableListOf<File>()
+        val toBackup = mutableListOf<Pair<File, String?>>()
         for (candidate in candidates) {
             if (backupDao.recordByPath(candidate.absolutePath, activeChatId) == null &&
                 (adoptLinkedUpload(candidate, activeChatId) ||
@@ -145,16 +155,47 @@ class BackupRepositoryImpl(
                 },
                 exclusions = exclusions,
                 maxFileSizeBytes = maxSizeBytes,
-                contentHashProvider = { Hashing.sha256(candidate) }
+                contentHashProvider = { Hashing.sha256(candidate) },
+                smartFiltered = filterConfig?.enabled == true
             )
             if (decision == BackupDecision.BACKUP) {
-                toBackup.add(candidate)
-                totalBytes += candidate.length()
+                // Only files that would actually upload are judged (and counted) by
+                // the Smart File Filter; unchanged/adopted files are not recounted.
+                val verdict = if (filterConfig?.enabled == true) {
+                    SmartFileFilter.evaluate(
+                        file = candidate,
+                        config = filterConfig,
+                        ownStaging = smartFilterStore?.isOwnStaging(candidate) == true
+                    )
+                } else {
+                    null
+                }
+                when (verdict) {
+                    is SmartFileFilter.Decision.Exclude -> {
+                        skipped++
+                        reasons[BackupDecision.SKIP_EXCLUDED] =
+                            (reasons[BackupDecision.SKIP_EXCLUDED] ?: 0) + 1
+                        filterExcluded[verdict.reason] =
+                            (filterExcluded[verdict.reason] ?: 0) + 1
+                    }
+                    is SmartFileFilter.Decision.Allow -> {
+                        toBackup.add(candidate to verdict.effectiveMime)
+                        totalBytes += candidate.length()
+                    }
+                    null -> {
+                        toBackup.add(candidate to null)
+                        totalBytes += candidate.length()
+                    }
+                }
             } else {
                 skipped++
                 reasons[decision] = (reasons[decision] ?: 0) + 1
             }
         }
+        smartFilterStore?.recordExcluded(
+            filterExcluded,
+            scanTotal = filterExcluded.values.sum()
+        )
 
         if (toBackup.isEmpty()) {
             SafeLog.d(
@@ -177,8 +218,8 @@ class BackupRepositoryImpl(
         backupDao.upsertSession(session)
 
         for (batch in toBackup.chunked(ENQUEUE_BATCH)) {
-            val fileIds = batch.map {
-                registerFile(it, backupFolderIdFor(it, activeChatId), activeChatId)
+            val fileIds = batch.map { (file, effectiveMime) ->
+                registerFile(file, backupFolderIdFor(file, activeChatId), activeChatId, effectiveMime)
             }
             transferRepository.enqueueBackupBatch(fileIds, session.id)
         }
@@ -277,7 +318,8 @@ class BackupRepositoryImpl(
     private suspend fun registerFile(
         source: File,
         folderId: String?,
-        chatId: Long?
+        chatId: Long?,
+        effectiveMime: String? = null
     ): String {
         val linked = fileDao.byLocalPath(source.absolutePath, chatId)
         if (linked?.messageId != null) fileDao.setLocalPath(linked.id, null)
@@ -290,6 +332,10 @@ class BackupRepositoryImpl(
                 )
                 fileDao.upsert(
                     existing.copy(
+                        // Smart File Filter may have corrected the claimed type.
+                        mimeType = effectiveMime ?: existing.mimeType,
+                        category = effectiveMime?.let { FileCategory.fromMimeType(it) }
+                            ?: existing.category,
                         sizeBytes = source.length(),
                         modifiedAt = source.lastModified()
                             .takeIf { it > 0 } ?: existing.modifiedAt,
@@ -303,7 +349,7 @@ class BackupRepositoryImpl(
             return existing.id
         }
 
-        val mime = MimeTypes.fromFileName(source.name)
+        val mime = effectiveMime ?: MimeTypes.fromFileName(source.name)
         val media = mediaMetadataExtractor.extract(source, mime)
         val now = System.currentTimeMillis()
         val entity = FileEntity(

@@ -11,9 +11,11 @@ import com.drdisagree.teledrive.core.files.DownloadWriter
 import com.drdisagree.teledrive.core.files.FileImporter
 import com.drdisagree.teledrive.core.files.Hashing
 import com.drdisagree.teledrive.core.files.LocalCopyDeleter
+import com.drdisagree.teledrive.core.filter.SmartFileFilter
+import com.drdisagree.teledrive.core.filter.SmartFilterStore
 import com.drdisagree.teledrive.core.files.PartialDownload
 import com.drdisagree.teledrive.core.media.ThumbnailStore
-import com.drdisagree.teledrive.core.telegram.DriveCategories
+import com.drdisagree.teledrive.core.telegram.RgFileRouting
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramDownloadEvent
 import com.drdisagree.teledrive.core.telegram.TelegramException
@@ -76,7 +78,9 @@ class TransferExecutor(
     private val partDownloader: PartDownloader,
     private val apkIconUploader: ApkIconUploader,
     private val localCopyDeleter: LocalCopyDeleter,
-    private val uploadVerifier: UploadVerifier
+    private val uploadVerifier: UploadVerifier,
+    /** RG Drive Smart File Filter; null only in tests that build this by hand. */
+    private val smartFilterStore: SmartFilterStore? = null
 ) {
 
     /**
@@ -126,6 +130,51 @@ class TransferExecutor(
         val sourceFile = File(localPath)
         if (!sourceFile.exists()) return TransferOutcome.Failed(messages.localFileGone)
 
+        // RG Drive Smart File Filter, final type check: junk was already judged at
+        // import/enqueue/backup-scan, so here only magic-byte validation runs. A fake
+        // type (e.g. text renamed to .pdf) routes to Other Files via routingName, or
+        // fails here when the user chose "reject" for mismatches.
+        var uploadMime = entity.mimeType
+        var routingName = entity.name
+        smartFilterStore?.let { store ->
+            val config = store.currentConfig()
+            val appliesHere = transfer.type != TransferType.UPLOAD ||
+                    config.applyToManualUploads
+            if (config.enabled && config.validateMagicBytes && appliesHere) {
+                val typeOnly = config.copy(
+                    excludeCacheDirs = false,
+                    excludeAppCache = false,
+                    excludeTempFiles = false,
+                    excludeThumbnails = false,
+                    excludeSystemFiles = false,
+                    excludeLogs = false,
+                    excludeZeroByte = false,
+                    minFileSizeBytes = 0,
+                    customBlacklist = emptySet()
+                )
+                when (
+                    val verdict = SmartFileFilter.evaluate(
+                        file = sourceFile,
+                        displayName = entity.name,
+                        config = typeOnly,
+                        ownStaging = store.isOwnStaging(sourceFile)
+                    )
+                ) {
+                    is SmartFileFilter.Decision.Exclude -> {
+                        store.recordExcluded(verdict.reason)
+                        fileDao.setBackupStateIfLocalOnly(entity.id, BackupState.FAILED)
+                        return TransferOutcome.Failed(
+                            "Smart File Filter: ${verdict.detail}"
+                        )
+                    }
+                    is SmartFileFilter.Decision.Allow -> {
+                        uploadMime = verdict.effectiveMime
+                        routingName = verdict.routingName
+                    }
+                }
+            }
+        }
+
         val prefs = settingsRepository.preferences.first()
         val chatId = transfer.chatId
             ?: entity.chatId
@@ -160,7 +209,7 @@ class TransferExecutor(
 
         // RG Drive: never upload a generated JPG thumbnail for videos; it showed up
         // as a separate JPG upload before the video itself.
-        val isVideo = entity.mimeType.startsWith("video/")
+        val isVideo = uploadMime.startsWith("video/")
         val rawIconPath = if (isVideo) null
             else thumbnailStore.uploadThumbnailFile(entity.id)?.absolutePath
         val iconFileId = apkIconUploader.uploadIconIfApk(entity, chatId, encrypt)
@@ -174,7 +223,7 @@ class TransferExecutor(
                 ?.removePrefix("/sdcard/")
                 ?: folderPathResolver.pathOf(entity.folderId),
             folderId = entity.folderId,
-            mimeType = entity.mimeType,
+            mimeType = uploadMime,
             sizeBytes = uploadSize,
             contentHash = contentHash,
             hidden = entity.isHidden,
@@ -231,10 +280,10 @@ class TransferExecutor(
                 chatId = chatId,
                 localPath = uploadPath,
                 fileName = uploadName,
-                mimeType = if (encrypt) "application/octet-stream" else entity.mimeType,
+                mimeType = if (encrypt) "application/octet-stream" else uploadMime,
                 caption = caption,
                 thumbnailPath = previewPath,
-                topicName = DriveCategories.nameFor(entity.name, entity.mimeType)
+                topicName = RgFileRouting.nameFor(routingName, uploadMime)
             ).failWhenIdle(messages.uploadStalled).collect { event ->
                 currentCoroutineContext().ensureActive()
                 when (event) {

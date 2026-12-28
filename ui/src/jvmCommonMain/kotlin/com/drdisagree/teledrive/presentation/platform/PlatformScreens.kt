@@ -19,6 +19,10 @@ interface PlatformScreens {
     /** Teldra: Google Drive (navegar, tocar, abrir e editar). */
     @Composable
     fun GoogleDrive(onBack: () -> Unit)
+
+    /** RG Drive: Google metadata backup/restore rows in Settings > Backup. */
+    @Composable
+    fun GoogleMetadataBackupSettings() {}
 }
 
 val LocalPlatformScreens = staticCompositionLocalOf<PlatformScreens> {

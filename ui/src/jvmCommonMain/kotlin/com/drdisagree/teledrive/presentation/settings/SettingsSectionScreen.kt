@@ -72,6 +72,7 @@ import com.drdisagree.teledrive.presentation.platform.LocalFileSharer
 import com.drdisagree.teledrive.presentation.platform.LocalFolderPicker
 import com.drdisagree.teledrive.presentation.platform.LocalLauncherIconOptions
 import com.drdisagree.teledrive.presentation.platform.LocalPlatformCapabilities
+import com.drdisagree.teledrive.presentation.platform.LocalPlatformScreens
 import com.drdisagree.teledrive.presentation.platform.LocalStandardFolders
 import com.drdisagree.teledrive.presentation.platform.PickResult
 import com.drdisagree.teledrive.resources.Res
@@ -672,6 +673,9 @@ private fun BackupSection(
             )
         }
     }
+    // RG Drive: Smart File Filter + Google metadata backup (own files).
+    SmartFilterSettingsSection()
+    LocalPlatformScreens.current.GoogleMetadataBackupSettings()
     SettingsSectionTitle(stringResource(Res.string.settings_backup_folders_title))
 
     val backupFolders by viewModel.backupFolders.collectAsStateWithLifecycle()
@@ -1086,6 +1090,12 @@ private fun SecuritySection(state: SettingsUiState, viewModel: SettingsViewModel
                 }
             )
         }
+    }
+    // RG Drive: app PIN (own file: PinSettingsSection.kt).
+    if (capabilities.supportsAppLock) {
+        PinSettingsSection(
+            onPinSet = { viewModel.update { it.copy(appLockEnabled = true) } }
+        )
     }
     SettingsGroup(stringResource(Res.string.settings_group_encryption)) {
         add {
