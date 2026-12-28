@@ -438,6 +438,7 @@ fun HomeScreen(
                                         homeScope.launch {
                                             homeListState.animateScrollToItem(recentItemIndex)
                                         }
+                                        Unit
                                     }
                                 } else {
                                     onOpenFiles
