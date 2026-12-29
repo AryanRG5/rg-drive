@@ -501,13 +501,7 @@ class TdLibTelegramClient(
                 } catch (_: Exception) {
                     null
                 }
-                if (kind != null) {
-                    if (!kind.isGroup || !kind.isPrivate) {
-                        // The stored drive is a channel / public / non-supergroup.
-                        // Never silently replace it or fall back to it: surface
-                        // the guided forum setup error.
-                        rgForumTopics.ensure(candidate, forceVerify = true)
-                    }
+                if (kind != null && kind.isGroup && kind.isPrivate) {
                     // Existing private group: verify/create topics now
                     // (best-effort for sync; upload gate stays strict).
                     rgForumTopics.ensureBestEffort(candidate, "stored")
@@ -778,12 +772,9 @@ class TdLibTelegramClient(
                 // marker ke saath list hota hai taake purani files dikh/delete
                 // ho saken; channel select/upload forum gate par guided error
                 // deta hai, kabhi fallback nahi banta.
-                val isOwnGroup = !type.isChannel
-                if (!isDriveTitle(chat.title) && !hasStorageMarker(type.supergroupId) &&
-                    !isOwnGroup
-                ) {
-                    return@runCatching null
-                }
+                // Channel system removed: only own private forum groups are
+                // drives. Legacy channels are never listed/adopted/selectable.
+                if (type.isChannel) return@runCatching null
                 StorageChannel(
                     chatId = chatId,
                     title = chat.title,
@@ -936,6 +927,16 @@ class TdLibTelegramClient(
 
 
     // ---- RG Drive forum topics: logic in RgForumTopics.kt / RgFileRouting.kt ----
+
+    override suspend fun isForumGroupDrive(chatId: Long): Boolean? = try {
+        awaitAuthorized()
+        val kind = rgForumTopics.chatKind(chatId)
+        kind.isGroup && kind.isPrivate
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
 
     override suspend fun ensureDriveCategories(chatId: Long) {
         awaitAuthorized()

@@ -349,7 +349,11 @@ class OnboardingViewModel(
         }
         _uiState.update { it.copy(working = true) }
         viewModelScope.launch {
-            channelRepository.switchTo(chatId, index = false)
+            val switched = channelRepository.switchTo(chatId, index = false)
+            if (switched is AppResult.Failure) {
+                _uiState.update { it.copy(working = false, error = switched.error.toUiText()) }
+                return@launch
+            }
             // Os outros discos escolhidos ligam-se já e indexam em segundo plano.
             val extras = _uiState.value.extraChatIds - chatId
             if (extras.isNotEmpty()) {

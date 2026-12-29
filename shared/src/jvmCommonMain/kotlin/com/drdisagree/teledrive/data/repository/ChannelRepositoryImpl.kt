@@ -81,9 +81,14 @@ class ChannelRepositoryImpl(
         }
         val remoteIds = remote.map { it.chatId }.toSet()
         channelDao.all()
-            .filter { it.chatId !in remoteIds && it.chatId != activeId }
+            .filter { it.chatId !in remoteIds }
             .forEach { stale ->
-                if (telegramClient.chatExists(stale.chatId) == false) {
+                // Channel drives are removed entirely: a legacy channel is
+                // dropped from this device (Telegram files untouched) even
+                // when it was the active drive.
+                if (telegramClient.isForumGroupDrive(stale.chatId) == false ||
+                    (stale.chatId != activeId && telegramClient.chatExists(stale.chatId) == false)
+                ) {
                     SafeLog.w(TAG, "Dropping a drive no longer on the account #${stale.chatId}")
                     forget(stale.chatId)
                 }

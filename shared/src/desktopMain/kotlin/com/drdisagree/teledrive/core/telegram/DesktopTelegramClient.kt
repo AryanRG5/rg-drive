@@ -512,7 +512,7 @@ class DesktopTelegramClient(
                     false
                 )
             )
-            SafeLog.d(TAG, "Created a new storage channel")
+            SafeLog.d(TAG, "Created a new forum group drive")
             chat.id
         }
 
@@ -530,7 +530,7 @@ class DesktopTelegramClient(
                 false
             )
         )
-        SafeLog.d(TAG, "Created an additional storage channel")
+        SafeLog.d(TAG, "Created an additional forum group drive")
         return StorageChannel(chatId = chat.id, title = title, documentCount = 0)
     }
 
@@ -697,11 +697,8 @@ class DesktopTelegramClient(
             runCatchingCancellable {
                 val chat = send<TdApi.Chat>(TdApi.GetChat(chatId))
                 val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatchingCancellable null
-                if (!type.isChannel) return@runCatchingCancellable null
+                if (type.isChannel) return@runCatchingCancellable null
                 if (!isOwnPrivateChannel(type.supergroupId)) return@runCatchingCancellable null
-                if (!isDriveTitle(chat.title) && !hasStorageMarker(type.supergroupId)) {
-                    return@runCatchingCancellable null
-                }
                 StorageChannel(
                     chatId = chatId,
                     title = chat.title,
@@ -735,7 +732,7 @@ class DesktopTelegramClient(
         val chat = send(TdApi.GetChat(chatId))
         SafeLog.d(TAG, "Validating stored storage chat")
         val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatchingCancellable false
-        if (!type.isChannel) return@runCatchingCancellable false
+        if (type.isChannel) return@runCatchingCancellable false
         val fullInfo = send(TdApi.GetSupergroupFullInfo(type.supergroupId))
         if (fullInfo.description.contains(STORAGE_CHAT_MARKER)) return@runCatchingCancellable true
         if (!isDriveTitle(chat.title)) return@runCatchingCancellable false
@@ -798,7 +795,7 @@ class DesktopTelegramClient(
             runCatchingCancellable {
                 val chat = send(TdApi.GetChat(chatId))
                 val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatchingCancellable null
-                if (!type.isChannel || chat.title != STORAGE_CHAT_TITLE) {
+                if (type.isChannel || chat.title != STORAGE_CHAT_TITLE) {
                     null
                 } else {
                     chatId to type.supergroupId
@@ -850,7 +847,7 @@ class DesktopTelegramClient(
                 val chat = send(TdApi.GetChat(chatId))
                 if (chat.title != STORAGE_CHAT_TITLE) return@runCatchingCancellable null
                 val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatchingCancellable null
-                if (!type.isChannel) return@runCatchingCancellable null
+                if (type.isChannel) return@runCatchingCancellable null
                 if (!isOwnPrivateChannel(type.supergroupId)) return@runCatchingCancellable null
                 val fullInfo = send(TdApi.GetSupergroupFullInfo(type.supergroupId))
                 writeMarker(chatId, fullInfo.description)
@@ -861,6 +858,13 @@ class DesktopTelegramClient(
         }
         return null
     }
+
+    override suspend fun isForumGroupDrive(chatId: Long): Boolean? = runCatchingCancellable {
+        awaitAuthorized()
+        val chat = send<TdApi.Chat>(TdApi.GetChat(chatId))
+        val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatchingCancellable false
+        !type.isChannel && isOwnPrivateChannel(type.supergroupId)
+    }.getOrNull()
 
     override fun uploadDocument(
         chatId: Long,

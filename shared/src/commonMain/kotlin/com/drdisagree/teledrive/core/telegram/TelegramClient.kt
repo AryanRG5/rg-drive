@@ -32,6 +32,13 @@ interface TelegramClient {
     /** Creates/verifies the six category topics in an existing forum group. */
     suspend fun ensureDriveCategories(chatId: Long) {}
 
+    /**
+     * True only for a private forum supergroup drive. Channels are not drives:
+     * false removes a legacy channel drive from this device (its Telegram
+     * files stay untouched). Null when the kind cannot be read.
+     */
+    suspend fun isForumGroupDrive(chatId: Long): Boolean? = null
+
     /** Replaces a message's document in place, keeping its id and manifest. */
     suspend fun editDocument(
         chatId: Long,
