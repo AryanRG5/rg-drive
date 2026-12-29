@@ -30,3 +30,10 @@ Orders (29 Dec 2026), 3.17.5 ke baad:
 ## Logo2 (3.17.7)
 - [ ] Approved logo2 as H Drive logo: app bar, About, launcher icons
 - [ ] Version 3.17.7 / versionCode 29, tag test-v3.17.7
+
+## No duplicates (3.17.8)
+- Connected sirf banner pill me (app bar subtitle remove)
+- App name sirf app bar me (banner title remove)
+- Drive switch sirf banner Change se (app bar avatar remove)
+- Backed-up/pending counts sirf backup card me (banner stats se remove)
+- Skeleton naye Home order jaisa, purani collection rows nahi

@@ -307,23 +307,6 @@ fun HomeScreen(
                         Text(stringResource(Res.string.app_name))
                     }
                 },
-                subtitle = {
-                    AnimatedVisibility(
-                        visible = status != null,
-                        enter = fadeIn() + expandVertically(),
-                        exit = fadeOut() + shrinkVertically()
-                    ) {
-                        val shown = status ?: lastConnectionStatus
-                        if (shown != null) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                ConnectionDot(status = shown.indicator)
-                                Spacer(Modifier.width(4.dp))
-                                Text(stringResource(shown.labelRes))
-                            }
-                        }
-                    }
-                    lastConnectionStatus = status ?: lastConnectionStatus
-                },
                 actions = {
                     if (state.appLockEnabled) {
                         GlassToolbarItem {
@@ -348,23 +331,6 @@ fun HomeScreen(
                             Icons.Filled.Settings,
                             contentDescription = stringResource(Res.string.nav_settings)
                         )
-                    }
-                    state.activeChannel?.let { channel ->
-                        val driveCount by viewModel.driveCount.collectAsStateWithLifecycle()
-                        IconButton(
-                            onClick = onOpenChannels,
-                            modifier = Modifier.padding(end = 8.dp)
-                        ) {
-                            DriveAvatarSwitcher(
-                                channel = channel,
-                                canCycle = driveCount > 1,
-                                onCycle = viewModel::cycleDrive,
-                                size = AVATAR_SIZE,
-                                contentDescription = stringResource(
-                                    Res.string.home_open_drives
-                                )
-                            )
-                        }
                     }
                 },
                 colors = glassAwareTopAppBarColors(),

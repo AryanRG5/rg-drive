@@ -121,14 +121,6 @@ internal fun RgStorageBanner(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = stringResource(Res.string.app_name),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = onBanner,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
                             text = stringResource(Res.string.rg_dashboard_tagline),
                             style = MaterialTheme.typography.bodySmall,
                             color = onBanner.copy(alpha = 0.75f),
@@ -165,23 +157,6 @@ internal fun RgStorageBanner(
                                 state.totalFiles
                             )
                         )
-                        BannerStat(
-                            icon = Icons.Filled.CloudDone,
-                            text = stringResource(
-                                Res.string.rg_dashboard_backed_up,
-                                state.backedUpCount,
-                                state.totalFiles
-                            )
-                        )
-                        if (state.pendingCount > 0) {
-                            BannerStat(
-                                icon = Icons.Filled.CloudUpload,
-                                text = stringResource(
-                                    Res.string.home_waiting_count,
-                                    state.pendingCount
-                                )
-                            )
-                        }
                     }
                 }
 

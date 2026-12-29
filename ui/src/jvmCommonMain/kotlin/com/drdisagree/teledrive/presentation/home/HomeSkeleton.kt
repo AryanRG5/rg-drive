@@ -22,7 +22,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
-import com.drdisagree.teledrive.presentation.collection.CollectionType
 import com.drdisagree.teledrive.presentation.components.skeleton.SkeletonBlock
 import com.drdisagree.teledrive.presentation.components.skeleton.rememberShimmerBrush
 import com.drdisagree.teledrive.resources.Res
@@ -38,14 +37,6 @@ fun HomeSkeleton(
 ) {
     val brush = rememberShimmerBrush()
     val loading = stringResource(Res.string.common_loading)
-    val linkCount = CollectionType.entries.count { collection ->
-        when (collection) {
-            CollectionType.ARCHIVED -> sections.showArchived
-            CollectionType.HIDDEN -> sections.showHidden
-            else -> true
-        }
-    } + EXTRA_LINKS
-
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -54,13 +45,24 @@ fun HomeSkeleton(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         userScrollEnabled = false
     ) {
+        // Same order as Home: banner, backup, categories, Recent, Quick Access.
+        item {
+            SkeletonBlock(brush, Modifier.fillMaxWidth().height(STORAGE_CARD_HEIGHT), MaterialTheme.shapes.extraLarge)
+        }
         if (showBackupCard) {
             item {
-                SkeletonBlock(
-                    brush = brush,
-                    modifier = Modifier.fillMaxWidth().height(BACKUP_CARD_HEIGHT),
-                    shape = MaterialTheme.shapes.extraLarge
-                )
+                SkeletonBlock(brush, Modifier.fillMaxWidth().height(BACKUP_CARD_HEIGHT), MaterialTheme.shapes.extraLarge)
+            }
+        }
+        item {
+            Column {
+                SectionHeaderSkeleton(brush)
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    repeat(3) {
+                        SkeletonBlock(brush, Modifier.weight(1f).height(110.dp), MaterialTheme.shapes.large)
+                    }
+                }
             }
         }
         if (sections.showRecent) {
@@ -75,19 +77,15 @@ fun HomeSkeleton(
             }
         }
         item {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionHeaderSkeleton(brush)
-                Spacer(Modifier.height(8.dp))
-                SkeletonBlock(
-                    brush = brush,
-                    modifier = Modifier.fillMaxWidth().height(STORAGE_CARD_HEIGHT),
-                    shape = MaterialTheme.shapes.large
-                )
-            }
-        }
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                repeat(linkCount) { CollectionRowSkeleton(brush) }
+                repeat(3) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        repeat(2) {
+                            SkeletonBlock(brush, Modifier.weight(1f).height(64.dp), MaterialTheme.shapes.large)
+                        }
+                    }
+                }
             }
         }
     }
@@ -113,29 +111,6 @@ private fun RecentTileSkeleton(brush: Brush) {
     }
 }
 
-@Composable
-private fun CollectionRowSkeleton(brush: Brush) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        SkeletonBlock(brush, Modifier.size(24.dp), MaterialTheme.shapes.small)
-        Spacer(Modifier.width(16.dp))
-        Column(
-            modifier = Modifier.height(40.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)
-        ) {
-            SkeletonBlock(brush, Modifier.fillMaxWidth(0.5f).height(14.dp))
-            SkeletonBlock(brush, Modifier.fillMaxWidth(0.7f).height(10.dp))
-        }
-    }
-}
-
-private const val EXTRA_LINKS = 2
 private const val RECENT_TILES = 4
 private val BACKUP_CARD_HEIGHT = 152.dp
 private val STORAGE_CARD_HEIGHT = 200.dp
