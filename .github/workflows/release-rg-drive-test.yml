@@ -1,0 +1,40 @@
+name: Release RG Drive Test (side-by-side)
+on:
+  push:
+    tags: ["test-v*"]
+permissions:
+  contents: write
+jobs:
+  release-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Permanent signing key from secret
+        env:
+          RGDRIVE_KEYSTORE_B64: ${{ secrets.RGDRIVE_KEYSTORE_B64 }}
+          RGDRIVE_KEYSTORE_PASSWORD: ${{ secrets.RGDRIVE_KEYSTORE_PASSWORD }}
+          RGDRIVE_KEY_ALIAS: ${{ secrets.RGDRIVE_KEY_ALIAS }}
+          RGDRIVE_KEY_PASSWORD: ${{ secrets.RGDRIVE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$RGDRIVE_KEYSTORE_B64" ]; then echo "RGDRIVE_KEYSTORE_B64 secret missing"; exit 1; fi
+          echo "$RGDRIVE_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/rgdrive.keystore"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/rgdrive.keystore" >> $GITHUB_ENV
+          echo "KEYSTORE_PASSWORD=$RGDRIVE_KEYSTORE_PASSWORD" >> $GITHUB_ENV
+          echo "KEY_ALIAS=$RGDRIVE_KEY_ALIAS" >> $GITHUB_ENV
+          echo "KEY_PASSWORD=$RGDRIVE_KEY_PASSWORD" >> $GITHUB_ENV
+      - name: Build side-by-side variant (alag package, purani app update nahi hogi)
+        run: ./gradlew :android:assembleReview -PsplitAbis=false -Pabi=arm64-v8a -PrgApplicationId=com.aryanrg.rgdrive.test -PrgAppLabel="RG Drive Test"
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#test-v}"
+          APK=$(ls android/build/outputs/apk/review/*.apk | head -1)
+          cp "$APK" "RG_Drive_Test_${VERSION}.apk"
+          ls -lh "RG_Drive_Test_${VERSION}.apk"
+          stat -c "APK_BYTES=%s" "RG_Drive_Test_${VERSION}.apk"
+          gh release create "$GITHUB_REF_NAME" "RG_Drive_Test_${VERSION}.apk" \
+            --title "RG Drive Test ${VERSION} (side-by-side)" \
+            --notes "RG Drive Test ${VERSION} — side-by-side variant, package com.aryanrg.rgdrive.test. Purani RG Drive ke saath alag install hota hai, usay update nahi karta. Data/settings/login alag honge; Telegram login aur API key dobara lagana hoga. Purani app ka backup/settings mehfooz rahenge."

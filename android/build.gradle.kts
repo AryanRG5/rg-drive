@@ -13,7 +13,12 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.aryanrg.rgdrive"
+        // Side-by-side variant: -PrgApplicationId=com.aryanrg.rgdrive.test -PrgAppLabel="RG Drive Test"
+        // Default (no properties) purani app hi hai, taake normal update flow na toote.
+        applicationId = providers.gradleProperty("rgApplicationId").orNull
+            ?.takeIf { it.isNotBlank() } ?: "com.aryanrg.rgdrive"
+        manifestPlaceholders["appLabel"] = providers.gradleProperty("rgAppLabel").orNull
+            ?.takeIf { it.isNotBlank() } ?: "RG Drive"
         minSdk = 26
         targetSdk = 37
         versionCode = libs.versions.appVersionCode.get().toInt()
