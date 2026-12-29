@@ -122,6 +122,24 @@ fun DashboardScreen(
             }
         }
 
+        if (result != null) {
+            GuardCard {
+                SectionTitle("Device security")
+                result.deviceChecks.forEach { check ->
+                    StatRow(
+                        check.title,
+                        check.status.name,
+                        when (check.status) {
+                            CheckStatus.PASS -> GuardColors.Green
+                            CheckStatus.WARN -> GuardColors.Amber
+                            CheckStatus.INFO -> GuardColors.TextSecondary
+                        }
+                    )
+                    Text(check.detail, color = GuardColors.TextSecondary, fontSize = 11.sp)
+                }
+            }
+        }
+
         Button(
             onClick = onRescan,
             enabled = !scanning,

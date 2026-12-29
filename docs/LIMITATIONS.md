@@ -15,3 +15,6 @@
 
 RG Guard never claims complete protection. It makes risk visible with
 evidence and leaves every destructive decision to the user.
+
+## v0.2 firewall limits
+IPv4 + plain DNS only. DNS-over-HTTPS/TLS inside apps and IPv6 can bypass DNS filtering. Enabling the firewall replaces any other VPN. Per-app attribution uses Android connection-owner UID (Android 10+); unknown owners are logged as Unknown app and never auto-blocked.

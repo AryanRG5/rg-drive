@@ -13,8 +13,8 @@ android {
         applicationId = "com.aryanrg.rgguard"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
 
     // Permanent signing key is supplied by CI secrets only (never in repo),
@@ -65,5 +65,6 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.work.runtime.ktx)
     testImplementation(libs.junit)
 }

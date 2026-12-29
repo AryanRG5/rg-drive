@@ -48,5 +48,5 @@ jobs:
           stat -c "APK_BYTES=%s" "RG_Guard_${VERSION}.apk"
           gh release create "$GITHUB_REF_NAME" "RG_Guard_${VERSION}.apk" \
             --title "RG Guard ${VERSION}" \
-            --notes "RG Guard ${VERSION} by HOM Nexora Technology. Audit & Alert Android security: app risk scanner with evidence, privacy audit, device security checks, encrypted logs, trust/ignore, Monitor Only by default. Never deletes or blocks apps without you. No root, no internet permission in this version. Requirements: Android 8.0+." \
+            --notes "RG Guard ${VERSION} by HOM Nexora Technology. Complete Android security: local VPN firewall + DNS filtering with per-app rules, network monitor log, app risk scanner, APK file analysis, privacy audit, device checks, encrypted vault, encrypted logs, periodic scan alerts, Monitor Only by default. Never deletes or blocks apps without you. No root. Requirements: Android 8.0+." \
             || gh release upload "$GITHUB_REF_NAME" "RG_Guard_${VERSION}.apk" --clobber

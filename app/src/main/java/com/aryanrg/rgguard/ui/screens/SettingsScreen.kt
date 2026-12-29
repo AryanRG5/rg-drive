@@ -29,7 +29,9 @@ fun SettingsScreen(
     mode: ProtectionMode,
     onModeChange: (ProtectionMode) -> Unit,
     trustedCount: Int,
-    onClearTrusted: () -> Unit
+    onClearTrusted: () -> Unit,
+    periodicScan: Boolean,
+    onPeriodicScanChange: (Boolean) -> Unit
 ) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -64,6 +66,24 @@ fun SettingsScreen(
         }
 
         GuardCard {
+            SectionTitle("Periodic background scan")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Re-scan every 12 hours", color = GuardColors.TextPrimary, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Battery-friendly. Monitor Only logs silently; Balanced/Strict notify you. " +
+                            "Notification permission may be asked.",
+                        color = GuardColors.TextSecondary, fontSize = 12.sp
+                    )
+                }
+                androidx.compose.material3.Switch(
+                    checked = periodicScan,
+                    onCheckedChange = onPeriodicScanChange
+                )
+            }
+        }
+
+        GuardCard {
             SectionTitle("Trusted apps")
             Text(
                 "$trustedCount app(s) trusted — their warnings are ignored. " +
@@ -78,8 +98,9 @@ fun SettingsScreen(
             SectionTitle("Permissions RG Guard uses")
             Text(
                 "• QUERY_ALL_PACKAGES — to list and audit installed apps.\n" +
-                    "• No internet permission in v0.1 — nothing leaves this phone.\n" +
-                    "• No root, no accessibility, no device-admin, no overlay.",
+                    "• VPN service — only when you turn the firewall on; traffic is checked on-phone, then forwarded.\n" +
+                    "• Notifications — firewall status + scan alerts (Balanced/Strict).\n" +
+                    "• No root, no accessibility, no device-admin, no overlay. No telemetry, no account.",
                 color = GuardColors.TextSecondary, fontSize = 13.sp
             )
         }
@@ -87,16 +108,16 @@ fun SettingsScreen(
         GuardCard {
             SectionTitle("Honest limitations")
             Text(
-                "RG Guard v0.1 detects and explains risk; it does not block network " +
-                    "traffic (firewall/DNS is Phase 2), cannot remove malware, and cannot " +
-                    "see inside other apps. No app can detect every spyware technique " +
-                    "without root. Keep Play Protect and Verified Boot on.",
+                "The firewall sees IPv4 traffic and plain DNS. Apps using DNS-over-HTTPS or IPv6 " +
+                    "can bypass DNS filtering. RG Guard cannot remove malware, revoke permissions, " +
+                    "or see inside other apps without root, and no app can detect every spyware " +
+                    "technique. Keep Play Protect and Verified Boot on.",
                 color = GuardColors.TextSecondary, fontSize = 13.sp
             )
         }
 
         Text(
-            "RG Guard 0.1.0 · by HOM Nexora Technology · Audit & Alert prototype",
+            "RG Guard 0.2.0 · by HOM Nexora Technology · Firewall, scanner, privacy, vault",
             color = GuardColors.TextSecondary, fontSize = 11.sp
         )
         Spacer(Modifier.height(8.dp))

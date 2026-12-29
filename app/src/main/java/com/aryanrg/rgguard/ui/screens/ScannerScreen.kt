@@ -26,12 +26,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aryanrg.rgguard.model.AppRisk
+import com.aryanrg.rgguard.scanner.ApkReport
 import com.aryanrg.rgguard.ui.theme.GuardColors
 
 @Composable
 fun ScannerScreen(
     apps: List<AppRisk>,
     trusted: Set<String>,
+    apkReport: ApkReport?,
+    apkStatus: String?,
+    onPickApk: () -> Unit,
     onTrustChange: (String, Boolean) -> Unit
 ) {
     var query by remember { mutableStateOf("") }
@@ -48,6 +52,41 @@ fun ScannerScreen(
             "${filtered.size} apps · sorted by risk score · evidence shown, no auto-action",
             color = GuardColors.TextSecondary, fontSize = 12.sp
         )
+        Spacer(Modifier.height(10.dp))
+        GuardCard {
+            SectionTitle("Check an APK file")
+            Text(
+                "Pick an APK to analyse it before installing. Read-only: RG Guard never installs or deletes it.",
+                color = GuardColors.TextSecondary, fontSize = 12.sp
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = onPickApk) { Text("Pick APK file") }
+            if (apkStatus != null) {
+                Spacer(Modifier.height(6.dp))
+                Text(apkStatus, color = GuardColors.Amber, fontSize = 13.sp)
+            }
+            if (apkReport != null) {
+                Spacer(Modifier.height(8.dp))
+                Text("${apkReport.label} · ${apkReport.packageName}", color = GuardColors.TextPrimary, fontWeight = FontWeight.Bold)
+                StatRow("Version", apkReport.versionName)
+                StatRow("Risk score", "${apkReport.score}/100", if (apkReport.score >= 45) GuardColors.RedSoft else GuardColors.Green)
+                StatRow("Size", "${apkReport.sizeBytes / 1024} KB")
+                StatRow("Already installed", if (apkReport.alreadyInstalled) "Yes (${apkReport.installedVersionName})" else "No")
+                if (apkReport.sameSignerAsInstalled != null) {
+                    StatRow("Same signer as installed", if (apkReport.sameSignerAsInstalled) "Yes" else "NO — re-signed/modified",
+                        if (apkReport.sameSignerAsInstalled) GuardColors.Green else GuardColors.RedSoft)
+                }
+                Text("SHA-256: ${apkReport.sha256}", color = GuardColors.TextSecondary, fontSize = 10.sp)
+                apkReport.reasons.forEach { reason ->
+                    Text("• $reason", color = GuardColors.Amber, fontSize = 12.sp)
+                }
+                Text(
+                    "Requests ${apkReport.requestedPermissions.size} permission(s). " +
+                        "Score is evidence for your judgement, not a malware verdict.",
+                    color = GuardColors.TextSecondary, fontSize = 12.sp
+                )
+            }
+        }
         Spacer(Modifier.height(10.dp))
         OutlinedTextField(
             value = query, onValueChange = { query = it },

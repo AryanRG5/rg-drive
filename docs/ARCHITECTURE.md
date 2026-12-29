@@ -33,3 +33,6 @@ blocklists, connection log. Reference: RethinkDNS (Apache-2.0) architecture;
 firestack engine evaluated separately before any reuse, version pinned.
 Then: WorkManager periodic scans + change notifications, APK-picker static
 analysis, encrypted vault, threat-intel domain lists.
+
+## v0.2 modules
+firewall/GuardVpnService (userspace TCP/UDP forwarding), PacketCodec, FirewallRules, ConnectionLog; threat/ThreatIntel local lists; scanner/ApkAnalyzer; work/PeriodicScanWorker; vault/VaultStore AES-256-GCM.
