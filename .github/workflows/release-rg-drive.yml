@@ -1,4 +1,4 @@
-name: Release RG Drive
+name: Release H Drive
 on:
   push:
     tags: ["v*"]
@@ -31,8 +31,8 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           APK=$(ls android/build/outputs/apk/review/*.apk | head -1)
-          cp "$APK" "RG_Drive_${VERSION}.apk"
-          ls -lh "RG_Drive_${VERSION}.apk"
-          gh release create "$GITHUB_REF_NAME" "RG_Drive_${VERSION}.apk" \
-            --title "RG Drive ${VERSION}" \
-            --notes "RG Drive ${VERSION} — dashboard, forum topics, PIN, smart filter, Google metadata backup. Installs over previous version; existing backup/data stays."
+          cp "$APK" "H_Drive_${VERSION}.apk"
+          ls -lh "H_Drive_${VERSION}.apk"
+          gh release create "$GITHUB_REF_NAME" "H_Drive_${VERSION}.apk" \
+            --title "H Drive ${VERSION}" \
+            --notes "H Drive ${VERSION} — dashboard, forum topics, PIN, smart filter, Google metadata backup. Installs over previous version; existing backup/data stays."

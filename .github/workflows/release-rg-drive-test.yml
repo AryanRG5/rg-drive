@@ -1,4 +1,4 @@
-name: Release RG Drive Test (side-by-side)
+name: Release H Drive Test (side-by-side)
 on:
   push:
     tags: ["test-v*"]
@@ -32,10 +32,11 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#test-v}"
           APK=$(ls android/build/outputs/apk/review/*.apk | head -1)
-          cp "$APK" "RG_Drive_Test_${VERSION}.apk"
-          ls -lh "RG_Drive_Test_${VERSION}.apk"
-          stat -c "APK_BYTES=%s" "RG_Drive_Test_${VERSION}.apk"
-          gh release create "$GITHUB_REF_NAME" "RG_Drive_Test_${VERSION}.apk" \
+          cp "$APK" "H_Drive_Test_${VERSION}.apk"
+          ls -lh "H_Drive_Test_${VERSION}.apk"
+          stat -c "APK_BYTES=%s" "H_Drive_Test_${VERSION}.apk"
+          gh release create "$GITHUB_REF_NAME" "H_Drive_Test_${VERSION}.apk" \
             --title "H Drive Test ${VERSION} (side-by-side)" \
-            --notes "RG Drive Test ${VERSION} — side-by-side variant, package com.aryanrg.rgdrive.test. Purani RG Drive ke saath alag install hota hai, usay update nahi karta. Data/settings/login alag honge; Telegram login aur API key dobara lagana hoga. Purani app ka backup/settings mehfooz rahenge." \
-            || gh release upload "$GITHUB_REF_NAME" "RG_Drive_Test_${VERSION}.apk" --clobber
+            --notes "H Drive Test ${VERSION} — side-by-side variant, package com.aryanrg.rgdrive.test. Old app ke saath alag install hota hai, usay update nahi karta. Data/settings/login alag honge; Telegram login aur API key dobara lagana hoga. Purani app ka backup/settings mehfooz rahenge." \
+            || gh release upload "$GITHUB_REF_NAME" "H_Drive_Test_${VERSION}.apk" --clobber
+          gh release delete-asset "$GITHUB_REF_NAME" "RG_Drive_Test_${VERSION}.apk" --yes || true
