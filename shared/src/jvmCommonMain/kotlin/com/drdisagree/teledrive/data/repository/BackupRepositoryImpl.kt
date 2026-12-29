@@ -1,5 +1,7 @@
 package com.drdisagree.teledrive.data.repository
 
+import com.drdisagree.teledrive.core.backup.BackupStartDateFilter
+import com.drdisagree.teledrive.core.backup.BackupStartDateStore
 import com.drdisagree.teledrive.core.common.AppError
 import com.drdisagree.teledrive.core.common.AppResult
 import com.drdisagree.teledrive.core.common.SafeLog
@@ -61,7 +63,9 @@ class BackupRepositoryImpl(
     private val storagePaths: AppStoragePaths,
     private val dispatchers: DispatcherProvider,
     /** RG Drive Smart File Filter; null only in tests that build this by hand. */
-    private val smartFilterStore: SmartFilterStore? = null
+    private val smartFilterStore: SmartFilterStore? = null,
+    /** RG Drive Backup Start Date; null only in tests that build this by hand. */
+    private val backupStartDateStore: BackupStartDateStore? = null
 ) : BackupRepository {
 
     private val scanLock = Mutex()
@@ -125,11 +129,26 @@ class BackupRepositoryImpl(
         val filterConfig = smartFilterStore?.currentConfig()
         val filterExcluded = mutableMapOf<SmartFileFilter.Reason, Int>()
 
+        // RG Drive Backup Start Date: chuni hui date/time se pehle ki files
+        // skip, chahe saare folders select hon. Manual upload is scan se
+        // bahar hai, is liye us par asar nahi parta.
+        val backupStartAtMs =
+            backupStartDateStore?.currentState()?.effectiveStartAtMs ?: 0L
+        var dateSkipped = 0
+
         var totalBytes = 0L
         var skipped = 0
         val reasons = mutableMapOf<BackupDecision, Int>()
         val toBackup = mutableListOf<Pair<File, String?>>()
         for (candidate in candidates) {
+            if (BackupStartDateFilter.shouldSkip(
+                    candidate.lastModified(), backupStartAtMs
+                )
+            ) {
+                skipped++
+                dateSkipped++
+                continue
+            }
             if (backupDao.recordByPath(candidate.absolutePath, activeChatId) == null &&
                 (adoptLinkedUpload(candidate, activeChatId) ||
                         reviveTrashedUpload(candidate, activeChatId) ||
@@ -196,6 +215,9 @@ class BackupRepositoryImpl(
             filterExcluded,
             scanTotal = filterExcluded.values.sum()
         )
+        if (backupStartAtMs > 0L) {
+            backupStartDateStore?.recordScanSkipped(dateSkipped)
+        }
 
         if (toBackup.isEmpty()) {
             SafeLog.d(

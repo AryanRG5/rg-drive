@@ -674,6 +674,7 @@ private fun BackupSection(
         }
     }
     // RG Drive: Smart File Filter + Google metadata backup (own files).
+    BackupStartDateSettingsSection()
     SmartFilterSettingsSection()
     LocalPlatformScreens.current.GoogleMetadataBackupSettings()
     SettingsSectionTitle(stringResource(Res.string.settings_backup_folders_title))

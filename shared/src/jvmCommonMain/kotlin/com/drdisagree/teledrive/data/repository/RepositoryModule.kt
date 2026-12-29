@@ -15,6 +15,7 @@ import com.drdisagree.teledrive.domain.repository.TelegramAuthRepository
 import com.drdisagree.teledrive.domain.repository.TransferRepository
 import com.drdisagree.teledrive.domain.repository.TrashRepository
 import com.drdisagree.teledrive.core.files.MergedFolders
+import com.drdisagree.teledrive.core.backup.BackupStartDateStore
 import com.drdisagree.teledrive.core.filter.SmartFilterStore
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
@@ -32,6 +33,7 @@ val repositoryModule = module {
     singleOf(::IndexSnapshot)
     singleOf(::FolderStateSynchronizer)
     singleOf(::SmartFilterStore)
+    singleOf(::BackupStartDateStore)
     singleOf(::SettingsRepositoryImpl) bind SettingsRepository::class
     singleOf(::FileRepositoryImpl) bind FileRepository::class
     singleOf(::TrashRepositoryImpl) bind TrashRepository::class
