@@ -38,9 +38,19 @@ jobs:
       - name: Install Android NDK
         if: steps.firestack-cache.outputs.cache-hit != 'true'
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;${NDK_VERSION}" "platforms;android-37"
-          ls "$ANDROID_HOME/ndk/${NDK_VERSION}"
+          ls "$ANDROID_HOME/ndk" || true
+          ls "$ANDROID_HOME/platforms" || true
+          if [ ! -d "$ANDROID_HOME/ndk/${NDK_VERSION}" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;${NDK_VERSION}" > /tmp/sdk.log 2>&1 || tail -20 /tmp/sdk.log
+          fi
+          if [ ! -d "$ANDROID_HOME/ndk/${NDK_VERSION}" ]; then
+            # Fall back to the newest NDK already on the runner (>= 28 required).
+            FOUND=$(ls "$ANDROID_HOME/ndk" | sort -V | tail -1)
+            echo "Requested NDK ${NDK_VERSION} unavailable, using runner NDK $FOUND"
+            echo "NDK_VERSION=$FOUND" >> "$GITHUB_ENV"
+          fi
+          ls "$ANDROID_HOME/ndk"
 
       - name: Build firestack AAR (Go + NDK + gomobile)
         if: steps.firestack-cache.outputs.cache-hit != 'true'
