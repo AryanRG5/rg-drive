@@ -48,6 +48,7 @@ import com.drdisagree.teledrive.core.update.AppLinks
 import com.drdisagree.teledrive.presentation.platform.LocalAppIcon
 import com.drdisagree.teledrive.presentation.platform.LocalAppVersion
 import com.drdisagree.teledrive.presentation.platform.LocalUrlOpener
+import com.drdisagree.teledrive.presentation.components.RgBrandLogo
 import com.drdisagree.teledrive.presentation.components.UpdateDialog
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -64,7 +65,7 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
             .fillMaxWidth()
             .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
-        com.drdisagree.teledrive.presentation.components.RgBrandLogo(
+        RgBrandLogo(
             size = 88.dp,
             cornerRadius = 22.dp
         )

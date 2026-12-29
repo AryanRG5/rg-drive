@@ -102,6 +102,9 @@ import com.drdisagree.teledrive.presentation.common.CollectSnackbarMessages
 import com.drdisagree.teledrive.presentation.common.Formatters
 import com.drdisagree.teledrive.presentation.common.add
 import com.drdisagree.teledrive.presentation.components.BottomBarSnackbarHost
+import com.drdisagree.teledrive.presentation.components.RgBrandLogo
+import com.drdisagree.teledrive.presentation.components.rgClickable
+import com.drdisagree.teledrive.presentation.components.rgScrollReveal
 import com.drdisagree.teledrive.presentation.components.RefreshableContent
 import com.drdisagree.teledrive.presentation.components.glass.GlassScaffold
 import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarItem
@@ -296,7 +299,7 @@ fun HomeScreen(
             LargeFlexibleTopAppBar(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        com.drdisagree.teledrive.presentation.components.RgBrandLogo(
+                        RgBrandLogo(
                             size = 38.dp,
                             cornerRadius = 10.dp
                         )
@@ -422,7 +425,7 @@ fun HomeScreen(
                         }
                     }
                     item(key = "rg-dashboard") {
-                        Column(Modifier.animateItem().com.drdisagree.teledrive.presentation.components.rgScrollReveal()) {
+                        Column(Modifier.animateItem().rgScrollReveal()) {
                             RgDashboard(
                                 state = state,
                                 onOpenChannels = onOpenChannels,
@@ -447,7 +450,7 @@ fun HomeScreen(
                     }
                     if (state.missingPermissions.isNotEmpty()) {
                         item(key = "permissions") {
-                            Column(Modifier.animateItem().com.drdisagree.teledrive.presentation.components.rgScrollReveal()) {
+                            Column(Modifier.animateItem().rgScrollReveal()) {
                                 PermissionWarningCard(
                                     missing = state.missingPermissions,
                                     onGrant = {
@@ -461,7 +464,7 @@ fun HomeScreen(
                     }
                     if (capabilities.supportsAutoBackup) {
                         item(key = "backup") {
-                            Column(Modifier.animateItem().com.drdisagree.teledrive.presentation.components.rgScrollReveal()) {
+                            Column(Modifier.animateItem().rgScrollReveal()) {
                                 BackupCard(
                                     state = state,
                                     scanning = scanning,
@@ -477,14 +480,14 @@ fun HomeScreen(
                     }
                     if (pendingSync.visible) {
                         item(key = "pending-sync") {
-                            Column(Modifier.animateItem().com.drdisagree.teledrive.presentation.components.rgScrollReveal()) {
+                            Column(Modifier.animateItem().rgScrollReveal()) {
                                 PendingSyncCard(pending = shownSync, onSyncNow = viewModel::syncNow)
                             }
                         }
                     }
                     if (state.favoriteFolders.isNotEmpty()) {
                         item(key = "favorites") {
-                            Column(Modifier.animateItem().com.drdisagree.teledrive.presentation.components.rgScrollReveal()) {
+                            Column(Modifier.animateItem().rgScrollReveal()) {
                                 SectionHeader(stringResource(Res.string.home_section_favorites))
                                 Spacer(Modifier.height(8.dp))
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -493,7 +496,7 @@ fun HomeScreen(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .clip(MaterialTheme.shapes.medium)
-                                                .com.drdisagree.teledrive.presentation.components.rgClickable { onOpenFolder(folder.id) }
+                                                .rgClickable { onOpenFolder(folder.id) }
                                                 .padding(vertical = 8.dp, horizontal = 4.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
@@ -517,7 +520,7 @@ fun HomeScreen(
                     }
                     if (state.showRecentSection && state.recentFiles.isNotEmpty()) {
                         item(key = "recent") {
-                            Column(Modifier.animateItem().com.drdisagree.teledrive.presentation.components.rgScrollReveal()) {
+                            Column(Modifier.animateItem().rgScrollReveal()) {
                                 SectionHeader(stringResource(Res.string.home_section_recent))
                                 Spacer(Modifier.height(8.dp))
                                 val recentState = rememberLazyListState()
@@ -576,7 +579,7 @@ fun HomeScreen(
                     // Storage breakdown now lives in the dashboard banner +
                     // category grid at the top, so the old storage card is gone.
                     item(key = "collections") {
-                        Column(Modifier.animateItem().com.drdisagree.teledrive.presentation.components.rgScrollReveal()) {
+                        Column(Modifier.animateItem().rgScrollReveal()) {
                             CollectionLinks(
                                 showArchived = state.showArchivedSection,
                                 showHidden = state.showHiddenSection,
