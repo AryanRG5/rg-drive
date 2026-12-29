@@ -18,7 +18,8 @@ jobs:
           CODE=$?
           tail -100 build.log
           if [ $CODE -ne 0 ]; then
-            tail -40 build.log | while IFS= read -r line; do echo "::error::$line"; done
+            MSG=$(tail -30 build.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error::$MSG"
             exit $CODE
           fi
       - name: Permanent signing key from secret
