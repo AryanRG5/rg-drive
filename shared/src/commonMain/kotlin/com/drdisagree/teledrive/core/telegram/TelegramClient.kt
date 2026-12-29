@@ -23,7 +23,7 @@ interface TelegramClient {
 
     /**
      * Upload gate: the drive must be a private forum supergroup with the six
-     * RG Drive category topics verified. A channel, or a group whose topics
+     * H Drive category topics verified. A channel, or a group whose topics
      * cannot be created/verified, throws a guided error; uploads never fall
      * back to a channel or the General topic.
      */
@@ -119,7 +119,7 @@ interface TelegramClient {
         caption: String,
         thumbnailPath: String? = null,
         /**
-         * RG Drive category topic to send to. Null derives the category from
+         * H Drive category topic to send to. Null derives the category from
          * [fileName]/[mimeType] via [RgFileRouting]; callers that know the
          * original file (encrypted/split uploads) pass it explicitly.
          */

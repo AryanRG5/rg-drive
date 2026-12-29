@@ -79,7 +79,7 @@ class TransferExecutor(
     private val apkIconUploader: ApkIconUploader,
     private val localCopyDeleter: LocalCopyDeleter,
     private val uploadVerifier: UploadVerifier,
-    /** RG Drive Smart File Filter; null only in tests that build this by hand. */
+    /** H Drive Smart File Filter; null only in tests that build this by hand. */
     private val smartFilterStore: SmartFilterStore? = null
 ) {
 
@@ -130,7 +130,7 @@ class TransferExecutor(
         val sourceFile = File(localPath)
         if (!sourceFile.exists()) return TransferOutcome.Failed(messages.localFileGone)
 
-        // RG Drive Smart File Filter, final type check: junk was already judged at
+        // H Drive Smart File Filter, final type check: junk was already judged at
         // import/enqueue/backup-scan, so here only magic-byte validation runs. A fake
         // type (e.g. text renamed to .pdf) routes to Other Files via routingName, or
         // fails here when the user chose "reject" for mismatches.
@@ -207,7 +207,7 @@ class TransferExecutor(
             ?.takeIf { transfer.type != TransferType.BACKUP }
             ?.takeIf { entity.chatId == chatId && filePartDao.countOf(entity.id) == 0 }
 
-        // RG Drive: never upload a generated JPG thumbnail for videos; it showed up
+        // H Drive: never upload a generated JPG thumbnail for videos; it showed up
         // as a separate JPG upload before the video itself.
         val isVideo = uploadMime.startsWith("video/")
         val rawIconPath = if (isVideo) null

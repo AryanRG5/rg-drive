@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 /**
- * RG Drive Settings > Backup > Backup Start Date: sirf chuni hui date/time
+ * H Drive Settings > Backup > Backup Start Date: sirf chuni hui date/time
  * ke baad ki files backup hongi, us se pehle ki skip — chahe saare folders
  * select hon. Manual upload par asar nahi, files delete nahi hotin.
  */

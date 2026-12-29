@@ -1,7 +1,7 @@
 package com.drdisagree.teledrive.core.backup
 
 /**
- * RG Drive Backup Start Date/Time: pure decision logic, alag file.
+ * H Drive Backup Start Date/Time: pure decision logic, alag file.
  *
  * User ek date/time chunta hai (masalan 26 Feb 2025); backup scan me us se
  * pehle ki files skip ho jati hain, chahe saare folders select hon. Ye sirf

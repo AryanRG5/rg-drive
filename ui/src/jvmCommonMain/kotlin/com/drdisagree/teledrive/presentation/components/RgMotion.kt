@@ -21,7 +21,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
 /**
- * RG Drive touch + scroll motion, alag file — Apple jaisi naram harkat:
+ * H Drive touch + scroll motion, alag file — Apple jaisi naram harkat:
  * - [rgClickable]: dabane par halka scale-down, chhorne par spring wapas,
  *   ripple bhi saath;
  * - [rgScrollReveal]: item screen par aate hi fade + neeche se upar

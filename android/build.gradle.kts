@@ -18,7 +18,7 @@ android {
         applicationId = providers.gradleProperty("rgApplicationId").orNull
             ?.takeIf { it.isNotBlank() } ?: "com.aryanrg.rgdrive"
         manifestPlaceholders["appLabel"] = providers.gradleProperty("rgAppLabel").orNull
-            ?.takeIf { it.isNotBlank() } ?: "RG Drive"
+            ?.takeIf { it.isNotBlank() } ?: "H Drive"
         minSdk = 26
         targetSdk = 37
         versionCode = libs.versions.appVersionCode.get().toInt()

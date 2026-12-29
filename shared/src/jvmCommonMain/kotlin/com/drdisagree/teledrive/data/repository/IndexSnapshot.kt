@@ -23,7 +23,7 @@ class IndexSnapshot(
 
     fun isSnapshot(document: RemoteDocument): Boolean =
         document.fileName == IndexSnapshotFile.FILE_NAME &&
-                document.caption.startsWith(IndexSnapshotFile.MARKER)
+                (document.caption.startsWith(IndexSnapshotFile.MARKER) || document.caption.startsWith(IndexSnapshotFile.LEGACY_MARKER))
 
     suspend fun load(chatId: Long): List<RemoteDocument> {
         val messageId = folderStateSynchronizer.indexMessageId ?: return emptyList()

@@ -78,7 +78,7 @@ class FileRepositoryImpl(
     private val settingsRepository: SettingsRepository,
     private val fileImporter: FileImporter,
     private val mediaMetadataExtractor: MediaMetadataExtractor,
-    /** RG Drive Smart File Filter; null only in tests that build this by hand. */
+    /** H Drive Smart File Filter; null only in tests that build this by hand. */
     private val smartFilterStore: SmartFilterStore? = null
 ) : FileRepository {
 
@@ -603,7 +603,7 @@ class FileRepositoryImpl(
         reviveTrashedCopy(localPath) { folderId }?.let { return AppResult.Success(it) }
 
         val name = fileDao.freeNameIn(folderId, displayName ?: source.name)
-        // RG Drive Smart File Filter (pre-upload): junk/cache files are kept out and
+        // H Drive Smart File Filter (pre-upload): junk/cache files are kept out and
         // counted, never deleted; a fake type is corrected to Other Files or rejected.
         var mime = MimeTypes.fromFileName(name)
         smartFilterStore?.let { store ->

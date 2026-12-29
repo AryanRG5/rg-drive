@@ -62,9 +62,9 @@ class BackupRepositoryImpl(
     private val channelRepository: ChannelRepository,
     private val storagePaths: AppStoragePaths,
     private val dispatchers: DispatcherProvider,
-    /** RG Drive Smart File Filter; null only in tests that build this by hand. */
+    /** H Drive Smart File Filter; null only in tests that build this by hand. */
     private val smartFilterStore: SmartFilterStore? = null,
-    /** RG Drive Backup Start Date; null only in tests that build this by hand. */
+    /** H Drive Backup Start Date; null only in tests that build this by hand. */
     private val backupStartDateStore: BackupStartDateStore? = null
 ) : BackupRepository {
 
@@ -125,11 +125,11 @@ class BackupRepositoryImpl(
             return AppResult.Failure(AppError.BackupFoldersUnreadable)
         }
 
-        // RG Drive Smart File Filter: configurable junk/type rules for this scan.
+        // H Drive Smart File Filter: configurable junk/type rules for this scan.
         val filterConfig = smartFilterStore?.currentConfig()
         val filterExcluded = mutableMapOf<SmartFileFilter.Reason, Int>()
 
-        // RG Drive Backup Start Date: chuni hui date/time se pehle ki files
+        // H Drive Backup Start Date: chuni hui date/time se pehle ki files
         // skip, chahe saare folders select hon. Manual upload is scan se
         // bahar hai, is liye us par asar nahi parta.
         val backupStartAtMs =

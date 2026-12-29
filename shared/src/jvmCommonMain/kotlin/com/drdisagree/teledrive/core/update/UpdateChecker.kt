@@ -29,7 +29,7 @@ class UpdateChecker(
     /** Teldra: repositórios cujas releases contam, por ordem («dono/nome»). */
     private val repositories: List<String> = listOf(AppLinks.PC_REPOSITORY_SLUG),
     /**
-     * RG Drive: sirf is variant ki releases ginni hain — Test app
+     * H Drive: sirf is variant ki releases ginni hain — Test app
      * (com.aryanrg.rgdrive.test) ko "test-v*" aur normal app ko "v*",
      * taake ek variant dusre ki APK download na kar le.
      */

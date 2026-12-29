@@ -257,7 +257,7 @@ class GalleryViewModel(
         }
         val disk = runCatching {
             channelRepository.observeChannels().first().firstOrNull { it.chatId == file.chatId }?.label
-        }.getOrNull()?.takeIf { it.isNotBlank() } ?: "RG Drive"
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: "H Drive"
         return (listOf(disk) + parts).also { folderPartsCache[key] = it }
     }
 

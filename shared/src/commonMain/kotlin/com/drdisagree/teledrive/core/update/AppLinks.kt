@@ -1,6 +1,6 @@
 package com.drdisagree.teledrive.core.update
 
-/** RG Drive: apne project ke links. */
+/** H Drive: apne project ke links. */
 object AppLinks {
     const val ANDROID_REPOSITORY_SLUG = "AryanRG5/rg-drive"
     const val PC_REPOSITORY_SLUG = "AryanRG5/rg-drive"
@@ -11,6 +11,6 @@ object AppLinks {
     const val PC_REPOSITORY = "https://github.com/$PC_REPOSITORY_SLUG"
     const val DONATE = "https://github.com/$ANDROID_REPOSITORY_SLUG"
 
-    /** RG Drive Telegram group. */
+    /** H Drive Telegram group. */
     const val TELEGRAM_GROUP = "https://t.me/+HjOUgePTzlI3ZDZk"
 }

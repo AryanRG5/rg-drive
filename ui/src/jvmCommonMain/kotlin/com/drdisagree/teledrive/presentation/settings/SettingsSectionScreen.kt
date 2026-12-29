@@ -673,7 +673,7 @@ private fun BackupSection(
             )
         }
     }
-    // RG Drive: Smart File Filter + Google metadata backup (own files).
+    // H Drive: Smart File Filter + Google metadata backup (own files).
     BackupStartDateSettingsSection()
     SmartFilterSettingsSection()
     LocalPlatformScreens.current.GoogleMetadataBackupSettings()
@@ -1092,7 +1092,7 @@ private fun SecuritySection(state: SettingsUiState, viewModel: SettingsViewModel
             )
         }
     }
-    // RG Drive: app PIN (own file: PinSettingsSection.kt).
+    // H Drive: app PIN (own file: PinSettingsSection.kt).
     if (capabilities.supportsAppLock) {
         PinSettingsSection(
             onPinSet = { viewModel.update { it.copy(appLockEnabled = true) } }
@@ -1508,7 +1508,7 @@ private fun ChannelCriteria() {
     )
 }
 
-/** RG Drive: backup timer waqt, AM/PM ke saath (masalan 3:00 AM). */
+/** H Drive: backup timer waqt, AM/PM ke saath (masalan 3:00 AM). */
 private fun formatBackupTime(minutes: Int): String {
     val hour24 = (minutes / 60).coerceIn(0, 23)
     val minute = (minutes % 60).coerceIn(0, 59)

@@ -1,7 +1,5 @@
 package com.drdisagree.teledrive.presentation.home
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudUpload
@@ -51,19 +48,17 @@ import com.drdisagree.teledrive.resources.home_status_connecting
 import com.drdisagree.teledrive.resources.home_status_offline
 import com.drdisagree.teledrive.resources.home_status_syncing
 import com.drdisagree.teledrive.resources.home_waiting_count
-import com.drdisagree.teledrive.resources.hom_nexora_logo
 import com.drdisagree.teledrive.resources.rg_dashboard_backed_up
 import com.drdisagree.teledrive.resources.rg_dashboard_change
 import com.drdisagree.teledrive.resources.rg_dashboard_group
 import com.drdisagree.teledrive.resources.rg_dashboard_no_group
 import com.drdisagree.teledrive.resources.rg_dashboard_no_limit
 import com.drdisagree.teledrive.resources.rg_dashboard_tagline
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Premium RG Drive storage banner.
+ * Premium H Drive storage banner.
  *
  * Data is real, from [HomeUiState]:
  * - the centre of the ring is [HomeUiState.remoteBytes] — SUM(sizeBytes) of
@@ -124,37 +119,24 @@ internal fun RgStorageBanner(
 
             Column(modifier = Modifier.padding(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    // HOM Nexora brand logo (tight-cropped drawable), in a
-                    // rounded black tile so it sits cleanly on the gradient
-                    // in both themes.
-                    Image(
-                        painter = painterResource(Res.drawable.hom_nexora_logo),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(54.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .border(
-                                1.dp,
-                                onBanner.copy(alpha = 0.18f),
-                                RoundedCornerShape(14.dp)
-                            )
-                    )
-                    Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(Res.string.app_name),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = onBanner,
-                            maxLines = 1
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = stringResource(Res.string.rg_dashboard_tagline),
                             style = MaterialTheme.typography.bodySmall,
                             color = onBanner.copy(alpha = 0.75f),
-                            maxLines = 1
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
+                    Spacer(Modifier.width(8.dp))
                     ConnectionPill(state = state)
                 }
 

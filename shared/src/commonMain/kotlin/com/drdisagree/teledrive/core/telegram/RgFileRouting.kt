@@ -1,7 +1,7 @@
 package com.drdisagree.teledrive.core.telegram
 
 /**
- * RG Drive file categorisation.
+ * H Drive file categorisation.
  *
  * There are exactly six category topics in the one forum supergroup. Telegram's
  * built-in General topic is not a category and user files are never routed to it.
@@ -15,7 +15,7 @@ object RgFileRouting {
     const val ARCHIVES = "Archives"
     const val OTHER_FILES = "Other Files"
 
-    /** The complete, ordered topic list created in a new RG Drive forum group. */
+    /** The complete, ordered topic list created in a new H Drive forum group. */
     val TOPICS: List<String> = listOf(
         PHOTOS,
         VIDEOS,

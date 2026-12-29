@@ -79,7 +79,7 @@ val TeldraDarkScheme = androidx.compose.material3.darkColorScheme(
     surfaceContainerHighest = androidx.compose.ui.graphics.Color(0xFF1C2532),
 )
 
-/** RG Drive: safed background, neela accent — Drive jaisa saaf light style. */
+/** H Drive: safed background, neela accent — Drive jaisa saaf light style. */
 val RgDriveLightScheme = androidx.compose.material3.lightColorScheme(
     primary = androidx.compose.ui.graphics.Color(0xFF1A73E8),
     onPrimary = androidx.compose.ui.graphics.Color(0xFFFFFFFF),

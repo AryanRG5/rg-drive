@@ -394,7 +394,7 @@ class SyncRepositoryImpl(
     }
 
     private fun RemoteDocument.isFolderState(): Boolean =
-        fileName == RemoteFolderState.FILE_NAME || caption.startsWith(RemoteFolderState.MARKER)
+        fileName == RemoteFolderState.FILE_NAME || caption.startsWith(RemoteFolderState.MARKER) || caption.startsWith(RemoteFolderState.LEGACY_MARKER)
 
     /** App-managed bookkeeping documents must never surface as user files. */
     private fun isInternalDocument(document: RemoteDocument): Boolean =
@@ -402,9 +402,13 @@ class SyncRepositoryImpl(
                 document.fileName == KeyBackupCodec.BACKUP_FILE_NAME ||
                 document.fileName == IndexSnapshotFile.FILE_NAME ||
                 document.caption.startsWith(RemoteFolderState.MARKER) ||
+                document.caption.startsWith(RemoteFolderState.LEGACY_MARKER) ||
                 document.caption.startsWith(IndexSnapshotFile.MARKER) ||
+                document.caption.startsWith(IndexSnapshotFile.LEGACY_MARKER) ||
                 document.caption.startsWith(KEY_BACKUP_MARKER) ||
-                document.caption.startsWith(ICON_MARKER)
+                document.caption.startsWith(LEGACY_KEY_BACKUP_MARKER) ||
+                document.caption.startsWith(ICON_MARKER) ||
+                document.caption.startsWith(LEGACY_ICON_MARKER)
 
     private fun isNewToLocal(document: RemoteDocument, known: KnownRows): Boolean {
         return known.sameMessage(document) == null
@@ -537,7 +541,7 @@ class SyncRepositoryImpl(
                 local.folderId ?: local.preTrashFolderId
 
             manifest == null -> existing?.folderId ?: run {
-                // RG Drive topics mode: folder = topic, warna caption ki 📁 line.
+                // H Drive topics mode: folder = topic, warna caption ki 📁 line.
                 val topicFolder = document.topicName
                     ?: document.caption.substringAfter("📁 Folder: ", "")
                         .substringBefore(" |").trim().takeIf { it.isNotEmpty() }
@@ -697,8 +701,10 @@ class SyncRepositoryImpl(
 
     companion object {
         private const val TAG = "SyncRepository"
-        private const val KEY_BACKUP_MARKER = "#teledrive-keybackup"
-        private const val ICON_MARKER = "#teledrive-icon"
+        private const val KEY_BACKUP_MARKER = "#hdrive-keybackup"
+        private const val LEGACY_KEY_BACKUP_MARKER = "#teledrive-keybackup"
+        private const val ICON_MARKER = "#hdrive-icon"
+        private const val LEGACY_ICON_MARKER = "#teledrive-icon"
         private const val PAGE_SIZE = 100
         private const val MAX_PAGES = 2000
         private const val SQL_BATCH = 500

@@ -25,7 +25,7 @@ jobs:
           echo "KEY_ALIAS=$RGDRIVE_KEY_ALIAS" >> $GITHUB_ENV
           echo "KEY_PASSWORD=$RGDRIVE_KEY_PASSWORD" >> $GITHUB_ENV
       - name: Build side-by-side variant (alag package, purani app update nahi hogi)
-        run: ./gradlew :android:assembleReview -PsplitAbis=false -Pabi=arm64-v8a -PrgApplicationId=com.aryanrg.rgdrive.test -PrgAppLabel="RG Drive Test"
+        run: ./gradlew :android:assembleReview -PsplitAbis=false -Pabi=arm64-v8a -PrgApplicationId=com.aryanrg.rgdrive.test -PrgAppLabel="H Drive"
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -36,6 +36,6 @@ jobs:
           ls -lh "RG_Drive_Test_${VERSION}.apk"
           stat -c "APK_BYTES=%s" "RG_Drive_Test_${VERSION}.apk"
           gh release create "$GITHUB_REF_NAME" "RG_Drive_Test_${VERSION}.apk" \
-            --title "RG Drive Test ${VERSION} (side-by-side)" \
+            --title "H Drive Test ${VERSION} (side-by-side)" \
             --notes "RG Drive Test ${VERSION} — side-by-side variant, package com.aryanrg.rgdrive.test. Purani RG Drive ke saath alag install hota hai, usay update nahi karta. Data/settings/login alag honge; Telegram login aur API key dobara lagana hoga. Purani app ka backup/settings mehfooz rahenge." \
             || gh release upload "$GITHUB_REF_NAME" "RG_Drive_Test_${VERSION}.apk" --clobber

@@ -69,7 +69,7 @@ internal fun RgCategoryGrid(
     val byCategory = slices.associateBy { it.category }
     val totalBytes = slices.sumOf { it.totalBytes }
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val columns = if (maxWidth >= 720.dp) 6 else 3
+        val columns = 3
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             FileCategory.entries.chunked(columns).forEach { rowCategories ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -132,7 +132,7 @@ private fun RgCategoryTile(
                 role = Role.Button,
                 onClick = onClick
             )
-            .padding(14.dp)
+            .padding(10.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

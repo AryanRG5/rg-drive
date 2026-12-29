@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 /**
- * RG Drive Settings > Backup > Smart File Filter: junk/cache exclusion toggles,
+ * H Drive Settings > Backup > Smart File Filter: junk/cache exclusion toggles,
  * magic-byte type validation, custom blacklist/whitelist and the persisted
  * excluded-file counter. Excluded files are only kept out of uploads/backups;
  * they are never deleted from the phone.

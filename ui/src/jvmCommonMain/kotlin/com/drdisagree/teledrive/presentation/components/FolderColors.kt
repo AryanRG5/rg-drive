@@ -2,7 +2,7 @@ package com.drdisagree.teledrive.presentation.components
 
 import androidx.compose.ui.graphics.Color
 
-/** RG Drive: stable per-folder colour derived from the folder name. */
+/** H Drive: stable per-folder colour derived from the folder name. */
 fun folderColor(name: String): Color {
     val palette = listOf(
         Color(0xFF2E7D32), Color(0xFF1565C0), Color(0xFF6A1B9A),

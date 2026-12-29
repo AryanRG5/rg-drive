@@ -734,7 +734,7 @@ class DesktopTelegramClient(
         val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatchingCancellable false
         if (type.isChannel) return@runCatchingCancellable false
         val fullInfo = send(TdApi.GetSupergroupFullInfo(type.supergroupId))
-        if (fullInfo.description.contains(STORAGE_CHAT_MARKER)) return@runCatchingCancellable true
+        if (fullInfo.description.contains(STORAGE_CHAT_MARKER) || fullInfo.description.contains(LEGACY_STORAGE_CHAT_MARKER)) return@runCatchingCancellable true
         if (!isDriveTitle(chat.title)) return@runCatchingCancellable false
         if (!isOwnPrivateChannel(type.supergroupId)) return@runCatchingCancellable false
         writeMarker(chatId, fullInfo.description)
@@ -749,7 +749,7 @@ class DesktopTelegramClient(
     }.getOrDefault(false)
 
     private suspend fun writeMarker(chatId: Long, description: String) {
-        if (description.contains(STORAGE_CHAT_MARKER)) return
+        if (description.contains(STORAGE_CHAT_MARKER) || description.contains(LEGACY_STORAGE_CHAT_MARKER)) return
         val updated = if (description.isBlank()) {
             STORAGE_CHAT_MARKER
         } else {
@@ -820,7 +820,7 @@ class DesktopTelegramClient(
 
     private suspend fun hasStorageMarker(supergroupId: Long): Boolean = runCatchingCancellable {
         send(TdApi.GetSupergroupFullInfo(supergroupId)).description
-            .contains(STORAGE_CHAT_MARKER)
+            .let { it.contains(STORAGE_CHAT_MARKER) || it.contains(LEGACY_STORAGE_CHAT_MARKER) }
     }.onFailure { SafeLog.d(TAG, "Channel description unavailable: ${it.message}") }
         .getOrDefault(false)
 
@@ -1479,7 +1479,8 @@ class DesktopTelegramClient(
         private const val WRONG_DATABASE_KEY_CODE = 401
         private const val CLOSE_WAIT_LIMIT_MS = 5_000L
         private const val PREVIEW_PRIORITY = 1
-        const val STORAGE_CHAT_MARKER = "#teledrive-storage"
+        const val STORAGE_CHAT_MARKER = "#hdrive-storage"
+        const val LEGACY_STORAGE_CHAT_MARKER = "#teledrive-storage"
     }
 }
 

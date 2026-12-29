@@ -4,7 +4,7 @@ import com.drdisagree.teledrive.core.files.MimeTypes
 import java.io.File
 
 /**
- * RG Drive Smart File Filter: decides, before a file is queued for upload/backup,
+ * H Drive Smart File Filter: decides, before a file is queued for upload/backup,
  * whether it is a real user file or junk (cache, temp, thumbnails, system markers,
  * app cache, logs, zero-byte files).
  *

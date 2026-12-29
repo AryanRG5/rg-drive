@@ -518,11 +518,11 @@ class TdLibTelegramClient(
                 }
                 if (attempt < DISCOVERY_ATTEMPTS - 1) delay(DISCOVERY_RETRY_MS.milliseconds)
             }
-            // No forum group found: create the one RG Drive forum supergroup
+            // No forum group found: create the one H Drive forum supergroup
             // with its six topics. Throws a guided error on failure; never
             // creates or falls back to a channel.
             val chat = rgForumTopics.createForumGroup(STORAGE_CHAT_TITLE, STORAGE_CHAT_MARKER)
-            SafeLog.d(TAG, "Created a new RG Drive forum group")
+            SafeLog.d(TAG, "Created a new H Drive forum group")
             chat.id
         }
 
@@ -532,7 +532,7 @@ class TdLibTelegramClient(
         // New drive = one private forum supergroup + six verified topics.
         // Throws a guided error (with the real Telegram error) on failure.
         val chat = rgForumTopics.createForumGroup(title, STORAGE_CHAT_MARKER)
-        SafeLog.d(TAG, "Created an additional RG Drive forum group")
+        SafeLog.d(TAG, "Created an additional H Drive forum group")
         return StorageChannel(chatId = chat.id, title = title, documentCount = 0)
     }
 
@@ -553,8 +553,8 @@ class TdLibTelegramClient(
         if (!RgFileRouting.isCategoryTopic(existingTopic)) {
             throw TelegramException(
                 400,
-                "Ye file category topic me nahi hai, is liye in-place edit rok diya gaya hai. " +
-                    "File dobara upload karo taake wo apni category topic me jaye."
+                "This file is not in a category topic, so in-place editing was stopped. " +
+                    "Upload the file again so it goes to its category topic."
             )
         }
         val edited = paced {
@@ -765,7 +765,7 @@ class TdLibTelegramClient(
                 val chat = send<TdApi.Chat>(TdApi.GetChat(chatId))
                 val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatching null
                 if (!isOwnPrivateSupergroup(type.supergroupId)) return@runCatching null
-                // RG Drive: apne private groups hamesha list me dikhao taake
+                // H Drive: apne private groups hamesha list me dikhao taake
                 // manual banaya hua forum group select ho sake, chahe naam kuch
                 // bhi ho ya topics abhi na bane hon (select karne par topics
                 // verify/create hote hain). Legacy channel sirf drive title ya
@@ -811,7 +811,7 @@ class TdLibTelegramClient(
     }.getOrDefault(false)
 
     private suspend fun writeMarker(chatId: Long, description: String) {
-        if (description.contains(STORAGE_CHAT_MARKER)) return
+        if (description.contains(STORAGE_CHAT_MARKER) || description.contains(LEGACY_STORAGE_CHAT_MARKER)) return
         val updated = if (description.isBlank()) {
             STORAGE_CHAT_MARKER
         } else {
@@ -857,7 +857,7 @@ class TdLibTelegramClient(
             runCatching {
                 val chat = send(TdApi.GetChat(chatId))
                 val type = chat.type as? TdApi.ChatTypeSupergroup ?: return@runCatching null
-                // RG Drive: discovery sirf forum group qabool karti hai. Purana
+                // H Drive: discovery sirf forum group qabool karti hai. Purana
                 // titled channel kabhi drive ke tor par adopt nahi hota.
                 if (type.isChannel) return@runCatching null
                 if (chat.title != STORAGE_CHAT_TITLE) {
@@ -886,7 +886,7 @@ class TdLibTelegramClient(
 
     private suspend fun hasStorageMarker(supergroupId: Long): Boolean = runCatching {
         send(TdApi.GetSupergroupFullInfo(supergroupId)).description
-            .contains(STORAGE_CHAT_MARKER)
+            .let { it.contains(STORAGE_CHAT_MARKER) || it.contains(LEGACY_STORAGE_CHAT_MARKER) }
     }.onFailure { SafeLog.d(TAG, "Supergroup description unavailable: ${it.message}") }
         .getOrDefault(false)
 
@@ -917,7 +917,7 @@ class TdLibTelegramClient(
                 if (!isOwnPrivateSupergroup(type.supergroupId)) return@runCatching null
                 val fullInfo = send(TdApi.GetSupergroupFullInfo(type.supergroupId))
                 writeMarker(chatId, fullInfo.description)
-                SafeLog.d(TAG, "Adopted existing RG Drive forum group")
+                SafeLog.d(TAG, "Adopted existing H Drive forum group")
                 chatId
             }.getOrNull()
             if (adopted != null) return adopted
@@ -926,7 +926,7 @@ class TdLibTelegramClient(
     }
 
 
-    // ---- RG Drive forum topics: logic in RgForumTopics.kt / RgFileRouting.kt ----
+    // ---- H Drive forum topics: logic in RgForumTopics.kt / RgFileRouting.kt ----
 
     override suspend fun isForumGroupDrive(chatId: Long): Boolean? = try {
         awaitAuthorized()
@@ -1586,7 +1586,8 @@ class TdLibTelegramClient(
         private const val STORAGE_CHAT_TITLE = "TeleDrive"
         private const val CLOSE_WAIT_LIMIT_MS = 5_000L
         private const val PREVIEW_PRIORITY = 1
-        const val STORAGE_CHAT_MARKER = "#teledrive-storage"
+        const val STORAGE_CHAT_MARKER = "#hdrive-storage"
+        const val LEGACY_STORAGE_CHAT_MARKER = "#teledrive-storage"
     }
 }
 

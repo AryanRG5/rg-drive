@@ -39,12 +39,12 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 
 /**
- * RG Drive cloud metadata backup to the user's Google Drive, reusing the existing
+ * H Drive cloud metadata backup to the user's Google Drive, reusing the existing
  * [GDriveAuth] sign-in (the user's own OAuth credential, entered in the Google Drive
  * tab) and [GDriveApi].
  *
  * The backup is a single JSON file, `rg-drive-metadata.json`, inside a visible
- * `RG Drive` folder in Drive. The hidden appDataFolder is NOT used: the existing
+ * `H Drive` folder in Drive. The hidden appDataFolder is NOT used: the existing
  * OAuth scope is `drive` only, and appData needs the separate `drive.appdata` scope,
  * which would force every user to sign in again. If that is ever wanted, add the
  * scope in [GDriveAuth.SCOPE], ask the user to sign in again, and switch the folder
@@ -103,7 +103,7 @@ class GoogleMetadataBackup(
             writeBytes(bytes)
         }
         try {
-            _state.value = State.Working("Finding RG Drive folder in Google Drive")
+            _state.value = State.Working("Finding H Drive folder in Google Drive")
             val folder = findOrCreateFolder()
             val existing = api.list(folder.id).firstOrNull { it.name == FILE_NAME && !it.isFolder }
             _state.value = State.Working("Uploading metadata to Google Drive", 0f)
@@ -246,7 +246,7 @@ class GoogleMetadataBackup(
 
     private suspend fun applyPayload(payload: JsonObject) {
         require(payload["format"]?.jsonPrimitive?.contentOrNull == FORMAT) {
-            "This file is not an RG Drive metadata backup."
+            "This file is not an H Drive metadata backup."
         }
         val version = payload["version"]?.jsonPrimitive?.longOrNull ?: 0
         require(version in 1..FORMAT_VERSION) {

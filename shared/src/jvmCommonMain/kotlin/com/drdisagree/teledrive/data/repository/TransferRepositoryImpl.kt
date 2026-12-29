@@ -41,7 +41,7 @@ class TransferRepositoryImpl(
     private val validateUpload: ValidateUploadUseCase,
     private val storageInspector: StorageInspector,
     private val backupSessionTracker: BackupSessionTracker,
-    /** RG Drive Smart File Filter; null only in tests that build this by hand. */
+    /** H Drive Smart File Filter; null only in tests that build this by hand. */
     private val smartFilterStore: SmartFilterStore? = null
 ) : TransferRepository {
 
@@ -222,7 +222,7 @@ class TransferRepositoryImpl(
         transferDao.unfinishedIdsForFiles(listOf(fileId)).firstOrNull()
             ?.let { return AppResult.Success(it) }
 
-        // RG Drive Smart File Filter (pre-upload gate for manual uploads; backup
+        // H Drive Smart File Filter (pre-upload gate for manual uploads; backup
         // files were already judged in the backup scan, and a file that already has
         // a remote copy is not judged again). Excluded files stay on the phone.
         if (type == TransferType.UPLOAD && entity.messageId == null) {

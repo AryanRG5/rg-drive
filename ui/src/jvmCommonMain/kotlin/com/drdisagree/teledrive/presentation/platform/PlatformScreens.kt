@@ -20,7 +20,7 @@ interface PlatformScreens {
     @Composable
     fun GoogleDrive(onBack: () -> Unit)
 
-    /** RG Drive: Google metadata backup/restore rows in Settings > Backup. */
+    /** H Drive: Google metadata backup/restore rows in Settings > Backup. */
     @Composable
     fun GoogleMetadataBackupSettings() {}
 }

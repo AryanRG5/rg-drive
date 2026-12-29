@@ -11,7 +11,7 @@ val updateModule = module {
         UpdateChecker(
             BuildConfig.VERSION_NAME,
             installerAsset = ANDROID_INSTALLER,
-            // RG Drive: pehle ye khaali list thi, is liye auto update check
+            // H Drive: pehle ye khaali list thi, is liye auto update check
             // kabhi hota hi nahi tha. Ab apne GitHub repo ki releases se
             // check hoga; Test variant ko test-v*, normal ko v* milega.
             repositories = listOf(AppLinks.ANDROID_REPOSITORY_SLUG),

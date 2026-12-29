@@ -83,7 +83,7 @@ internal fun TeldraDisksAndTypes(
         Column {
             Label(stringResource(Res.string.teldra_disks))
             val cards = buildList<@Composable (Modifier) -> Unit> {
-                // RG Drive: front/home par sirf active drive (jis me data hai) show ho;
+                // H Drive: front/home par sirf active drive (jis me data hai) show ho;
                 // baaki drives sirf Settings -> Telegram drives list me milen.
                 val shownChannels = channels.filter { it.isActive }
                     .ifEmpty { listOfNotNull(channels.maxByOrNull { it.storedBytes }) }

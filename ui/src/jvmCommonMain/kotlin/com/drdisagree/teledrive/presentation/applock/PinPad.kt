@@ -25,7 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 /**
- * RG Drive PIN entry: filled dots for the digits typed so far plus a 1-9/0 keypad.
+ * H Drive PIN entry: filled dots for the digits typed so far plus a 1-9/0 keypad.
  * The digits themselves are never shown. Used by the lock screen and by the
  * set/change PIN dialogs in Settings.
  */

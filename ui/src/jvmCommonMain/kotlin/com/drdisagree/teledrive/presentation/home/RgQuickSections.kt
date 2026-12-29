@@ -20,9 +20,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudUpload
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,35 +44,30 @@ import com.drdisagree.teledrive.resources.collection_favorites_subtitle
 import com.drdisagree.teledrive.resources.collection_favorites_title
 import com.drdisagree.teledrive.resources.collection_offline_on_device
 import com.drdisagree.teledrive.resources.collection_offline_subtitle
-import com.drdisagree.teledrive.resources.files_search
+import com.drdisagree.teledrive.resources.home_deleted_files_kept_removal
+import com.drdisagree.teledrive.resources.home_google_drive
+import com.drdisagree.teledrive.resources.home_google_drive_subtitle
 import com.drdisagree.teledrive.resources.home_active_transfers
-import com.drdisagree.teledrive.resources.home_section_recent
-import com.drdisagree.teledrive.resources.nav_settings
 import com.drdisagree.teledrive.resources.rg_dashboard_downloads
 import com.drdisagree.teledrive.resources.rg_dashboard_queue_empty
 import com.drdisagree.teledrive.resources.rg_dashboard_queued_uploads
-import com.drdisagree.teledrive.resources.rg_dashboard_recent_empty
-import com.drdisagree.teledrive.resources.rg_dashboard_search_subtitle
-import com.drdisagree.teledrive.resources.rg_dashboard_settings_subtitle
+import com.drdisagree.teledrive.resources.trash
 import com.drdisagree.teledrive.resources.rg_dashboard_upload_queue
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Quick-access sections: Downloads / Recent / Favorites / Upload Queue /
- * Search / Settings. Every tile opens an existing screen or section (wired
- * in RgDashboard / HomeScreen) and its subtitle shows real state:
- * offline bytes on this device, the newest recent file, queued/active
- * transfers. Nothing is a dead placeholder.
+ * Quick Access: Downloads (offline files merged in) / Favorites /
+ * Upload Queue (transfer history lives in Transfers) / Google Drive /
+ * Trash. Two columns. Every tile opens an existing screen.
  */
 @Composable
 internal fun RgQuickSections(
     state: HomeUiState,
     onOpenDownloads: () -> Unit,
-    onOpenRecent: () -> Unit,
     onOpenFavorites: () -> Unit,
     onOpenUploadQueue: () -> Unit,
-    onOpenSearch: () -> Unit,
-    onOpenSettings: () -> Unit,
+    onOpenGoogleDrive: () -> Unit,
+    onOpenTrash: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val items = listOf(
@@ -90,14 +84,6 @@ internal fun RgQuickSections(
                 stringResource(Res.string.collection_offline_subtitle)
             },
             onClick = onOpenDownloads
-        ),
-        QuickItem(
-            icon = Icons.Filled.History,
-            color = ChartPalette.Violet.harmonizedWithPrimary(),
-            title = stringResource(Res.string.home_section_recent),
-            subtitle = state.recentFiles.firstOrNull()?.name
-                ?: stringResource(Res.string.rg_dashboard_recent_empty),
-            onClick = onOpenRecent
         ),
         QuickItem(
             icon = Icons.Filled.Star,
@@ -126,23 +112,23 @@ internal fun RgQuickSections(
             onClick = onOpenUploadQueue
         ),
         QuickItem(
-            icon = Icons.Filled.Search,
+            icon = Icons.Filled.Cloud,
             color = ChartPalette.Rose.harmonizedWithPrimary(),
-            title = stringResource(Res.string.files_search),
-            subtitle = stringResource(Res.string.rg_dashboard_search_subtitle),
-            onClick = onOpenSearch
+            title = stringResource(Res.string.home_google_drive),
+            subtitle = stringResource(Res.string.home_google_drive_subtitle),
+            onClick = onOpenGoogleDrive
         ),
         QuickItem(
-            icon = Icons.Filled.Settings,
+            icon = Icons.Filled.Delete,
             color = ChartPalette.Slate.harmonizedWithPrimary(),
-            title = stringResource(Res.string.nav_settings),
-            subtitle = stringResource(Res.string.rg_dashboard_settings_subtitle),
-            onClick = onOpenSettings
+            title = stringResource(Res.string.trash),
+            subtitle = stringResource(Res.string.home_deleted_files_kept_removal),
+            onClick = onOpenTrash
         )
     )
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val columns = if (maxWidth >= 720.dp) 3 else 2
+        val columns = 2
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items.withIndex().chunked(columns).forEach { rowItems ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -194,12 +180,12 @@ private fun RgQuickTile(
                 role = Role.Button,
                 onClick = item.onClick
             )
-            .padding(horizontal = 14.dp, vertical = 14.dp)
+            .padding(horizontal = 10.dp, vertical = 12.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(42.dp)
+                .size(36.dp)
                 .clip(CircleShape)
                 .background(item.color.copy(alpha = 0.16f))
         ) {
@@ -210,7 +196,7 @@ private fun RgQuickTile(
                 modifier = Modifier.size(22.dp)
             )
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(8.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = item.title,

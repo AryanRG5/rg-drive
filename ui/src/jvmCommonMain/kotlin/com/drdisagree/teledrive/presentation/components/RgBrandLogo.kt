@@ -15,7 +15,7 @@ import com.drdisagree.teledrive.resources.hom_nexora_logo
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * RG Drive HOM Nexora brand logo, ek alag component taake har main jagah
+ * H Drive HOM Nexora brand logo, ek alag component taake har main jagah
  * (home top bar corner/title ke saath, storage banner, About) ek jaisa,
  * sahi adjust hua logo lage — gol konay, halki border, koi stretch nahi.
  */

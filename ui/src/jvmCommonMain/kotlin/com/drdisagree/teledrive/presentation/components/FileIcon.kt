@@ -61,7 +61,7 @@ private val codeExtensions = setOf(
     "sql", "gradle", "lua", "r", "pl", "scala", "groovy", "vue", "svelte", "proto", "graphql", "gql"
 )
 
-/** RG Drive: file type rang — docs neela, sheets hara, slides narangi, PDF laal. */
+/** H Drive: file type rang — docs neela, sheets hara, slides narangi, PDF laal. */
 fun colorFor(fileName: String, mimeType: String = MimeTypes.fromFileName(fileName)): Color {
     val extension = fileName.substringAfterLast('.', "").lowercase()
     return when {

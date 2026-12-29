@@ -48,7 +48,7 @@ import org.koin.compose.koinInject
 
 /**
  * Falls back to the device credential when biometrics are unavailable or locked out.
- * RG Drive: when an app PIN is set it is offered first as an alternative to
+ * H Drive: when an app PIN is set it is offered first as an alternative to
  * fingerprint; fingerprint / screen lock remains available and is also the recovery
  * path for a forgotten PIN (it clears the PIN, then unlocks).
  */

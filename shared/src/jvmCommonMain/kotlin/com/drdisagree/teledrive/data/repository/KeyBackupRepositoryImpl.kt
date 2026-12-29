@@ -153,7 +153,7 @@ class KeyBackupRepositoryImpl(
         while (pages++ < MAX_PAGES) {
             val page = telegramClient.fetchDocuments(chatId, fromMessageId, PAGE_SIZE)
             out += page.documents.filter {
-                it.fileName.equals(KeyBackupCodec.BACKUP_FILE_NAME, true) || it.caption.startsWith(BACKUP_MARKER) ||
+                it.fileName.equals(KeyBackupCodec.BACKUP_FILE_NAME, true) || it.caption.startsWith(BACKUP_MARKER) || it.caption.startsWith(LEGACY_BACKUP_MARKER) ||
                     it.fileName.equals(TELDRA_FILE, true) || it.caption.startsWith(TELDRA_MARKER)
             }
             texts += page.keyTexts
@@ -241,7 +241,7 @@ class KeyBackupRepositoryImpl(
             val page = telegramClient.fetchDocuments(chatId, fromMessageId, PAGE_SIZE)
             page.documents.firstOrNull {
                 (it.fileName == KeyBackupCodec.BACKUP_FILE_NAME ||
-                        it.caption.startsWith(BACKUP_MARKER)) && !it.caption.contains(DRIVE_KEY_MARKER)
+                        (it.caption.startsWith(BACKUP_MARKER) || it.caption.startsWith(LEGACY_BACKUP_MARKER))) && !it.caption.contains(DRIVE_KEY_MARKER)
             }?.let { return it }
             if (page.nextFromMessageId == 0L) return null
             fromMessageId = page.nextFromMessageId
@@ -458,7 +458,8 @@ class KeyBackupRepositoryImpl(
 
     companion object {
         private const val DRIVE_KEY_MARKER = "#drivekey"
-        private const val BACKUP_MARKER = "#teledrive-keybackup"
+        private const val BACKUP_MARKER = "#hdrive-keybackup"
+        private const val LEGACY_BACKUP_MARKER = "#teledrive-keybackup"
         private const val TELDRA_MARKER = "#teldra-keybackup"
         private const val TELDRA_FILE = "teldra.keybackup"
         /** Cada forma da frase custa ~1 s por cópia no telemóvel (PBKDF2 310 000). */

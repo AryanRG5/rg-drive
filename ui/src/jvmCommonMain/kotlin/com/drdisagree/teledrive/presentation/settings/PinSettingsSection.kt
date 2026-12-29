@@ -33,7 +33,7 @@ import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 
 /**
- * RG Drive app PIN in Settings > Security: set (4 or 6 digits, with confirmation),
+ * H Drive app PIN in Settings > Security: set (4 or 6 digits, with confirmation),
  * change and remove. Changing or removing first asks for the current PIN, or for
  * fingerprint / device credential as the recovery path. Setting a PIN also turns the
  * app lock on ([onPinSet]); removing the PIN leaves fingerprint lock as it was.

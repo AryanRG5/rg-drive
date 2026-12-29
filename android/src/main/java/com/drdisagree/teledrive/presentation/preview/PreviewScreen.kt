@@ -768,7 +768,7 @@ private fun PreviewPage(
             } else {
                 LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
             }
-            // RG Drive: live download speed + ETA from progress samples.
+            // H Drive: live download speed + ETA from progress samples.
             val speedSample = remember { mutableStateOf<Pair<Long, Long>?>(null) }
             val speedBps = remember(content.transferred) {
                 val now = System.currentTimeMillis()

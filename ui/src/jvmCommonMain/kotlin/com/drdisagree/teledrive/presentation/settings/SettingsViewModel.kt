@@ -164,7 +164,7 @@ class SettingsViewModel(
             if (current.allowMeteredTransfers != previous.allowMeteredTransfers ||
                 current.backupChargingOnly != previous.backupChargingOnly ||
                 current.backupWifiOnly != previous.backupWifiOnly ||
-                // RG Drive: backup timer on/off ya window badle to queue
+                // H Drive: backup timer on/off ya window badle to queue
                 // foran dobara check ho, warna purana hold/resume delay
                 // chalta rehta tha aur timer kaam nahi karta lagta tha.
                 current.backupScheduleEnabled != previous.backupScheduleEnabled ||

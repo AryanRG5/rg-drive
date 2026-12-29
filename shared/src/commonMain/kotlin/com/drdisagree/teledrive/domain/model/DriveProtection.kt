@@ -17,53 +17,53 @@ object DriveProtection {
     private val LANGUAGES = linkedMapOf(
         "pt" to Texts(
             " (NÃO APAGAR NO TELEGRAM)",
-            "⚠️ Este canal é um disco (RG Drive). Não o apagues nem apagues as mensagens: os ficheiros desaparecem para sempre.",
+            "⚠️ Este canal é um disco (H Drive). Não o apagues nem apagues as mensagens: os ficheiros desaparecem para sempre.",
             listOf(
-                "📌 Este canal é um DISCO de armazenamento (RG Drive).",
+                "📌 Este canal é um DISCO de armazenamento (H Drive).",
                 "Cada mensagem com ficheiro é um ficheiro guardado no disco.",
                 "",
                 "⚠️ NÃO APAGUES este canal nem as mensagens dele: os ficheiros perdem-se para sempre.",
-                "Para gerir o disco usa o RG Drive.",
+                "Para gerir o disco usa o H Drive.",
             ),
         ),
         "en" to Texts(
             " (DO NOT DELETE IN TELEGRAM)",
-            "⚠️ This channel is a drive (RG Drive). Do not delete it or its messages: the files would be lost forever.",
+            "⚠️ This channel is a drive (H Drive). Do not delete it or its messages: the files would be lost forever.",
             listOf(
-                "📌 This channel is a storage DRIVE (RG Drive).",
+                "📌 This channel is a storage DRIVE (H Drive).",
                 "Each message with a file is a file stored on the drive.",
                 "",
                 "⚠️ DO NOT DELETE this channel or its messages: the files would be lost forever.",
-                "To manage the drive, use RG Drive.",
+                "To manage the drive, use H Drive.",
             ),
         ),
         "zh" to Texts(
             "（请勿在 Telegram 中删除）",
-            "⚠️ 此频道是一个磁盘（RG Drive）。请勿删除它或其中的消息：文件将永久丢失。",
+            "⚠️ 此频道是一个磁盘（H Drive）。请勿删除它或其中的消息：文件将永久丢失。",
             listOf(
-                "📌 此频道是一个存储磁盘（RG Drive）。",
+                "📌 此频道是一个存储磁盘（H Drive）。",
                 "每条带文件的消息就是磁盘中保存的一个文件。",
                 "",
                 "⚠️ 请勿删除此频道或其中的消息：文件将永久丢失。",
-                "请使用 RG Drive 管理此磁盘。",
+                "请使用 H Drive 管理此磁盘。",
             ),
         ),
         "pt-BR" to Texts(
             " (NÃO APAGUE NO TELEGRAM)",
-            "⚠️ Este canal é um disco (RG Drive). Não apague o canal nem as mensagens: os arquivos somem para sempre.",
+            "⚠️ Este canal é um disco (H Drive). Não apague o canal nem as mensagens: os arquivos somem para sempre.",
             listOf(
-                "📌 Este canal é um DISCO de armazenamento (RG Drive).",
+                "📌 Este canal é um DISCO de armazenamento (H Drive).",
                 "Cada mensagem com arquivo é um arquivo salvo no disco.",
                 "",
                 "⚠️ NÃO APAGUE este canal nem as mensagens dele: os arquivos se perdem para sempre.",
-                "Para gerenciar o disco, use o RG Drive.",
+                "Para gerenciar o disco, use o H Drive.",
             ),
         ),
         "es" to Texts(
             " (NO BORRAR EN TELEGRAM)",
-            "⚠️ Este canal es un disco (RG Drive). No lo borres ni borres sus mensajes: los archivos se perderían para siempre.",
+            "⚠️ Este canal es un disco (H Drive). No lo borres ni borres sus mensajes: los archivos se perderían para siempre.",
             listOf(
-                "📌 Este canal es un DISCO de almacenamiento (RG Drive).",
+                "📌 Este canal es un DISCO de almacenamiento (H Drive).",
                 "Cada mensaje con un archivo es un archivo guardado en el disco.",
                 "",
                 "⚠️ NO BORRES este canal ni sus mensajes: los archivos se perderían para siempre.",
@@ -72,9 +72,9 @@ object DriveProtection {
         ),
         "it" to Texts(
             " (NON ELIMINARE SU TELEGRAM)",
-            "⚠️ Questo canale è un disco (RG Drive). Non eliminarlo e non eliminarne i messaggi: i file andrebbero persi per sempre.",
+            "⚠️ Questo canale è un disco (H Drive). Non eliminarlo e non eliminarne i messaggi: i file andrebbero persi per sempre.",
             listOf(
-                "📌 Questo canale è un DISCO di archiviazione (RG Drive).",
+                "📌 Questo canale è un DISCO di archiviazione (H Drive).",
                 "Ogni messaggio con un file è un file salvato sul disco.",
                 "",
                 "⚠️ NON ELIMINARE questo canale né i suoi messaggi: i file andrebbero persi per sempre.",
@@ -83,9 +83,9 @@ object DriveProtection {
         ),
         "id" to Texts(
             " (JANGAN HAPUS DI TELEGRAM)",
-            "⚠️ Kanal ini adalah disk (RG Drive). Jangan hapus kanal ini atau pesannya: file akan hilang selamanya.",
+            "⚠️ Kanal ini adalah disk (H Drive). Jangan hapus kanal ini atau pesannya: file akan hilang selamanya.",
             listOf(
-                "📌 Kanal ini adalah DISK penyimpanan (RG Drive).",
+                "📌 Kanal ini adalah DISK penyimpanan (H Drive).",
                 "Setiap pesan berisi file adalah file yang disimpan di disk.",
                 "",
                 "⚠️ JANGAN HAPUS kanal ini atau pesan-pesannya: file akan hilang selamanya.",
@@ -94,9 +94,9 @@ object DriveProtection {
         ),
         "ru" to Texts(
             " (НЕ УДАЛЯТЬ В TELEGRAM)",
-            "⚠️ Этот канал — диск (RG Drive). Не удаляйте его и его сообщения: файлы будут потеряны навсегда.",
+            "⚠️ Этот канал — диск (H Drive). Не удаляйте его и его сообщения: файлы будут потеряны навсегда.",
             listOf(
-                "📌 Этот канал — ДИСК для хранения файлов (RG Drive).",
+                "📌 Этот канал — ДИСК для хранения файлов (H Drive).",
                 "Каждое сообщение с файлом — это файл, сохранённый на диске.",
                 "",
                 "⚠️ НЕ УДАЛЯЙТЕ этот канал и его сообщения: файлы будут потеряны навсегда.",

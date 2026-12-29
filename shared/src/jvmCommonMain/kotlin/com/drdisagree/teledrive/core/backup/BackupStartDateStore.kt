@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /**
- * RG Drive Backup Start Date/Time ki setting aur skipped counter, app
+ * H Drive Backup Start Date/Time ki setting aur skipped counter, app
  * DataStore me apni alag keys ke saath (SmartFilterStore wala pattern).
  *
  * [State.startAtMs] 0 ho ya [State.enabled] false ho to feature off hai aur

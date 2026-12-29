@@ -18,7 +18,7 @@ class BackupResumeWorker(
 
     override suspend fun doWork(): Result {
         val prefs = settingsRepository.preferences.first()
-        // RG Drive: backup timer ki window khulne par sirf purani queued
+        // H Drive: backup timer ki window khulne par sirf purani queued
         // files nahi, naya scan bhi ho taake window ke andar ki nayi files
         // bhi usi waqt backup hon. Scan fail ho to bhi queued kaam chalao.
         if (prefs.autoBackupEnabled) {

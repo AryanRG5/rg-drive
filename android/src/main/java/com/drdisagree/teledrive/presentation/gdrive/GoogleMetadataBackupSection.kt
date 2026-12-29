@@ -36,10 +36,10 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 /**
- * RG Drive Settings > Backup > Google metadata backup: sign-in state (reusing the
+ * H Drive Settings > Backup > Google metadata backup: sign-in state (reusing the
  * existing Google Drive account), backup/restore with progress, error and retry.
  *
- * The backup file lives in a visible "RG Drive" folder in Google Drive (see
+ * The backup file lives in a visible "H Drive" folder in Google Drive (see
  * [GoogleMetadataBackup] for why appDataFolder is not used with the current scope).
  * If no OAuth credential is set up yet, this section says so plainly instead of
  * pretending a backup happened.

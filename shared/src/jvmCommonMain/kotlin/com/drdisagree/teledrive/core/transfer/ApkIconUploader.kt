@@ -81,6 +81,6 @@ class ApkIconUploader(
     }
 
     companion object {
-        const val ICON_CAPTION = "#teledrive-icon"
+        const val ICON_CAPTION = "#hdrive-icon"
     }
 }

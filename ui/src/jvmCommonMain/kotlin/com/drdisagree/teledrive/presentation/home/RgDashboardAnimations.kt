@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * RG Drive dashboard motion, kept in its own file so the section files
+ * H Drive dashboard motion, kept in its own file so the section files
  * (RgStorageBanner.kt, RgCategoryGrid.kt, RgQuickSections.kt) stay focused
  * on layout and data. The animated circular storage ring lives in
  * RgStorageRing.kt.

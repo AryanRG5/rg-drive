@@ -12,7 +12,7 @@ data class RemoteDocument(
     val caption: String,
     val dateSeconds: Int,
     val miniThumbnail: ByteArray? = null,
-    /** RG Drive: topic/category ka naam, agar file kisi topic me hai. */
+    /** H Drive: topic/category ka naam, agar file kisi topic me hai. */
     val topicName: String? = null
 ) {
     override fun equals(other: Any?): Boolean =

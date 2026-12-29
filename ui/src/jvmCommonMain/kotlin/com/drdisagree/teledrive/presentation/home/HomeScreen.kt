@@ -222,7 +222,7 @@ fun HomeScreen(
     val pendingSync by viewModel.pendingSync.collectAsStateWithLifecycle()
     var shownSync by remember { mutableStateOf(pendingSync) }
     if (pendingSync.visible) shownSync = pendingSync
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val lifecycleOwner = LocalLifecycleOwner.current
     val permissionRequester = LocalPermissionRequester.current
     val capabilities = LocalPlatformCapabilities.current
@@ -393,21 +393,6 @@ fun HomeScreen(
         ) {
             Box {
                 val homeListState = rememberLazyListState()
-                val homeScope = rememberCoroutineScope()
-                // Index of the Recent item below, so the dashboard's Recent
-                // tile can scroll straight to it (items before it, in order:
-                // locked-files, dashboard, permissions, backup, pending-sync,
-                // favorites).
-                val recentItemIndex = listOf(
-                    lockedCount > 0,
-                    true,
-                    state.missingPermissions.isNotEmpty(),
-                    capabilities.supportsAutoBackup,
-                    pendingSync.visible,
-                    state.favoriteFolders.isNotEmpty()
-                ).count { it }
-                val hasRecentSection =
-                    state.showRecentSection && state.recentFiles.isNotEmpty()
                 LazyColumn(
                     state = homeListState,
                     modifier = Modifier.fillMaxSize(),
@@ -424,42 +409,9 @@ fun HomeScreen(
                             com.drdisagree.teledrive.presentation.components.LockedFilesCard(lockedCount, { viewModel.resetUnlockHint(); showUnlockDialog = true }, Modifier.animateItem(), onForgot = { viewModel.openRecovery() })
                         }
                     }
-                    item(key = "rg-dashboard") {
+                    item(key = "home-banner") {
                         Column(Modifier.animateItem().rgScrollReveal()) {
-                            RgDashboard(
-                                state = state,
-                                onOpenChannels = onOpenChannels,
-                                onOpenGallery = onOpenGallery,
-                                onOpenCategorySearch = onOpenCategorySearch,
-                                onOpenCollection = onOpenCollection,
-                                onOpenTransfers = onOpenTransfers,
-                                onOpenSearch = onOpenSearch,
-                                onOpenSettings = onOpenSettings,
-                                onOpenRecent = if (hasRecentSection) {
-                                    {
-                                        homeScope.launch {
-                                            homeListState.animateScrollToItem(recentItemIndex)
-                                        }
-                                        Unit
-                                    }
-                                } else {
-                                    onOpenFiles
-                                }
-                            )
-                        }
-                    }
-                    if (state.missingPermissions.isNotEmpty()) {
-                        item(key = "permissions") {
-                            Column(Modifier.animateItem().rgScrollReveal()) {
-                                PermissionWarningCard(
-                                    missing = state.missingPermissions,
-                                    onGrant = {
-                                        permissionRequester.request(state.missingPermissions) {
-                                            viewModel.refreshPermissions()
-                                        }
-                                    }
-                                )
-                            }
+                            RgHomeBannerSection(state = state, onOpenChannels = onOpenChannels)
                         }
                     }
                     if (capabilities.supportsAutoBackup) {
@@ -485,37 +437,27 @@ fun HomeScreen(
                             }
                         }
                     }
-                    if (state.favoriteFolders.isNotEmpty()) {
-                        item(key = "favorites") {
+                    if (state.missingPermissions.isNotEmpty()) {
+                        item(key = "permissions") {
                             Column(Modifier.animateItem().rgScrollReveal()) {
-                                SectionHeader(stringResource(Res.string.home_section_favorites))
-                                Spacer(Modifier.height(8.dp))
-                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    state.favoriteFolders.take(5).forEach { folder ->
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .clip(MaterialTheme.shapes.medium)
-                                                .rgClickable { onOpenFolder(folder.id) }
-                                                .padding(vertical = 8.dp, horizontal = 4.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Icon(
-                                                Icons.Filled.Folder,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary
-                                            )
-                                            Spacer(Modifier.width(12.dp))
-                                            Text(
-                                                folder.name,
-                                                style = MaterialTheme.typography.bodyLarge,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
+                                PermissionWarningCard(
+                                    missing = state.missingPermissions,
+                                    onGrant = {
+                                        permissionRequester.request(state.missingPermissions) {
+                                            viewModel.refreshPermissions()
                                         }
                                     }
-                                }
+                                )
                             }
+                        }
+                    }
+                    item(key = "home-categories") {
+                        Column(Modifier.animateItem().rgScrollReveal()) {
+                            RgHomeCategoriesSection(
+                                state = state,
+                                onOpenGallery = onOpenGallery,
+                                onOpenCategorySearch = onOpenCategorySearch
+                            )
                         }
                     }
                     if (state.showRecentSection && state.recentFiles.isNotEmpty()) {
@@ -576,92 +518,20 @@ fun HomeScreen(
                             }
                         }
                     }
-                    // Storage breakdown now lives in the dashboard banner +
-                    // category grid at the top, so the old storage card is gone.
-                    item(key = "collections") {
+                    item(key = "home-quick") {
                         Column(Modifier.animateItem().rgScrollReveal()) {
-                            CollectionLinks(
-                                showArchived = state.showArchivedSection,
-                                showHidden = state.showHiddenSection,
-                                activeTransferCount = state.activeTransferCount,
-                                offlineBytes = state.offlineBytes,
+                            RgHomeQuickSection(
+                                state = state,
                                 onOpenCollection = onOpenCollection,
                                 onOpenTransfers = onOpenTransfers,
-                                onOpenTrash = onOpenTrash,
-                                onOpenGoogleDrive = onOpenGoogleDrive
+                                onOpenGoogleDrive = onOpenGoogleDrive,
+                                onOpenTrash = onOpenTrash
                             )
                         }
                     }
                 }
                 VerticalScrollbar(homeListState, PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding()))
             }
-        }
-    }
-}
-
-@Composable
-private fun CollectionLinks(
-    showArchived: Boolean,
-    showHidden: Boolean,
-    activeTransferCount: Int,
-    offlineBytes: Long,
-    onOpenCollection: (CollectionType) -> Unit,
-    onOpenTransfers: () -> Unit,
-    onOpenTrash: () -> Unit,
-    onOpenGoogleDrive: () -> Unit
-) {
-    GroupedList(horizontalPadding = 0.dp) {
-        add {
-            CollectionRow(
-                icon = Icons.Filled.Cloud,
-                title = stringResource(Res.string.home_google_drive),
-                subtitle = stringResource(Res.string.home_google_drive_subtitle),
-                onClick = onOpenGoogleDrive
-            )
-        }
-        CollectionType.entries.forEach { collection ->
-            val visible = when (collection) {
-                CollectionType.ARCHIVED -> showArchived
-                CollectionType.HIDDEN -> showHidden
-                else -> true
-            }
-            add(visible = visible) {
-                CollectionRow(
-                    icon = collection.icon,
-                    title = stringResource(collection.titleRes),
-                    subtitle = if (
-                        collection == CollectionType.AVAILABLE_OFFLINE && offlineBytes > 0
-                    ) {
-                        stringResource(
-                            Res.string.collection_offline_on_device,
-                            Formatters.bytes(offlineBytes)
-                        )
-                    } else {
-                        stringResource(collection.subtitleRes)
-                    },
-                    onClick = { onOpenCollection(collection) }
-                )
-            }
-        }
-        add {
-            CollectionRow(
-                icon = Icons.Filled.SwapVert,
-                title = stringResource(Res.string.home_transfer_history),
-                subtitle = if (activeTransferCount > 0) {
-                    stringResource(Res.string.home_active_transfers, activeTransferCount)
-                } else {
-                    stringResource(Res.string.home_transfer_history_subtitle)
-                },
-                onClick = onOpenTransfers
-            )
-        }
-        add {
-            CollectionRow(
-                icon = Icons.Filled.Delete,
-                title = stringResource(Res.string.trash),
-                subtitle = stringResource(Res.string.home_deleted_files_kept_removal),
-                onClick = onOpenTrash
-            )
         }
     }
 }

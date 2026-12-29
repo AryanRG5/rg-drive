@@ -106,7 +106,7 @@ class TeleDriveApplication : Application(), SingletonImageLoader.Factory {
                 instantBackup = prefs.instantBackupEnabled,
                 updateChecks = prefs.updateCheckEnabled
             )
-            // RG Drive: backup timer on ho to window khulne ka resume
+            // H Drive: backup timer on ho to window khulne ka resume
             // app start par hi schedule kar do, taake phone restart ke
             // baad bhi timer apne waqt par backup chalaye.
             if (prefs.backupScheduleEnabled && prefs.autoBackupEnabled) {

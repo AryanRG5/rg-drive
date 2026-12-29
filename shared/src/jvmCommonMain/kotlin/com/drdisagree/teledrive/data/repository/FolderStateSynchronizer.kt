@@ -302,7 +302,7 @@ class FolderStateSynchronizer(
             }
             found += page.documents.filter {
                 it.fileName == RemoteFolderState.FILE_NAME ||
-                        it.caption.startsWith(RemoteFolderState.MARKER)
+                        (it.caption.startsWith(RemoteFolderState.MARKER) || it.caption.startsWith(RemoteFolderState.LEGACY_MARKER))
             }
             if (found.isNotEmpty() && pagesAfterFirst++ >= EXTRA_PAGES) break
             if (page.nextFromMessageId == 0L) break

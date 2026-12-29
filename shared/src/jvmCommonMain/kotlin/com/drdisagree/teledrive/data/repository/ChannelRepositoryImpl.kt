@@ -165,7 +165,7 @@ class ChannelRepositoryImpl(
         )
         seedDefaultsOnce(created.chatId)
         protect(created.chatId)
-        SafeLog.d(TAG, "Registered a new RG Drive forum group")
+        SafeLog.d(TAG, "Registered a new H Drive forum group")
         AppResult.Success(channelDao.byId(created.chatId)!!.toDomain(activeId = null))
     }
 
@@ -186,7 +186,7 @@ class ChannelRepositoryImpl(
         }
 
         val known = channelDao.byId(chatId) ?: return AppResult.Failure(AppError.NotFound)
-        // RG Drive: only a private forum supergroup with the six verified
+        // H Drive: only a private forum supergroup with the six verified
         // category topics can become the drive. Verify/create topics before
         // switching so a channel or a failed setup surfaces the guided error
         // and leaves the current drive untouched (no channel/General fallback).

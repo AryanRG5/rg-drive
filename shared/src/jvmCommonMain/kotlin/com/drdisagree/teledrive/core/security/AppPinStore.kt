@@ -13,7 +13,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
- * RG Drive app PIN (4 or 6 digits), an alternative to fingerprint / device credential
+ * H Drive app PIN (4 or 6 digits), an alternative to fingerprint / device credential
  * on the lock screen.
  *
  * Only a salted PBKDF2-HmacSHA256 hash is kept (see [PassphraseKdf]); the record itself

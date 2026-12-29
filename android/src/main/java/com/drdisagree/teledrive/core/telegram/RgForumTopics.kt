@@ -7,7 +7,7 @@ import kotlinx.coroutines.sync.withLock
 import org.drinkless.tdlib.TdApi
 
 /**
- * RG Drive forum setup: one private forum supergroup with exactly the six
+ * H Drive forum setup: one private forum supergroup with exactly the six
  * category topics from [RgFileRouting.TOPICS] (plus Telegram's built-in
  * General topic, which user files never use).
  *
@@ -53,7 +53,7 @@ class RgForumTopics(
     private val verifiedByChat = mutableMapOf<Long, VerifiedTopics>()
 
     /**
-     * Creates the one RG Drive forum supergroup and its six topics.
+     * Creates the one H Drive forum supergroup and its six topics.
      *
      * Verified constructor order for the bundled TDLib (1.8.56,
      * `com.github.tdlibx:td`): `CreateNewSupergroupChat(title, isForum,
@@ -66,27 +66,27 @@ class RgForumTopics(
     suspend fun createForumGroup(title: String, description: String): TdApi.Chat {
         val request = TdApi.CreateNewSupergroupChat(
             title,
-            false, // isForum: pehle plain supergroup, forum ensure() toggle karega
-            false, // isChannel: channel NAHI (dono false = native order jo bhi ho, channel nahi banta)
+            false, // isForum: plain supergroup first; ensure() toggles forum on
+            false, // isChannel: never a channel (both false, so no order can create one)
             description,
             null, // location: ordinary supergroup
             0, // messageAutoDeleteTime: off
             false // forImport
         )
         check(!request.isForum && !request.isChannel) {
-            "CreateNewSupergroupChat request ghalat bana: isForum=${request.isForum}, isChannel=${request.isChannel}"
+            "CreateNewSupergroupChat request was built incorrectly: isForum=${request.isForum}, isChannel=${request.isChannel}"
         }
         val chat = try {
             pacedSend(request) as? TdApi.Chat
-                ?: throw TelegramException(500, "Telegram ne group create karke chat wapas nahi bheja")
+                ?: throw TelegramException(500, "Telegram did not return the created group chat")
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             throw guided(
-                action = "RG Drive forum group auto-create nahi ho saka",
+                action = "The H Drive forum group could not be created automatically",
                 realError = e,
-                extra = "Retry se pehle Telegram me check kar lo ke '$title' group ban to nahi gaya; " +
-                    "agar ban gaya hai to naya group mat banao, usi ko select karo taake duplicate group na bane."
+                extra = "Before retrying, check Telegram in case the '$title' group was created; " +
+                    "if it exists, select it instead of creating a duplicate group."
             )
         }
         try {
@@ -94,8 +94,8 @@ class RgForumTopics(
             if (!kind.isGroup) {
                 throw TelegramException(
                     500,
-                    "Telegram ne forum group ke bajaye ${if (kind.isChannel) "channel" else "ghair-supergroup chat"} " +
-                        "banaya (chatId=${chat.id}, title='${chat.title}')"
+                    "Telegram created a ${if (kind.isChannel) "channel" else "non-supergroup chat"} instead of a forum group " +
+                        "(chatId=${chat.id}, title='${chat.title}')"
                 )
             }
             // ensure() turns Topics on if needed, creates/verifies the six
@@ -105,20 +105,20 @@ class RgForumTopics(
             throw e
         } catch (e: Exception) {
             throw guided(
-                action = "Group ban gaya hai lekin forum topics setup mukammal nahi hua",
+                action = "The group was created, but forum topic setup did not finish",
                 realError = e,
-                extra = "Bana hua group: '${chat.title}' (chatId=${chat.id}). Naya group dobara mat banao; " +
-                    "isi group me manual steps mukammal karke RG Drive me isi ko select karo."
+                extra = "Created group: '${chat.title}' (chatId=${chat.id}). Do not create another group; " +
+                    "finish the manual steps in this group and select it in H Drive."
             )
         }
-        SafeLog.d(TAG, "Created and verified RG Drive forum group #${chat.id}")
+        SafeLog.d(TAG, "Created and verified H Drive forum group #${chat.id}")
         return chat
     }
 
     /** Kind of a chat, for drive discovery/selection. Throws the real error. */
     suspend fun chatKind(chatId: Long): ChatKind {
         val chat = send(TdApi.GetChat(chatId)) as? TdApi.Chat
-            ?: throw TelegramException(500, "Telegram ne chat ki maloomat wapas nahi bheji")
+            ?: throw TelegramException(500, "Telegram did not return the chat information")
         val type = chat.type as? TdApi.ChatTypeSupergroup
             ?: return ChatKind(
                 chatId = chatId,
@@ -130,7 +130,7 @@ class RgForumTopics(
                 isPrivate = false
             )
         val supergroup = send(TdApi.GetSupergroup(type.supergroupId)) as? TdApi.Supergroup
-            ?: throw TelegramException(500, "Telegram ne supergroup ki maloomat wapas nahi bheji")
+            ?: throw TelegramException(500, "Telegram did not return the supergroup information")
         return ChatKind(
             chatId = chatId,
             title = chat.title.orEmpty(),
@@ -180,12 +180,12 @@ class RgForumTopics(
     suspend fun topicFor(chatId: Long, name: String): TdApi.MessageTopic {
         val canonical = RgFileRouting.canonicalTopicName(name)
             ?: throw guided(
-                action = "Category '$name' RG Drive ki 6 categories me nahi hai, upload rok diya gaya hai",
+                action = "Category '$name' is not one of the 6 H Drive categories; the upload was stopped",
                 realError = null
             )
         val id = ensure(chatId)[canonical]
             ?: throw guided(
-                action = "Category '$canonical' ka topic verify nahi ho saka, upload rok diya gaya hai",
+                action = "The topic for category '$canonical' could not be verified; the upload was stopped",
                 realError = null
             )
         return messageTopicForum(id)
@@ -259,26 +259,26 @@ class RgForumTopics(
         } catch (e: CancellationException) {
             throw e
         } catch (e: TelegramException) {
-            throw guided("Drive group check nahi ho saka, upload rok diya gaya hai", e)
+            throw guided("The drive group could not be checked; the upload was stopped", e)
         }
         if (!kind.isSupergroup) {
             throw guided(
-                action = "Ye drive supergroup nahi hai (chatId=$chatId, title='${kind.title}'), " +
-                    "categories nahi ban sakti aur upload rok diya gaya hai",
+                action = "This drive is not a supergroup (chatId=$chatId, title='${kind.title}'); " +
+                    "categories cannot be created and the upload was stopped",
                 realError = null
             )
         }
         if (kind.isChannel) {
             throw guided(
-                action = "Ye channel hai, forum group nahi (chatId=$chatId, title='${kind.title}'). " +
-                    "Channel me categories/topics nahi banti, is liye upload channel ya General me nahi bheja gaya",
+                action = "This is a channel, not a forum group (chatId=$chatId, title='${kind.title}'). " +
+                    "Channels cannot have categories/topics, so the file was not sent to the channel or General",
                 realError = null
             )
         }
         if (!kind.isPrivate) {
             throw guided(
-                action = "Ye group public hai (chatId=$chatId, title='${kind.title}'). " +
-                    "RG Drive ke liye apna private forum group chahiye, upload rok diya gaya hai",
+                action = "This group is public (chatId=$chatId, title='${kind.title}'). " +
+                    "H Drive needs your private forum group; the upload was stopped",
                 realError = null
             )
         }
@@ -296,7 +296,7 @@ class RgForumTopics(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                failures += "$name: topic list dobara nahi parhi ja saki (${e.message})"
+                failures += "$name: the topic list could not be read again (${e.message})"
                 continue
             }
             selected = selectCategoryTopics(topics)
@@ -329,16 +329,16 @@ class RgForumTopics(
         } catch (e: CancellationException) {
             throw e
         } catch (e: TelegramException) {
-            throw guided("Topics banane ke baad final list verify nahi ho saki, upload rok diya gaya hai", e)
+            throw guided("The final topic list could not be verified; the upload was stopped", e)
         }
         selected = selectCategoryTopics(topics)
         val missing = RgFileRouting.TOPICS.filter { it !in selected }
         if (missing.isNotEmpty()) {
             throw guided(
-                action = "Ye category topics nahi ban sake: ${missing.joinToString()}. Upload rok diya gaya hai",
+                action = "These category topics could not be created: ${missing.joinToString()}. The upload was stopped",
                 realError = null,
                 extra = failures.takeIf { it.isNotEmpty() }
-                    ?.joinToString(prefix = "Asal errors: ", separator = "; ")
+                    ?.joinToString(prefix = "Original errors: ", separator = "; ")
             )
         }
 
@@ -355,14 +355,14 @@ class RgForumTopics(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                reopenFailures += "${topic.name}: band topic dobara nahi khul saka (${e.message})"
+                reopenFailures += "${topic.name}: the closed topic could not be reopened (${e.message})"
             }
         }
         if (reopenFailures.isNotEmpty()) {
             throw guided(
-                action = "Forum topics mukammal verify nahi hue, upload rok diya gaya hai",
+                action = "Forum topics could not be fully verified; the upload was stopped",
                 realError = null,
-                extra = "Asal errors: ${reopenFailures.joinToString(separator = "; ")}"
+                extra = "Original errors: ${reopenFailures.joinToString(separator = "; ")}"
             )
         }
 
@@ -396,9 +396,9 @@ class RgForumTopics(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            if (e.message?.contains("Manual tareeqa:") == true) throw e
+            if (e.message?.contains("Manual setup:") == true) throw e
             if (kind.isForum == true) {
-                throw guided("Forum topics ki list nahi parhi ja saki, upload rok diya gaya hai", e)
+                throw guided("The forum topic list could not be read; the upload was stopped", e)
             }
             enableForumOrThrow(kind, listError = e)
             return listAfterEnable(kind)
@@ -412,9 +412,9 @@ class RgForumTopics(
             throw e
         } catch (toggleError: Exception) {
             throw guided(
-                action = "Group me Topics (forum) auto-on nahi ho saka, upload rok diya gaya hai",
+                action = "Topics (forum) could not be turned on automatically; the upload was stopped",
                 realError = toggleError,
-                extra = listError?.let { "Topic list ka error: ${it.message}" }
+                extra = listError?.let { "Topic list error: ${it.message}" }
             )
         }
     }
@@ -425,7 +425,7 @@ class RgForumTopics(
         throw e
     } catch (e: Exception) {
         throw guided(
-            action = "Topics on karne ke baad bhi topic list nahi parhi ja saki, upload rok diya gaya hai",
+            action = "The topic list still could not be read after turning Topics on; the upload was stopped",
             realError = e
         )
     }
@@ -576,13 +576,13 @@ class RgForumTopics(
         val readBack = topic.fieldLong("forumTopicId") ?: topic.fieldLong("messageThreadId")
         if (readBack != topicId) {
             throw guided(
-                action = "Topic ID $topicId SendMessage ke liye set nahi ho saka, upload rok diya gaya hai",
+                action = "Topic ID $topicId could not be set for SendMessage; the upload was stopped",
                 realError = null
             )
         }
         return topic as? TdApi.MessageTopic
             ?: throw guided(
-                action = "MessageTopicForum is TDLib version me nahi mila, upload rok diya gaya hai",
+                action = "MessageTopicForum was not found in this TDLib version; the upload was stopped",
                 realError = null
             )
     }
@@ -601,12 +601,12 @@ class RgForumTopics(
         val message = buildString {
             append(action).append('.')
             if (realError != null) {
-                append("\nAsal Telegram error: ")
+                append("\nOriginal Telegram error: ")
                 if (realError is TelegramException) append("[${realError.code}] ")
                 append(realError.message ?: realError.javaClass.simpleName)
             }
             if (!extra.isNullOrBlank()) append('\n').append(extra)
-            if (realError?.message?.contains("Manual tareeqa:") != true) {
+            if (realError?.message?.contains("Manual setup:") != true) {
                 append('\n').append(MANUAL_STEPS)
             }
         }
@@ -636,7 +636,7 @@ class RgForumTopics(
             if (!set && field in requiredFields) {
                 throw TelegramException(
                     500,
-                    "Is TDLib version me $name.$field field nahi mila; forum setup aage nahi barh sakta"
+                    "Field $name.$field was not found in this TDLib version; forum setup cannot continue"
                 )
             }
         }
@@ -691,10 +691,10 @@ class RgForumTopics(
             RgFileRouting.OTHER_FILES to 0xFB6F5F
         )
         val MANUAL_STEPS: String =
-            "Manual tareeqa: 1) Telegram me apna private group banao (channel nahi). " +
-                "2) Group settings me Topics on karo. " +
-                "3) Exactly ye 6 topics banao: ${RgFileRouting.TOPICS.joinToString()}. " +
-                "4) RG Drive Settings > Telegram drives me wo group select karo. " +
-                "File channel ya General topic me nahi bheji gayi."
+            "Manual setup: 1) Create your private group in Telegram (not a channel). " +
+                "2) Turn on Topics in the group settings. " +
+                "3) Create exactly these 6 topics: ${RgFileRouting.TOPICS.joinToString()}. " +
+                "4) Select that group in H Drive Settings > Telegram drives. " +
+                "The file was not sent to a channel or the General topic."
     }
 }
