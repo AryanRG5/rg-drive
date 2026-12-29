@@ -101,6 +101,7 @@ private val tabs = listOf(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.aryanrg.rgguard.threat.BlocklistStore.init(this)
         PeriodicScanWorker.schedule(this, PeriodicScanWorker.isEnabled(this))
         setContent {
             RGGuardTheme { GuardApp() }

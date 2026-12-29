@@ -13,8 +13,8 @@ android {
         applicationId = "com.aryanrg.rgguard"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
     }
 
     // Permanent signing key is supplied by CI secrets only (never in repo),

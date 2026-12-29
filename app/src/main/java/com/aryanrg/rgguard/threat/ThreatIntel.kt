@@ -72,8 +72,9 @@ object ThreatIntel {
         matches(domain, malwareDomains) -> ThreatCategory.MALWARE
         matches(domain, trackerDomains) -> ThreatCategory.TRACKER
         matches(domain, adDomains) -> ThreatCategory.AD
+        BlocklistStore.contains(domain) -> ThreatCategory.TRACKER
         else -> null
     }
 
-    val totalListed: Int get() = malwareDomains.size + trackerDomains.size + adDomains.size
+    val totalListed: Int get() = malwareDomains.size + trackerDomains.size + adDomains.size + BlocklistStore.loadedCount
 }

@@ -14,6 +14,7 @@ import androidx.core.app.NotificationCompat
 import com.aryanrg.rgguard.MainActivity
 import com.aryanrg.rgguard.model.ProtectionMode
 import com.aryanrg.rgguard.threat.ThreatCategory
+import com.aryanrg.rgguard.threat.BlocklistStore
 import com.aryanrg.rgguard.threat.ThreatIntel
 import com.aryanrg.rgguard.trust.TrustStore
 import java.io.FileInputStream
@@ -75,6 +76,7 @@ class GuardVpnService : VpnService() {
 
     override fun onCreate() {
         super.onCreate()
+        BlocklistStore.init(this)
         rules = FirewallRules(this)
         connLog = ConnectionLog(this)
         trustStore = TrustStore(this)
