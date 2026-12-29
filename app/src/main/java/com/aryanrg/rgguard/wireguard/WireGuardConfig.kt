@@ -143,7 +143,7 @@ class WireGuardStore(context: Context) {
             appendLine("Config: $name")
             appendLine("Endpoint: ${meta.getString("endpoint", "—")}")
             appendLine("Address: ${meta.getString("addresses", "—")}")
-            appendLine("DNS: ${meta.getString("dns", "—").ifBlank { "—" }}")
+            appendLine("DNS: ${(meta.getString("dns", "—") ?: "—").ifBlank { "—" }}")
             appendLine("AllowedIPs: ${meta.getString("allowed", "—")}")
             appendLine("Peers: ${meta.getInt("peers", 0)} · PresharedKey: ${if (meta.getBoolean("psk", false)) "yes" else "no"}")
             append("Private key: stored encrypted (Android Keystore), never shown")
