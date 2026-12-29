@@ -72,8 +72,9 @@ internal fun RgStorageRing(
         }
     }
     val totalBytes = remember(ordered) { ordered.sumOf { it.totalBytes } }
-    val trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.15f)
-    val onBanner = MaterialTheme.colorScheme.onPrimaryContainer
+    val bento = hDriveBentoColors()
+    val trackColor = bento.accentSoft
+    val onBanner = bento.onCard
     val uploadedLabel = stringResource(Res.string.rg_dashboard_uploaded)
     val description = "${Formatters.bytes(uploadedBytes)} $uploadedLabel"
 
@@ -81,8 +82,8 @@ internal fun RgStorageRing(
         contentAlignment = Alignment.Center,
         modifier = modifier.semantics { contentDescription = description }
     ) {
-        Canvas(modifier = Modifier.size(128.dp)) {
-            val stroke = 14.dp.toPx()
+        Canvas(modifier = Modifier.size(152.dp)) {
+            val stroke = 16.dp.toPx()
             val inset = stroke / 2f
             val arcSize = Size(size.width - stroke, size.height - stroke)
             val topLeft = Offset(inset, inset)
@@ -135,7 +136,7 @@ internal fun RgStorageRing(
         ) {
             Text(
                 text = Formatters.bytes((uploadedBytes * progress).toLong()),
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = onBanner,
                 maxLines = 1

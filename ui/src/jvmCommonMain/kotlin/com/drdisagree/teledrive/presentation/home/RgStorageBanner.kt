@@ -81,24 +81,11 @@ internal fun RgStorageBanner(
     onChangeGroup: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val onBanner = MaterialTheme.colorScheme.onPrimaryContainer
+    val bento = hDriveBentoColors()
+    val onBanner = bento.onCard
     val entrance = rememberRgEntranceProgress(RgDashboardMotion.BANNER_DELAY)
-    Card(
-        modifier = modifier.fillMaxWidth().rgEntrance(entrance),
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
-    ) {
-        Box(
-            modifier = Modifier.background(
-                Brush.linearGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.primaryContainer,
-                        MaterialTheme.colorScheme.secondaryContainer,
-                        MaterialTheme.colorScheme.tertiaryContainer
-                    )
-                )
-            )
-        ) {
+    HDriveLiquidGlassCard(modifier = modifier.fillMaxWidth().rgEntrance(entrance)) {
+        Box {
             // Soft decorative circles, kept inside the card by its clip.
             Box(
                 modifier = Modifier
@@ -106,7 +93,7 @@ internal fun RgStorageBanner(
                     .offset(x = 56.dp, y = (-64).dp)
                     .size(180.dp)
                     .clip(CircleShape)
-                    .background(onBanner.copy(alpha = 0.07f))
+                    .background(HDriveBento.Teal.copy(alpha = 0.10f))
             )
             Box(
                 modifier = Modifier
@@ -114,7 +101,7 @@ internal fun RgStorageBanner(
                     .offset(x = (-48).dp, y = 72.dp)
                     .size(150.dp)
                     .clip(CircleShape)
-                    .background(onBanner.copy(alpha = 0.05f))
+                    .background(HDriveBento.MintAccent.copy(alpha = 0.14f))
             )
 
             Column(modifier = Modifier.padding(20.dp)) {
@@ -138,7 +125,7 @@ internal fun RgStorageBanner(
                     RgStorageRing(
                         slices = state.storage,
                         uploadedBytes = state.remoteBytes,
-                        modifier = Modifier.size(128.dp)
+                        modifier = Modifier.size(152.dp)
                     )
                     Spacer(Modifier.width(18.dp))
                     Column(
@@ -202,8 +189,8 @@ internal fun RgStorageBanner(
                         onClick = onChangeGroup,
                         shapes = ButtonDefaults.shapes(),
                         colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = onBanner.copy(alpha = 0.14f),
-                            contentColor = onBanner
+                            containerColor = bento.accentSoft,
+                            contentColor = bento.accent
                         )
                     ) {
                         Icon(
@@ -222,7 +209,8 @@ internal fun RgStorageBanner(
 
 @Composable
 private fun ConnectionPill(state: HomeUiState) {
-    val onBanner = MaterialTheme.colorScheme.onPrimaryContainer
+    val bento = hDriveBentoColors()
+    val onBanner = bento.onCard
     val (dotColor, labelRes) = when {
         state.offline -> MaterialTheme.colorScheme.error to Res.string.home_status_offline
         state.connection == TelegramConnectionState.READY ->
@@ -237,7 +225,7 @@ private fun ConnectionPill(state: HomeUiState) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .clip(CircleShape)
-            .background(onBanner.copy(alpha = 0.12f))
+            .background(bento.accentSoft)
             .padding(horizontal = 10.dp, vertical = 6.dp)
     ) {
         Box(
@@ -259,7 +247,8 @@ private fun ConnectionPill(state: HomeUiState) {
 
 @Composable
 private fun BannerStat(icon: ImageVector, text: String) {
-    val onBanner = MaterialTheme.colorScheme.onPrimaryContainer
+    val bento = hDriveBentoColors()
+    val onBanner = bento.onCard
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
             imageVector = icon,

@@ -293,6 +293,7 @@ fun HomeScreen(
     CollectSnackbarMessages(viewModel.messages, snackbarHostState)
 
     GlassScaffold(
+        containerColor = hDriveBentoColors().background,
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         snackbarHost = { BottomBarSnackbarHost(snackbarHostState) },
         topBar = {
@@ -308,6 +309,7 @@ fun HomeScreen(
                     }
                 },
                 actions = {
+                    HDrivePillToolbar {
                     if (state.appLockEnabled) {
                         GlassToolbarItem {
                             IconButton(onClick = viewModel::lockNow) {
@@ -331,6 +333,7 @@ fun HomeScreen(
                             Icons.Filled.Settings,
                             contentDescription = stringResource(Res.string.nav_settings)
                         )
+                    }
                     }
                 },
                 colors = glassAwareTopAppBarColors(),
@@ -448,8 +451,7 @@ fun HomeScreen(
                                                 modifier = Modifier
                                                     .keyboardCollectionItem(recentKeyboard, index)
                                                     .width(112.dp)
-                                                    .clip(MaterialTheme.shapes.large)
-                                                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                                    .hDriveBentoSurface()
                                                     .clickable(role = Role.Button) {
                                                         onOpenFile(
                                                             file.id,
@@ -581,7 +583,7 @@ private fun SectionHeader(title: String) {
     Text(
         text = title,
         style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = hDriveBentoColors().accent,
         modifier = Modifier.semantics { heading() }
     )
 }
@@ -601,7 +603,7 @@ private fun BackupCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
+            containerColor = hDriveBentoColors().card
         ),
         shape = MaterialTheme.shapes.extraLarge
     ) {
@@ -619,8 +621,8 @@ private fun BackupCard(
                 .background(
                     Brush.linearGradient(
                         listOf(
-                            MaterialTheme.colorScheme.primaryContainer,
-                            MaterialTheme.colorScheme.secondaryContainer
+                            hDriveBentoColors().card,
+                            hDriveBentoColors().accentSoft
                         )
                     )
                 )
@@ -633,13 +635,13 @@ private fun BackupCard(
                         .size(48.dp)
                         .clip(MaterialShapes.Cookie9Sided.toShape())
                         .background(
-                            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.12f)
+                            hDriveBentoColors().onCard.copy(alpha = 0.12f)
                         )
                 ) {
                     Icon(
                         imageVector = statusIcon,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                        tint = hDriveBentoColors().onCard
                     )
                 }
                 Spacer(Modifier.width(16.dp))
@@ -677,7 +679,7 @@ private fun BackupCard(
                             else -> stringResource(Res.string.app_backed_up)
                         },
                         style = MaterialTheme.typography.titleLargeEmphasized,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        color = hDriveBentoColors().onCard
                     )
                     Text(
                         text = backupFreshnessLabel(
@@ -687,7 +689,7 @@ private fun BackupCard(
                             backedUpCount = state.backedUpCount
                         ),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                        color = hDriveBentoColors().onCard.copy(alpha = 0.8f)
                     )
                 }
             }
@@ -706,7 +708,7 @@ private fun BackupCard(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             val sessionButtonColors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                containerColor = hDriveBentoColors().onCard,
                                 contentColor = MaterialTheme.colorScheme.primaryContainer
                             )
                             if (session.status == BackupSessionStatus.PAUSED) {
@@ -726,11 +728,11 @@ private fun BackupCard(
                                 onClick = { onCancel(session.id) },
                                 shapes = ButtonDefaults.shapes(),
                                 colors = ButtonDefaults.outlinedButtonColors(
-                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                    contentColor = hDriveBentoColors().onCard
                                 ),
                                 border = BorderStroke(
                                     width = 1.dp,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    color = hDriveBentoColors().onCard
                                         .copy(alpha = 0.5f)
                                 )
                             ) { Text(stringResource(Res.string.common_cancel)) }
@@ -751,7 +753,7 @@ private fun BackupCard(
                                 session.totalFiles
                             ),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                            color = hDriveBentoColors().onCard.copy(alpha = 0.8f)
                         )
                     }
                 }
@@ -784,7 +786,7 @@ private fun BackupCard(
                         shapes = ButtonDefaults.shapes(),
                         enabled = !scanning,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            containerColor = hDriveBentoColors().onCard,
                             contentColor = MaterialTheme.colorScheme.primaryContainer
                         )
                     ) {

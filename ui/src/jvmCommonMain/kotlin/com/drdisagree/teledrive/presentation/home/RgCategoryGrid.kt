@@ -110,7 +110,7 @@ private fun RgCategoryTile(
     modifier: Modifier = Modifier
 ) {
     val color = category.chartColor()
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(HDriveBento.TileRadius)
     val entrance = rememberRgEntranceProgress(entranceDelayMillis)
     val interactionSource = rememberRgInteractionSource()
     // "Other Files" in the UI; FileCategory.OTHER and topic names unchanged.
@@ -123,9 +123,7 @@ private fun RgCategoryTile(
         modifier = modifier
             .rgEntrance(entrance)
             .rgPressFeedback(interactionSource)
-            .clip(shape)
-            .background(color.copy(alpha = 0.10f))
-            .border(1.dp, color.copy(alpha = 0.30f), shape)
+            .hDriveBentoSurface()
             .clickable(
                 interactionSource = interactionSource,
                 indication = LocalIndication.current,
@@ -168,7 +166,7 @@ private fun RgCategoryTile(
             text = title,
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = hDriveBentoColors().onCard,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -176,7 +174,7 @@ private fun RgCategoryTile(
         Text(
             text = pluralStringResource(Res.plurals.file_count, fileCount, fileCount),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = hDriveBentoColors().onCardSoft,
             maxLines = 1
         )
         Text(

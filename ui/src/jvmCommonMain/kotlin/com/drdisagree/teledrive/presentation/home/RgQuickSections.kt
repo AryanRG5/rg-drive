@@ -163,7 +163,7 @@ private fun RgQuickTile(
     entranceDelayMillis: Int,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(HDriveBento.TileRadius)
     val entrance = rememberRgEntranceProgress(entranceDelayMillis)
     val interactionSource = rememberRgInteractionSource()
     Row(
@@ -171,9 +171,7 @@ private fun RgQuickTile(
         modifier = modifier
             .rgEntrance(entrance)
             .rgPressFeedback(interactionSource)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .hDriveBentoSurface()
             .clickable(
                 interactionSource = interactionSource,
                 indication = LocalIndication.current,
@@ -202,14 +200,14 @@ private fun RgQuickTile(
                 text = item.title,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = hDriveBentoColors().onCard,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = item.subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = hDriveBentoColors().onCardSoft,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -217,7 +215,7 @@ private fun RgQuickTile(
         Icon(
             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = hDriveBentoColors().onCardSoft,
             modifier = Modifier.size(20.dp)
         )
     }
