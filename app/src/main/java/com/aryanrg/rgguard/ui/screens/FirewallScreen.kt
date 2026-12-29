@@ -61,7 +61,7 @@ fun FirewallScreen(
         item {
             Text("Firewall & DNS", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = GuardColors.TextPrimary)
             Text(
-                "Local VPN firewall. Traffic stays on this phone and is checked, then forwarded. " +
+                "Firestack engine (RethinkDNS core, MPL-2.0). Traffic stays on this phone and is checked, then forwarded. " +
                     "Only one VPN can run at a time, so this replaces any other VPN while on.",
                 color = GuardColors.TextSecondary, fontSize = 12.sp
             )

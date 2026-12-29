@@ -53,3 +53,8 @@ Firewall/DNS (local VPN, per-app rules, domain rules), network monitor, APK pick
 
 ## v0.3.0
 Intel tab: WireGuard .conf import/validation/encrypted storage + endpoint status (one VPN slot — tunnel cannot run with the firewall, stated in-app), YARA-like local signature scan of picked files, local IP reputation check, LAN device discovery (ARP + port probe, own Wi-Fi only).
+
+
+## Engine
+
+Firewall/DNS engine: Firestack (celzero/firestack, MPL-2.0), built from pinned source in CI (Go + NDK + gomobile). See docs/FIRESTACK.md.

@@ -1,22 +1,39 @@
-# RethinkDNS Firestack integration — feasibility (checked 2026-12-30)
+# Firestack integration (v0.6.0)
 
-Evidence:
-- celzero/firestack: MPL-2.0, Go userspace TCP/UDP firewall/DNS/WireGuard
-  engine for RethinkDNS. Upstream README: "The APIs aren't stable and hence
-  left undocumented" — integration reference is Rethink's GoVpnAdapter.
-- No Maven Central release (search: 0 results), no GitHub releases/tags.
-  JitPack AARs exist per-commit; downloaded commit 1947dac188 AAR:
-  14 MB, libgojni.so 9.2 MB (arm64) / 8 MB (armv7) / 10 MB (x86_64).
-  Its Java API is the old intra/doh/dnscrypt surface only — no modern
-  settings/blocklist/firewall-rule interfaces.
-- Building current firestack from source needs Go >= 1.26, NDK 28+,
-  gomobile + runtime patches (make intra).
+RG Guard's firewall/DNS engine is **Firestack** — the userspace
+TCP/UDP firewall, DNS resolver and WireGuard client from
+[RethinkDNS](https://github.com/celzero/rethink-app), source at
+https://github.com/celzero/firestack, licensed **MPL-2.0**.
 
-Decision: replacing RG Guard's working, tested Kotlin VPN engine with an
-unstable, undocumented native engine that cannot be phone-tested here would
-risk breaking the user's internet. Not bundled as dead weight either
-(that would be a fake feature). Instead v0.4 ships the real data layer
-Rethink-style filtering needs: ~85,523-domain on-device blocklist
-(StevenBlack/hosts, MIT) enforced by the existing engine by mode.
-Firestack adoption path: build AAR in CI from pinned commit, implement
-GoVpnAdapter-equivalent, A/B test on device, then swap engine.
+## How it is built (no library skipped)
+- Pinned commit: `516b7947b07128348a995d73e86f1777e43e6621`
+- CI (`.github/workflows/release.yml`) checks out that exact source,
+  installs Android NDK 28.2.13676358, and runs upstream `./make-aar`,
+  which downloads Go 1.27.4 (sha256-verified by upstream script),
+  installs gomobile, applies upstream runtime patches and produces
+  `firestack.aar` (`libgojni.so` for arm64-v8a, armeabi-v7a, x86, x86_64).
+- The AAR is cached in CI keyed by the pinned commit + NDK version.
+- CI fails the build if `jni/arm64-v8a/libgojni.so` is missing from
+  the AAR or from the final APK. The library is the actual engine,
+  not bundled dead weight.
+
+## How RG Guard uses it
+- `firewall/GuardVpnService.kt` builds a dual-stack TUN
+  (10.111.222.1/24 + fd66:f83a:c650::1/120, fake DNS .3/::3, MTU 1500)
+  and calls `Intra.connect(fd, mtu, mtu, ifaddrs, fakedns,
+  Intra.newBuiltinDefaultDNS(), bridge)`. Stop calls
+  `tunnel.disconnect()` and closes the TUN.
+- `firewall/FirestackBridge.kt` implements firestack's `Bridge` +
+  `Console`: `flow()` decides Exit/Block per connection,
+  `onQuery()` returns `BlockAll` DNS opts for blocked domains,
+  `protect()/bind4()/bind6()` exempt engine sockets from the TUN,
+  flow/DNS decisions are written to the on-device connection log.
+- Decisions come from RG Guard rules only: explicit user rules in
+  every mode; Balanced also blocks malware domains; Strict also
+  blocks tracker/ad domains incl. the 85,523-domain blocklist.
+  Monitor Only is the default. Apps are never deleted, disabled or
+  blocked merely for being modified.
+
+## Licence
+Firestack is MPL-2.0. Its source is available at the URL above at
+the pinned commit; RG Guard's own code remains Apache-2.0.

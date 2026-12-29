@@ -2,15 +2,69 @@ name: Release RG Guard
 on:
   push:
     tags: ["guard-v*"]
+    branches: ["rg-guard"]
+  workflow_dispatch:
 permissions:
   contents: write
+env:
+  # Pinned firestack (RethinkDNS engine, MPL-2.0) — built from source
+  # in CI with Go + NDK + gomobile. No library skipped.
+  FIRESTACK_COMMIT: "516b7947b07128348a995d73e86f1777e43e6621"
+  NDK_VERSION: "28.2.13676358"
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
+
+      - name: Restore firestack AAR cache
+        id: firestack-cache
+        uses: actions/cache@v4
+        with:
+          path: app/libs/firestack.aar
+          key: firestack-${{ env.FIRESTACK_COMMIT }}-ndk${{ env.NDK_VERSION }}-v1
+
+      - name: Checkout pinned firestack source
+        if: steps.firestack-cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: celzero/firestack
+          ref: ${{ env.FIRESTACK_COMMIT }}
+          path: firestack-src
+
+      - name: Install Android NDK
+        if: steps.firestack-cache.outputs.cache-hit != 'true'
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;${NDK_VERSION}" "platforms;android-37"
+          ls "$ANDROID_HOME/ndk/${NDK_VERSION}"
+
+      - name: Build firestack AAR (Go + NDK + gomobile)
+        if: steps.firestack-cache.outputs.cache-hit != 'true'
+        working-directory: firestack-src
+        env:
+          NDKVER: ${{ env.NDK_VERSION }}
+          SDKVER: "37"
+        run: |
+          set -o pipefail
+          ./make-aar 2>&1 | tail -60
+          ls -lh firestack.aar build/intra/tun2socks.aar 2>/dev/null || find . -name '*.aar' -exec ls -lh {} \;
+          AAR=firestack.aar
+          [ -f "$AAR" ] || AAR=build/intra/tun2socks.aar
+          mkdir -p ../app/libs
+          cp "$AAR" ../app/libs/firestack.aar
+          ls -lh ../app/libs/firestack.aar
+
+      - name: Verify firestack AAR contents
+        run: |
+          ls -lh app/libs/firestack.aar
+          unzip -l app/libs/firestack.aar | grep -E 'libgojni\.so|classes\.jar'
+          unzip -l app/libs/firestack.aar | grep -q 'jni/arm64-v8a/libgojni.so' \
+            || { echo "::error::arm64 libgojni.so missing from firestack AAR"; exit 1; }
+
       - name: Unit tests
         run: |
           set +e
@@ -22,7 +76,9 @@ jobs:
             echo "::error::$MSG"
             exit $CODE
           fi
+
       - name: Permanent signing key from secret
+        if: startsWith(github.ref, 'refs/tags/guard-v')
         env:
           KEYSTORE_B64: ${{ secrets.RGDRIVE_KEYSTORE_B64 }}
           KEYSTORE_PASSWORD: ${{ secrets.RGDRIVE_KEYSTORE_PASSWORD }}
@@ -35,9 +91,25 @@ jobs:
           echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> $GITHUB_ENV
           echo "KEY_ALIAS=$KEY_ALIAS" >> $GITHUB_ENV
           echo "KEY_PASSWORD=$KEY_PASSWORD" >> $GITHUB_ENV
+
       - name: Build RG Guard release APK
-        run: ./gradlew :app:assembleRelease
+        run: |
+          set +e
+          ./gradlew :app:assembleRelease --console=plain > build.log 2>&1
+          CODE=$?
+          tail -60 build.log
+          if [ $CODE -ne 0 ]; then
+            MSG=$(grep -E '^e: |error:' build.log | head -30 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error::$MSG"
+            exit $CODE
+          fi
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          ls -lh "$APK"; stat -c "APK_BYTES=%s" "$APK"
+          unzip -l "$APK" | grep -E 'libgojni\.so' \
+            || { echo "::error::libgojni.so missing from APK"; exit 1; }
+
       - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/guard-v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -48,5 +120,5 @@ jobs:
           stat -c "APK_BYTES=%s" "RG_Guard_${VERSION}.apk"
           gh release create "$GITHUB_REF_NAME" "RG_Guard_${VERSION}.apk" \
             --title "RG Guard ${VERSION}" \
-            --notes "RG Guard ${VERSION} by HOM Nexora Technology. Complete Android security: local VPN firewall + DNS filtering with per-app rules, network monitor log, app risk scanner, APK file analysis, privacy audit, device checks, encrypted vault, encrypted logs, periodic scan alerts, WireGuard config import/status, YARA-like signature scan, local IP reputation, LAN device discovery, Monitor Only by default. Never deletes or blocks apps without you. No root. Requirements: Android 8.0+." \
+            --notes "RG Guard ${VERSION} by HOM Nexora Technology. Firestack engine integrated: the RethinkDNS userspace TCP/UDP firewall/DNS/WireGuard core (celzero/firestack, MPL-2.0), built from pinned source in CI (Go + NDK + gomobile) and driving the local VPN firewall with per-app rules, DNS filtering (85k-domain blocklist), network monitor log, app risk scanner, APK analysis, privacy audit, device checks, encrypted vault/logs, periodic scan alerts, WireGuard config import, signature scan, IP reputation, LAN discovery. Monitor Only by default. Never deletes or blocks apps without you. No root. Android 8.0+." \
             || gh release upload "$GITHUB_REF_NAME" "RG_Guard_${VERSION}.apk" --clobber
