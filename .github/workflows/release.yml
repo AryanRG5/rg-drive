@@ -12,7 +12,15 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - name: Unit tests
-        run: ./gradlew :app:testReleaseUnitTest
+        run: |
+          set +e
+          ./gradlew :app:testReleaseUnitTest --console=plain > build.log 2>&1
+          CODE=$?
+          tail -100 build.log
+          if [ $CODE -ne 0 ]; then
+            grep -E "^e: |error:|FAILED|What went wrong|Could not|Unresolved" build.log | head -30 | while IFS= read -r line; do echo "::error::$line"; done
+            exit $CODE
+          fi
       - name: Permanent signing key from secret
         env:
           KEYSTORE_B64: ${{ secrets.RGDRIVE_KEYSTORE_B64 }}
