@@ -37,4 +37,5 @@ jobs:
           stat -c "APK_BYTES=%s" "RG_Drive_Test_${VERSION}.apk"
           gh release create "$GITHUB_REF_NAME" "RG_Drive_Test_${VERSION}.apk" \
             --title "RG Drive Test ${VERSION} (side-by-side)" \
-            --notes "RG Drive Test ${VERSION} — side-by-side variant, package com.aryanrg.rgdrive.test. Purani RG Drive ke saath alag install hota hai, usay update nahi karta. Data/settings/login alag honge; Telegram login aur API key dobara lagana hoga. Purani app ka backup/settings mehfooz rahenge."
+            --notes "RG Drive Test ${VERSION} — side-by-side variant, package com.aryanrg.rgdrive.test. Purani RG Drive ke saath alag install hota hai, usay update nahi karta. Data/settings/login alag honge; Telegram login aur API key dobara lagana hoga. Purani app ka backup/settings mehfooz rahenge." \
+            || gh release upload "$GITHUB_REF_NAME" "RG_Drive_Test_${VERSION}.apk" --clobber
