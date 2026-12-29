@@ -64,10 +64,9 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
             .fillMaxWidth()
             .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
-        LocalAppIcon.current(
-            Modifier
-                .size(88.dp)
-                .clip(MaterialTheme.shapes.extraLarge)
+        com.drdisagree.teledrive.presentation.components.RgBrandLogo(
+            size = 88.dp,
+            cornerRadius = 22.dp
         )
         Spacer(Modifier.height(4.dp))
         Text(

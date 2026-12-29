@@ -27,7 +27,13 @@ class UpdateChecker(
      */
     private val installerAsset: String? = null,
     /** Teldra: repositórios cujas releases contam, por ordem («dono/nome»). */
-    private val repositories: List<String> = listOf(AppLinks.PC_REPOSITORY_SLUG)
+    private val repositories: List<String> = listOf(AppLinks.PC_REPOSITORY_SLUG),
+    /**
+     * RG Drive: sirf is variant ki releases ginni hain — Test app
+     * (com.aryanrg.rgdrive.test) ko "test-v*" aur normal app ko "v*",
+     * taake ek variant dusre ki APK download na kar le.
+     */
+    private val tagPrefix: String = "v"
 ) {
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -44,15 +50,20 @@ class UpdateChecker(
      */
     suspend fun check(): UpdateCheck = withContext(Dispatchers.IO) {
         var answered = false
-        val candidates = repositories.mapNotNull { repo ->
-            val payload = runCatching { fetchLatest(repo) }
+        val candidates = repositories.flatMap { repo ->
+            val payload = runCatching { fetchReleases(repo) }
                 .onFailure { SafeLog.w(TAG, "Update check failed for $repo", it) }
-                .getOrNull() ?: return@mapNotNull null
-            val release = runCatching {
-                json.decodeFromString(GitHubRelease.serializer(), payload)
-            }.getOrNull() ?: return@mapNotNull null
+                .getOrNull() ?: return@flatMap emptyList()
+            val releases = runCatching {
+                json.decodeFromString(
+                    kotlinx.serialization.builtins.ListSerializer(GitHubRelease.serializer()),
+                    payload
+                )
+            }.getOrNull() ?: return@flatMap emptyList()
             answered = true
-            toAppRelease(release)
+            releases
+                .filter { it.tag.startsWith(tagPrefix) }
+                .mapNotNull { toAppRelease(it) }
         }
         val best = candidates.fold(null as AppRelease?) { acc, r ->
             if (acc == null || isNewer(r.version, acc.version)) r else acc
@@ -66,7 +77,7 @@ class UpdateChecker(
 
     private fun toAppRelease(release: GitHubRelease): AppRelease? {
         if (release.draft || release.preRelease) return null
-        val latest = release.tag.removePrefix("v").trim()
+        val latest = release.tag.removePrefix(tagPrefix).removePrefix("v").trim()
         if (latest.numbers().isEmpty()) return null
         val installer = installerAsset?.let { wanted ->
             release.assets.firstOrNull { it.name.equals(wanted, ignoreCase = true) }
@@ -83,8 +94,12 @@ class UpdateChecker(
         )
     }
 
-    private fun fetchLatest(repo: String): String {
-        val url = "https://api.github.com/repos/$repo/releases/latest"
+    /**
+     * Sirf public GitHub API ki anonymous read hai — koi account, token ya
+     * personal data nahi bheja jata, bas releases ki list mangi jati hai.
+     */
+    private fun fetchReleases(repo: String): String {
+        val url = "https://api.github.com/repos/$repo/releases?per_page=20"
         val connection = (URL(url).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             connectTimeout = TIMEOUT_MS

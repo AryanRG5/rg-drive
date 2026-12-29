@@ -24,8 +24,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.remember
 import com.drdisagree.teledrive.presentation.components.GroupedList
-import com.drdisagree.teledrive.presentation.components.GroupedListScope
+import com.drdisagree.teledrive.presentation.components.rgClickable
+import com.drdisagree.teledrive.presentation.components.rgTouchFeedback
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.remember
+import com.drdisagree.teledrive.presentation.components.GroupedList
+import com.drdisagree.teledrive.presentation.components.rgClickable
+import com.drdisagree.teledrive.presentation.components.rgTouchFeedbackScope
 
 @Composable
 fun SettingsGroup(content: GroupedListScope.() -> Unit) {
@@ -61,13 +69,17 @@ fun SettingsSwitchRow(
     enabled: Boolean = true,
     icon: ImageVector? = null
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .rgTouchFeedback(interactionSource, pressedScale = 0.985f)
             .toggleable(
                 value = checked,
                 enabled = enabled,
                 role = Role.Switch,
+                interactionSource = interactionSource,
+                indication = null,
                 onValueChange = onChange
             )
             .padding(horizontal = 16.dp, vertical = 10.dp),
@@ -102,7 +114,7 @@ fun SettingsClickRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .rgClickable(enabled = enabled, onClick = onClick)
             .alpha(if (enabled) 1f else 0.38f)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically

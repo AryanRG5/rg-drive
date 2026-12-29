@@ -30,3 +30,16 @@ folders select kar lo. Manual upload par asar nahi.
   upload) hamesha upload hogi.
 - Purani files delete nahi hongi, sirf backup se skip hongi.
 - Pehle se backup shuda files par asar nahi.
+
+## Additions (same build)
+- [x] 7. HOM logo main jaghon par: `RgBrandLogo.kt` alag component;
+      home top bar me RG Drive title ke saath (corner), banner me pehle
+      se hai, About me bara logo
+- [x] 8. Touch + scroll animations: `RgMotion.kt` alag file
+      (press scale spring + scroll-down reveal), settings rows aur
+      home list items par; dashboard tiles par pehle se hai
+- [x] 9. Auto update check fix: Android me repositories khaali list thi
+      (check kabhi hota hi nahi tha) — ab GitHub AryanRG5/rg-drive
+      releases se, Test app ko test-v* aur normal app ko v* release,
+      notify + download dialog pehle se hai; sirf public GitHub API
+      read, koi personal data nahi bheja jata
