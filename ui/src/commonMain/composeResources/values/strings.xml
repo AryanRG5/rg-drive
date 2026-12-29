@@ -246,12 +246,12 @@
     <!-- Onboarding: drive setup -->
     <string name="onboarding_channel_files_in_channel">%1$d files in this channel</string>
     <string name="onboarding_choose_drive">Choose your disks</string>
-    <string name="onboarding_drive_created_desc">A private channel was created on your account. Everything you back up goes there, and only you can read it.</string>
+    <string name="onboarding_drive_created_desc">A private forum group was created on your account. Everything you back up goes there, and only you can read it.</string>
     <string name="onboarding_drive_ready">Your drive is ready</string>
     <string name="onboarding_looking_for_drives">Looking for your drives</string>
     <string name="onboarding_no_drive_yet">No drive could be created</string>
     <string name="onboarding_pick_drive_desc">Your account already has RG Drive (or RG Drive) Telegram disks. Pick the ones to open on this device: you can choose several. You can switch or add more in Settings.</string>
-    <string name="onboarding_single_drive_desc">Files back up to this private channel on your account. You can add more drives later in Settings.</string>
+    <string name="onboarding_single_drive_desc">Files back up to this private forum group on your account. You can add more drives later in Settings.</string>
 
     <!-- Onboarding: backup setup -->
     <string name="onboarding_choose_what_back_change">Choose what to back up. You can change this anytime in Settings.</string>
@@ -614,8 +614,8 @@
 
     <!-- Drives and channels -->
     <string name="channels_channel_container">channel-container</string>
-    <string name="channels_create_one_teledrive_store">Create one and RG Drive will store your files in that private channel.</string>
-    <string name="channels_creates_private_channel_account">Creates a private channel on your account. The name helps you tell your drives apart.</string>
+    <string name="channels_create_one_teledrive_store">Create one and RG Drive will store your files in that private forum group.</string>
+    <string name="channels_creates_private_channel_account">Creates a private forum group on your account with category topics. The name helps you tell your drives apart.</string>
     <string name="channels_creating_drive">Creating drive</string>
     <string name="channels_delete_confirm_hint">Type %1$s to confirm</string>
     <string name="channels_delete_message">The channel and all %1$d files in it (%2$s) are deleted from Telegram for good. This cannot be undone.</string>

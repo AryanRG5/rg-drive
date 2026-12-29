@@ -66,14 +66,14 @@ class RgForumTopics(
     suspend fun createForumGroup(title: String, description: String): TdApi.Chat {
         val request = TdApi.CreateNewSupergroupChat(
             title,
-            true, // isForum: topics wala group
-            false, // isChannel: channel NAHI
+            false, // isForum: pehle plain supergroup, forum ensure() toggle karega
+            false, // isChannel: channel NAHI (dono false = native order jo bhi ho, channel nahi banta)
             description,
             null, // location: ordinary supergroup
             0, // messageAutoDeleteTime: off
             false // forImport
         )
-        check(request.isForum && !request.isChannel) {
+        check(!request.isForum && !request.isChannel) {
             "CreateNewSupergroupChat request ghalat bana: isForum=${request.isForum}, isChannel=${request.isChannel}"
         }
         val chat = try {

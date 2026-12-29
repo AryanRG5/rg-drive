@@ -504,7 +504,7 @@ class DesktopTelegramClient(
             val chat = send(
                 TdApi.CreateNewSupergroupChat(
                     STORAGE_CHAT_TITLE,
-                    true, // isForum: topics wala group
+                    false, // isForum: plain supergroup pehle, forum baad me toggle
                     false, // isChannel: channel NAHI
                     STORAGE_CHAT_MARKER,
                     null,
@@ -522,7 +522,7 @@ class DesktopTelegramClient(
         val chat = send(
             TdApi.CreateNewSupergroupChat(
                 title,
-                true, // isForum: topics wala group
+                false, // isForum: plain supergroup pehle, forum baad me toggle
                 false, // isChannel: channel NAHI
                 STORAGE_CHAT_MARKER,
                 null,
