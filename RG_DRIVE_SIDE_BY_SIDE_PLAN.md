@@ -7,9 +7,9 @@ Goal: naya 3.17.0 purani installed RG Drive ke saath alag install ho, usay updat
 - [x] 2. Gradle properties: `rgApplicationId` + `rgAppLabel` override (default purana hi rahe)
 - [x] 3. Manifest label placeholder (launcher par "RG Drive Test")
 - [x] 4. Separate CI workflow: tag `test-v*`, build `-PrgApplicationId=com.aryanrg.rgdrive.test -PrgAppLabel="RG Drive Test"`, same signing key, GitHub release asset `RG_Drive_Test_3.17.0.apk`
-- [ ] 5. Commit + push main + tag, CI build watch
-- [ ] 6. Verify release asset: exact byte size, download link live, APK package/label inspect
-- [ ] 7. Report: data/settings alag, login/API dobara lagana hoga
+- [x] 5. Commit + push main + tag, CI build watch
+- [x] 6. Verify release asset: exact byte size, download link live, APK package/label inspect
+- [x] 7. Report: data/settings alag, login/API dobara lagana hoga
 
 ## Notes
 - Different applicationId = Android ke liye bilkul alag app: alag data, alag settings, alag login.
