@@ -24,7 +24,7 @@ jobs:
           echo "KEYSTORE_PASSWORD=$RGDRIVE_KEYSTORE_PASSWORD" >> $GITHUB_ENV
           echo "KEY_ALIAS=$RGDRIVE_KEY_ALIAS" >> $GITHUB_ENV
           echo "KEY_PASSWORD=$RGDRIVE_KEY_PASSWORD" >> $GITHUB_ENV
-      - name: Build side-by-side variant (alag package, purani app update nahi hogi)
+      - name: Build H Drive
         run: ./gradlew :android:assembleReview -PsplitAbis=false -Pabi=arm64-v8a -PrgApplicationId=com.aryanrg.rgdrive.test -PrgAppLabel="H Drive"
       - name: Publish release
         env:
@@ -36,7 +36,7 @@ jobs:
           ls -lh "H_Drive_Test_${VERSION}.apk"
           stat -c "APK_BYTES=%s" "H_Drive_Test_${VERSION}.apk"
           gh release create "$GITHUB_REF_NAME" "H_Drive_Test_${VERSION}.apk" \
-            --title "H Drive Test ${VERSION} (side-by-side)" \
-            --notes "H Drive Test ${VERSION} — side-by-side variant, package com.aryanrg.rgdrive.test. Old app ke saath alag install hota hai, usay update nahi karta. Data/settings/login alag honge; Telegram login aur API key dobara lagana hoga. Purani app ka backup/settings mehfooz rahenge." \
+            --title "H Drive ${VERSION}" \
+            --notes "H Drive ${VERSION} by HOM Nexora Technology. Personal cloud storage powered by your own Telegram account, with a Google Drive inspired interface. Requirements: Android, a Telegram account, and your own Telegram API ID and API hash from my.telegram.org, entered only in the app and never shared." \
             || gh release upload "$GITHUB_REF_NAME" "H_Drive_Test_${VERSION}.apk" --clobber
           gh release delete-asset "$GITHUB_REF_NAME" "RG_Drive_Test_${VERSION}.apk" --yes || true
