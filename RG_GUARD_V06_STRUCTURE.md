@@ -18,7 +18,7 @@ engine. Not bundled unused, not a fake feature.
       install NDK, build AAR (cached by commit), verify libgojni.so
       inside, unit tests, signed release APK
 - [x] README.md — engine + licence attribution update
-- [ ] Push branch, CI build green, tag guard-v0.6.0, verify release
+- [x] Push branch, CI build green, tag guard-v0.6.0, verify release
       asset size + APK contains libgojni.so (arm64)
 
 ## Decisions preserved
