@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Article
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Radar
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -56,7 +57,15 @@ import com.aryanrg.rgguard.scanner.ApkReport
 import com.aryanrg.rgguard.scanner.AppScanner
 import com.aryanrg.rgguard.trust.TrustStore
 import com.aryanrg.rgguard.ui.screens.DashboardScreen
+import com.aryanrg.rgguard.network.LanDiscovery
+import com.aryanrg.rgguard.network.LanScanResult
+import com.aryanrg.rgguard.scanner.SignatureReport
+import com.aryanrg.rgguard.scanner.SignatureScanner
+import com.aryanrg.rgguard.threat.IpReport
+import com.aryanrg.rgguard.threat.IpReputation
 import com.aryanrg.rgguard.ui.screens.FirewallScreen
+import com.aryanrg.rgguard.ui.screens.IntelScreen
+import com.aryanrg.rgguard.wireguard.WireGuardStore
 import com.aryanrg.rgguard.ui.screens.LogsScreen
 import com.aryanrg.rgguard.ui.screens.NetworkScreen
 import com.aryanrg.rgguard.ui.screens.PrivacyScreen
@@ -84,6 +93,7 @@ private val tabs = listOf(
     Tab("Privacy", Icons.Filled.PrivacyTip),
     Tab("Network", Icons.Filled.Wifi),
     Tab("Vault", Icons.Filled.Lock),
+    Tab("Intel", Icons.Filled.Radar),
     Tab("Logs", Icons.Filled.Article),
     Tab("Settings", Icons.Filled.Settings)
 )
@@ -107,6 +117,7 @@ private fun GuardApp() {
     val rules = remember { FirewallRules(context) }
     val connLog = remember { ConnectionLog(context) }
     val vault = remember { VaultStore(context) }
+    val wireGuard = remember { WireGuardStore(context) }
 
     var tab by remember { mutableIntStateOf(0) }
     var result by remember { mutableStateOf<ScanResult?>(null) }
@@ -126,6 +137,13 @@ private fun GuardApp() {
     var vaultEntries by remember { mutableStateOf<List<VaultEntry>>(emptyList()) }
     var vaultStatus by remember { mutableStateOf<String?>(null) }
     var pendingExport by remember { mutableStateOf<VaultEntry?>(null) }
+    var wgSummary by remember { mutableStateOf(wireGuard.summary()) }
+    var wgStatus by remember { mutableStateOf<String?>(null) }
+    var sigReport by remember { mutableStateOf<SignatureReport?>(null) }
+    var sigStatus by remember { mutableStateOf<String?>(null) }
+    var ipReport by remember { mutableStateOf<IpReport?>(null) }
+    var lanResult by remember { mutableStateOf<LanScanResult?>(null) }
+    var lanScanning by remember { mutableStateOf(false) }
     var periodicScan by remember { mutableStateOf(PeriodicScanWorker.isEnabled(context)) }
 
     fun refreshEvents() {
@@ -282,6 +300,50 @@ private fun GuardApp() {
         pendingExport = null
     }
 
+    val wgPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            wgStatus = "Importing WireGuard config…"
+            scope.launch(Dispatchers.IO) {
+                try {
+                    val text = context.contentResolver.openInputStream(uri)?.bufferedReader()?.readText()
+                        ?: throw IllegalArgumentException("Could not open the selected file")
+                    val config = wireGuard.save(displayName(uri), text)
+                    logStore.append("WIREGUARD", "Imported config ${config.name}, endpoint ${config.endpoint}")
+                    withContext(Dispatchers.Main) {
+                        wgSummary = wireGuard.summary()
+                        wgStatus = "Config imported and stored encrypted."
+                    }
+                    refreshEvents()
+                } catch (e: Exception) {
+                    withContext(Dispatchers.Main) { wgStatus = "Import failed: ${e.message}" }
+                }
+            }
+        }
+    }
+
+    val sigPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            sigStatus = "Scanning signatures…"
+            scope.launch(Dispatchers.IO) {
+                try {
+                    val report = SignatureScanner.scanUri(context, uri, displayName(uri))
+                    logStore.append("SIGNATURE", "${report.fileName}: ${report.matches.size} rule(s) matched. ${report.verdict}")
+                    withContext(Dispatchers.Main) {
+                        sigReport = report
+                        sigStatus = null
+                    }
+                    refreshEvents()
+                } catch (e: Exception) {
+                    withContext(Dispatchers.Main) { sigStatus = "Scan failed: ${e.message}" }
+                }
+            }
+        }
+    }
+
     LaunchedEffect(Unit) {
         refreshEvents()
         refreshConnections()
@@ -401,7 +463,45 @@ private fun GuardApp() {
                         }
                     }
                 )
-                6 -> LogsScreen(
+                6 -> IntelScreen(
+                    wireGuardSummary = wgSummary,
+                    wireGuardStatus = wgStatus,
+                    onImportWireGuard = { wgPicker.launch(arrayOf("*/*")) },
+                    onProbeWireGuard = {
+                        wgStatus = "Checking endpoint…"
+                        scope.launch(Dispatchers.IO) {
+                            val result = wireGuard.probeEndpoint()
+                            withContext(Dispatchers.Main) { wgStatus = result }
+                        }
+                    },
+                    onClearWireGuard = {
+                        wireGuard.clear()
+                        wgSummary = null
+                        wgStatus = "WireGuard config removed."
+                    },
+                    signatureReport = sigReport,
+                    signatureStatus = sigStatus,
+                    onPickSignatureFile = { sigPicker.launch(arrayOf("*/*")) },
+                    ipReport = ipReport,
+                    onCheckIp = { ip -> ipReport = IpReputation.check(ip) },
+                    lanResult = lanResult,
+                    lanScanning = lanScanning,
+                    onScanLan = {
+                        if (!lanScanning) {
+                            lanScanning = true
+                            scope.launch(Dispatchers.IO) {
+                                val result = LanDiscovery.scan()
+                                logStore.append("LAN", "LAN scan ${result.subnet}: ${result.devices.size} device(s) found")
+                                withContext(Dispatchers.Main) {
+                                    lanResult = result
+                                    lanScanning = false
+                                }
+                                refreshEvents()
+                            }
+                        }
+                    }
+                )
+                7 -> LogsScreen(
                     events = events,
                     onShare = {
                         val text = events.joinToString("\n") { event ->

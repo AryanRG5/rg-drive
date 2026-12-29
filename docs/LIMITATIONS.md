@@ -18,3 +18,6 @@ evidence and leaves every destructive decision to the user.
 
 ## v0.2 firewall limits
 IPv4 + plain DNS only. DNS-over-HTTPS/TLS inside apps and IPv6 can bypass DNS filtering. Enabling the firewall replaces any other VPN. Per-app attribution uses Android connection-owner UID (Android 10+); unknown owners are logged as Unknown app and never auto-blocked.
+
+## v0.3 intel limits
+WireGuard tunnel is not run simultaneously with the firewall (single Android VPN slot); config import/status only. Signature scan is YARA-like local rules, not the YARA engine or a malware database. IP reputation is local classification, no cloud feed. LAN discovery can miss devices that block probes.

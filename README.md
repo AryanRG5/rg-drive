@@ -50,3 +50,6 @@ Hypatia was evaluated and rejected (archived/unmaintained since Nov 2024).
 
 ## v0.2.0
 Firewall/DNS (local VPN, per-app rules, domain rules), network monitor, APK picker analysis, periodic scan notifications, local threat intel, encrypted vault. Monitor Only default; explicit user rules always enforced; Balanced blocks malware domains, Strict also tracker/ad domains. One VPN slot only; DoH/IPv6 can bypass DNS filtering.
+
+## v0.3.0
+Intel tab: WireGuard .conf import/validation/encrypted storage + endpoint status (one VPN slot — tunnel cannot run with the firewall, stated in-app), YARA-like local signature scan of picked files, local IP reputation check, LAN device discovery (ARP + port probe, own Wi-Fi only).
