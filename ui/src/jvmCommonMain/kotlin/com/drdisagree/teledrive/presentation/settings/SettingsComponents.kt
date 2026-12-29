@@ -27,13 +27,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.remember
 import com.drdisagree.teledrive.presentation.components.GroupedList
+import com.drdisagree.teledrive.presentation.components.GroupedListScope
 import com.drdisagree.teledrive.presentation.components.rgClickable
 import com.drdisagree.teledrive.presentation.components.rgTouchFeedback
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.runtime.remember
-import com.drdisagree.teledrive.presentation.components.GroupedList
-import com.drdisagree.teledrive.presentation.components.rgClickable
-import com.drdisagree.teledrive.presentation.components.rgTouchFeedbackScope
 
 @Composable
 fun SettingsGroup(content: GroupedListScope.() -> Unit) {
