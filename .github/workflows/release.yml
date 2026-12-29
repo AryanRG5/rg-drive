@@ -14,7 +14,7 @@ jobs:
       - name: Unit tests
         run: |
           set +e
-          ./gradlew :app:testReleaseUnitTest --console=plain > build.log 2>&1
+          ./gradlew :app:testDebugUnitTest --console=plain > build.log 2>&1
           CODE=$?
           tail -100 build.log
           if [ $CODE -ne 0 ]; then
