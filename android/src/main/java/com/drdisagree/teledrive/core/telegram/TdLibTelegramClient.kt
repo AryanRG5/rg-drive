@@ -99,10 +99,11 @@ class TdLibTelegramClient(
 
     override suspend fun start(credentials: TelegramCredentials) {
         clientMutex.withLock {
+            val credentialsChanged = this.credentials != null && this.credentials != credentials
             this.credentials = credentials
             val failed = _authState.value is TelegramAuthState.Failed
-            if (client == null || failed || _authState.value == TelegramAuthState.Closed) {
-                if (failed) {
+            if (client == null || failed || credentialsChanged || _authState.value == TelegramAuthState.Closed) {
+                if (failed || credentialsChanged) {
                     client?.let { stale -> runCatching { stale.send(TdApi.Close()) { } } }
                     client = null
                 }

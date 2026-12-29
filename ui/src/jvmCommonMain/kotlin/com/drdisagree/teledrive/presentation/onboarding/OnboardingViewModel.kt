@@ -146,18 +146,19 @@ class OnboardingViewModel(
     }
 
     fun submitCredentials(apiIdText: String, apiHash: String) {
-        val apiId = apiIdText.trim().toIntOrNull()
+        val apiId = apiIdText.filter { it.isDigit() }.toIntOrNull()
         if (apiId == null || apiId <= 0) {
             _uiState.update { it.copy(error = UiText.Resource(Res.string.onboarding_api_id_number)) }
             return
         }
-        if (apiHash.trim().length < 16) {
+        val cleanHash = apiHash.filterNot { it.isWhitespace() }.lowercase()
+        if (cleanHash.length < 16) {
             _uiState.update { it.copy(error = UiText.Resource(Res.string.onboarding_api_hash_short)) }
             return
         }
         runAction {
             val result =
-                telegramAuthRepository.configure(TelegramCredentials(apiId, apiHash.trim()))
+                telegramAuthRepository.configure(TelegramCredentials(apiId, cleanHash))
             if (result is AppResult.Success) {
                 onAuthStateChanged(telegramAuthRepository.authState.value)
             }
