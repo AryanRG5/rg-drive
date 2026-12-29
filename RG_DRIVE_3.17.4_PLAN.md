@@ -43,3 +43,9 @@ folders select kar lo. Manual upload par asar nahi.
       releases se, Test app ko test-v* aur normal app ko v* release,
       notify + download dialog pehle se hai; sirf public GitHub API
       read, koi personal data nahi bheja jata
+- [x] 10. Backup timer fix: code parha — gate logic theek thi lekin
+      timer setting badalne par transfer queue dobara kick nahi hoti thi
+      (off karne par bhi purana resume delay chalta rehta), aur window
+      khulne par sirf queued transfers chalte thay, naya scan nahi hota
+      tha. Fix: timer change par rekick, resume worker window par scan
+      + kick, app start par window resume schedule.

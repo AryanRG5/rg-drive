@@ -163,7 +163,13 @@ class SettingsViewModel(
             }
             if (current.allowMeteredTransfers != previous.allowMeteredTransfers ||
                 current.backupChargingOnly != previous.backupChargingOnly ||
-                current.backupWifiOnly != previous.backupWifiOnly
+                current.backupWifiOnly != previous.backupWifiOnly ||
+                // RG Drive: backup timer on/off ya window badle to queue
+                // foran dobara check ho, warna purana hold/resume delay
+                // chalta rehta tha aur timer kaam nahi karta lagta tha.
+                current.backupScheduleEnabled != previous.backupScheduleEnabled ||
+                current.backupWindowStartMinutes != previous.backupWindowStartMinutes ||
+                current.backupWindowEndMinutes != previous.backupWindowEndMinutes
             ) {
                 transferScheduler.rekick(current.allowMeteredTransfers)
             }

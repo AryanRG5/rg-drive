@@ -11,6 +11,8 @@ import com.drdisagree.teledrive.core.proxy.ProxyFailover
 import com.drdisagree.teledrive.core.telegram.ForegroundReconnector
 import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.publish.PublishScheduler
+import com.drdisagree.teledrive.core.transfer.BackupGate
+import com.drdisagree.teledrive.core.transfer.BackupResumeScheduler
 import com.drdisagree.teledrive.core.transfer.MaintenanceScheduler
 import com.drdisagree.teledrive.core.transfer.MediaStoreWatcher
 import com.drdisagree.teledrive.di.appModules
@@ -36,6 +38,8 @@ class TeleDriveApplication : Application(), SingletonImageLoader.Factory {
     private val appNotifications: AppNotifications by inject()
 
     private val maintenanceScheduler: MaintenanceScheduler by inject()
+
+    private val backupResumeScheduler: BackupResumeScheduler by inject()
 
     private val settingsRepository: SettingsRepository by inject()
 
@@ -102,6 +106,19 @@ class TeleDriveApplication : Application(), SingletonImageLoader.Factory {
                 instantBackup = prefs.instantBackupEnabled,
                 updateChecks = prefs.updateCheckEnabled
             )
+            // RG Drive: backup timer on ho to window khulne ka resume
+            // app start par hi schedule kar do, taake phone restart ke
+            // baad bhi timer apne waqt par backup chalaye.
+            if (prefs.backupScheduleEnabled && prefs.autoBackupEnabled) {
+                val now = java.time.LocalTime.now()
+                backupResumeScheduler.resumeWhen(
+                    prefs.backupChargingOnly,
+                    prefs.backupWifiOnly,
+                    BackupGate.minutesUntilWindowStart(
+                        prefs, now.hour * 60 + now.minute
+                    ).toLong()
+                )
+            }
         }
         // Limite da cache (Definições), também para o que se lê do Telegram: verificado
         // 2 min depois de abrir e de 30 em 30 min com a app viva (como o PC).

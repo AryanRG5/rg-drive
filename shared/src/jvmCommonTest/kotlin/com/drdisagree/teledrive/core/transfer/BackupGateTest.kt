@@ -102,4 +102,17 @@ class BackupGateTest {
             BackupGate.minutesUntilWindowStart(UserPreferences(backupScheduleEnabled = false), 12 * 60)
         )
     }
+
+    @Test
+    fun `overnight window resume delay wraps past midnight`() {
+        val prefs = UserPreferences(
+            backupScheduleEnabled = true,
+            backupWindowStartMinutes = 23 * 60,
+            backupWindowEndMinutes = 2 * 60
+        )
+        assertEquals(11 * 60, BackupGate.minutesUntilWindowStart(prefs, 12 * 60))
+        assertEquals(0, BackupGate.minutesUntilWindowStart(prefs, 23 * 60 + 30))
+        assertEquals(0, BackupGate.minutesUntilWindowStart(prefs, 60))
+        assertEquals(60, BackupGate.minutesUntilWindowStart(prefs, 22 * 60))
+    }
 }
