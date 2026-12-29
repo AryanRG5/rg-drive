@@ -23,7 +23,7 @@ folders select kar lo. Manual upload par asar nahi.
       (folder selection se farq nahi parta), skipped count record,
       session ke skippedFiles me shamil; manual upload untouched
 - [x] 5. Version 3.17.4 / versionCode 26, unit test likha (local Java nahi, CI build se verify)
-- [ ] 6. GitHub test release publish, link + exact size verify
+- [x] 6. GitHub test release publish, link + exact size verify
 
 ## Notes
 - Sirf backup scan par lagega; haath se pick ki hui file (manual
