@@ -26,3 +26,7 @@ Orders (29 Dec 2026), 3.17.5 ke baad:
 - Internal package/class names nahi badle (logic/data mehfooz).
 - Purane Telegram markers (#teledrive-*) reading me rakhe taake purana data mile;
   naye likhne me #hdrive-* hoga.
+
+## Logo2 (3.17.7)
+- [ ] Approved logo2 as H Drive logo: app bar, About, launcher icons
+- [ ] Version 3.17.7 / versionCode 29, tag test-v3.17.7

@@ -11,13 +11,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.drdisagree.teledrive.resources.Res
-import com.drdisagree.teledrive.resources.hom_nexora_logo
+import com.drdisagree.teledrive.resources.h_drive_logo
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * H Drive HOM Nexora brand logo, ek alag component taake har main jagah
- * (home top bar corner/title ke saath, storage banner, About) ek jaisa,
- * sahi adjust hua logo lage — gol konay, halki border, koi stretch nahi.
+ * H Drive logo (approved logo2), one shared component for the home top bar
+ * and About, with rounded corners and no stretching. The storage banner
+ * intentionally has no logo.
  */
 @Composable
 fun RgBrandLogo(
@@ -27,8 +27,8 @@ fun RgBrandLogo(
 ) {
     val shape = RoundedCornerShape(cornerRadius)
     Image(
-        painter = painterResource(Res.drawable.hom_nexora_logo),
-        contentDescription = "HOM Nexora Technology",
+        painter = painterResource(Res.drawable.h_drive_logo),
+        contentDescription = "H Drive",
         modifier = modifier
             .size(size)
             .clip(shape)
