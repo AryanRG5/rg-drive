@@ -3,6 +3,7 @@ package com.drdisagree.teledrive.core.telegram
 import com.drdisagree.teledrive.core.common.SafeLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.withLock
 import org.drinkless.tdlib.TdApi
 
@@ -117,7 +118,7 @@ class RgForumTopics(
 
     /** Kind of a chat, for drive discovery/selection. Throws the real error. */
     suspend fun chatKind(chatId: Long): ChatKind {
-        val chat = send(TdApi.GetChat(chatId)) as? TdApi.Chat
+        val chat = sendWithRetry(TdApi.GetChat(chatId)) as? TdApi.Chat
             ?: throw TelegramException(500, "Telegram did not return the chat information")
         val type = chat.type as? TdApi.ChatTypeSupergroup
             ?: return ChatKind(
@@ -129,7 +130,7 @@ class RgForumTopics(
                 isCreator = false,
                 isPrivate = false
             )
-        val supergroup = send(TdApi.GetSupergroup(type.supergroupId)) as? TdApi.Supergroup
+        val supergroup = sendWithRetry(TdApi.GetSupergroup(type.supergroupId)) as? TdApi.Supergroup
             ?: throw TelegramException(500, "Telegram did not return the supergroup information")
         return ChatKind(
             chatId = chatId,
@@ -170,7 +171,9 @@ class RgForumTopics(
 
     /** Upload gate: a channel or a group without verified topics cannot upload. */
     suspend fun validateUploadDrive(chatId: Long) {
-        ensure(chatId, forceVerify = true)
+        // Cached verified topics are enough for an upload; live re-verification
+        // on every file made a GetForumTopics timeout fail uploads repeatedly.
+        ensure(chatId, forceVerify = false)
     }
 
     /**
@@ -245,14 +248,68 @@ class RgForumTopics(
     }
 
     private suspend fun ensureLocked(chatId: Long, forceVerify: Boolean): Map<String, Long> {
-        if (!forceVerify) {
-            verifiedByChat[chatId]?.let { verified ->
-                val fresh = System.currentTimeMillis() - verified.verifiedAtMs < VERIFY_TTL_MS
-                if (fresh && verified.ids.keys.containsAll(RgFileRouting.TOPICS)) {
-                    return verified.ids
-                }
+        val cached = completeCache(chatId)
+        if (!forceVerify && cached != null) {
+            val verifiedAt = verifiedByChat[chatId]?.verifiedAtMs ?: 0L
+            if (System.currentTimeMillis() - verifiedAt < VERIFY_TTL_MS) return cached
+            // Persisted cache from a previous session: trust it for uploads
+            // and refresh live in the background paths, not per file.
+            if (verifiedAt == 0L) return cached
+        }
+        return try {
+            ensureLiveLocked(chatId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (cached != null && isTransient(e)) {
+                SafeLog.w(TAG, "Live topic verify failed transiently, using cached topic IDs: ${e.message}")
+                cached
+            } else throw e
+        }
+    }
+
+    private suspend fun completeCache(chatId: Long): Map<String, Long>? {
+        verifiedByChat[chatId]?.ids?.takeIf { it.keys.containsAll(RgFileRouting.TOPICS) }
+            ?.let { return it }
+        val persisted = loadPersisted(chatId)
+        if (!persisted.keys.containsAll(RgFileRouting.TOPICS)) return null
+        val ids = RgFileRouting.TOPICS.associateWith { persisted.getValue(it) }
+        // verifiedAtMs=0 marks persisted-only; ensureLocked trusts it for
+        // uploads while force-verify paths still refresh it live.
+        verifiedByChat[chatId] = VerifiedTopics(ids, 0L)
+        return ids
+    }
+
+    private fun isTransient(e: Throwable): Boolean {
+        var cur: Throwable? = e
+        while (cur != null) {
+            if (cur is TelegramException && (cur.code == 408 || cur.code == 429)) return true
+            val m = cur.message.orEmpty()
+            if (Regex("\\[(408|429|5\\d\\d)]").containsMatchIn(m) || m.contains("did not answer", true) || m.contains("timeout", true)) return true
+            cur = cur.cause
+        }
+        return false
+    }
+
+    /** Retry transient Telegram reads with backoff (408 timeout, 429, 5xx). */
+    private suspend fun sendWithRetry(function: TdApi.Function<*>): TdApi.Object {
+        var last: Exception? = null
+        for (attempt in 0..RETRY_ATTEMPTS) {
+            try { return send(function) }
+            catch (e: CancellationException) { throw e }
+            catch (e: Exception) {
+                last = e
+                if (!isTransient(e) || attempt == RETRY_ATTEMPTS) throw e
+                val wait = (e as? TelegramException)?.retryAfterSeconds?.times(1000L)
+                    ?: (RETRY_BASE_MS shl attempt)
+                SafeLog.w(TAG, "Transient Telegram read failed (attempt ${attempt+1}), retrying in ${wait}ms: ${e.message}")
+                delay(wait.coerceAtMost(RETRY_MAX_MS))
             }
         }
+        throw last ?: TelegramException(500, "Telegram request failed")
+    }
+
+    private suspend fun ensureLiveLocked(chatId: Long): Map<String, Long> {
 
         val kind = try {
             chatKind(chatId)
@@ -502,7 +559,7 @@ class RgForumTopics(
                 ),
                 requiredFields = setOf("chatId", "limit")
             )
-            val result = send(function)
+            val result = sendWithRetry(function)
             val topics = (result.fieldValue("topics") as? Array<*>).orEmpty()
             if (topics.isEmpty()) return all.values.toList()
             topics.mapNotNull { it?.let(::parseTopic) }
@@ -677,7 +734,10 @@ class RgForumTopics(
 
     private companion object {
         const val TAG = "RgForumTopics"
-        const val VERIFY_TTL_MS = 5 * 60 * 1_000L
+        const val VERIFY_TTL_MS = 30 * 60 * 1_000L
+        const val RETRY_ATTEMPTS = 3
+        const val RETRY_BASE_MS = 1_000L
+        const val RETRY_MAX_MS = 15_000L
         const val TOPIC_PAGE_LIMIT = 100
         const val MAX_TOPIC_PAGES = 20
         const val GENERAL_TOPIC_ID = 1L
