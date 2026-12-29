@@ -15,9 +15,14 @@ class EventLogStore(context: Context) {
 
     @Synchronized
     fun append(type: String, message: String) {
-        val events = (readAll() + LogEvent(System.currentTimeMillis(), type, message))
-            .takeLast(MAX_EVENTS)
-        writeAll(events)
+        // Logging must never crash the app (Keystore/disk failures are
+        // swallowed here; the security feature itself keeps working).
+        try {
+            val events = (readAll() + LogEvent(System.currentTimeMillis(), type, message))
+                .takeLast(MAX_EVENTS)
+            writeAll(events)
+        } catch (_: Exception) {
+        }
     }
 
     @Synchronized

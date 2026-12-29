@@ -17,6 +17,13 @@ object GuardColors {
     val TextPrimary = Color(0xFFFFFFFF)
     val TextSecondary = Color(0xFFB3B3B3)
     val Outline = Color(0xFF2A2A2A)
+    // v0.5 premium scale
+    val BackgroundTop = Color(0xFF120607)
+    val SurfaceTop = Color(0xFF1C1C1E)
+    val SurfaceBottom = Color(0xFF0D0D0F)
+    val RedDeep = Color(0xFF8F0400)
+    val RedGlow = Color(0xFFFF2E1F)
+    val TextMuted = Color(0xFF8E8E93)
 }
 
 private val GuardScheme = darkColorScheme(

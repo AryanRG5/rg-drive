@@ -22,13 +22,19 @@ class AppScanner(private val context: Context) {
         val adminPackages = activeDeviceAdminPackages()
 
         val flags = PackageManager.GET_PERMISSIONS
-        val packages: List<PackageInfo> = if (Build.VERSION.SDK_INT >= 33) {
-            pm.getInstalledPackages(PackageManager.PackageInfoFlags.of(flags.toLong()))
-        } else {
-            @Suppress("DEPRECATION") pm.getInstalledPackages(flags)
+        val packages: List<PackageInfo> = try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                pm.getInstalledPackages(PackageManager.PackageInfoFlags.of(flags.toLong()))
+            } else {
+                @Suppress("DEPRECATION") pm.getInstalledPackages(flags)
+            }
+        } catch (_: Exception) {
+            // PackageManager failure must not crash the app on open.
+            emptyList()
         }
 
         return packages.mapNotNull { info ->
+          try {
             val appInfo = info.applicationInfo ?: return@mapNotNull null
             val pkg = info.packageName
             if (pkg == context.packageName) return@mapNotNull null
@@ -55,7 +61,7 @@ class AppScanner(private val context: Context) {
 
             AppRisk(
                 packageName = pkg,
-                label = pm.getApplicationLabel(appInfo).toString(),
+                label = runCatching { pm.getApplicationLabel(appInfo).toString() }.getOrDefault(pkg),
                 versionName = info.versionName ?: "?",
                 isSystemApp = isSystem,
                 installer = installer,
@@ -68,6 +74,9 @@ class AppScanner(private val context: Context) {
                 firstInstallTime = info.firstInstallTime,
                 lastUpdateTime = info.lastUpdateTime
             )
+          } catch (_: Exception) {
+            null // one bad package must not kill the whole scan
+          }
         }.sortedWith(compareByDescending<AppRisk> { it.score }.thenBy { it.label.lowercase() })
     }
 

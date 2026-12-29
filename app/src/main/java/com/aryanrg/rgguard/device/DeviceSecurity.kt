@@ -19,14 +19,15 @@ import java.time.temporal.ChronoUnit
 class DeviceSecurity(private val context: Context) {
 
     fun checks(): List<DeviceCheck> = listOf(
-        rootCheck(),
-        developerOptionsCheck(),
-        usbDebuggingCheck(),
-        screenLockCheck(),
-        securityPatchCheck(),
-        androidVersionCheck(),
-        verifiedBootInfo()
-    )
+        ::rootCheck, ::developerOptionsCheck, ::usbDebuggingCheck,
+        ::screenLockCheck, ::securityPatchCheck, ::androidVersionCheck,
+        ::verifiedBootInfo
+    ).map { check ->
+        // One failing check reports INFO; it never crashes the scan.
+        runCatching { check() }.getOrElse {
+            DeviceCheck("Device check", "This check could not run on this device.", CheckStatus.INFO)
+        }
+    }
 
     private fun rootCheck(): DeviceCheck {
         val suPaths = listOf(

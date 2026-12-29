@@ -21,7 +21,13 @@ object CryptoStore {
 
     private fun key(): SecretKey {
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        (keyStore.getEntry(ALIAS, null) as? KeyStore.SecretKeyEntry)?.let { return it.secretKey }
+        try {
+            (keyStore.getEntry(ALIAS, null) as? KeyStore.SecretKeyEntry)?.let { return it.secretKey }
+        } catch (_: Exception) {
+            // Corrupt/unreadable key entry (seen on some Samsung builds):
+            // drop the alias and regenerate once instead of crashing.
+            try { keyStore.deleteEntry(ALIAS) } catch (_: Exception) { }
+        }
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
         generator.init(
             KeyGenParameterSpec.Builder(

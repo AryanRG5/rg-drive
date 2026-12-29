@@ -101,8 +101,17 @@ private val tabs = listOf(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        com.aryanrg.rgguard.threat.BlocklistStore.init(this)
-        PeriodicScanWorker.schedule(this, PeriodicScanWorker.isEnabled(this))
+        // Crash guard first: record any future crash instead of guessing.
+        com.aryanrg.rgguard.crash.CrashGuard.install(this)
+        // 85k-domain blocklist loads off the main thread (was blocking
+        // startup); firewall checks simply see it a moment later.
+        Thread {
+            runCatching { com.aryanrg.rgguard.threat.BlocklistStore.init(this) }
+        }.start()
+        // WorkManager scheduling must never stop the app opening.
+        runCatching {
+            PeriodicScanWorker.schedule(this, PeriodicScanWorker.isEnabled(this))
+        }
         setContent {
             RGGuardTheme { GuardApp() }
         }
@@ -123,47 +132,48 @@ private fun GuardApp() {
     var tab by remember { mutableIntStateOf(0) }
     var result by remember { mutableStateOf<ScanResult?>(null) }
     var scanning by remember { mutableStateOf(false) }
-    var trusted by remember { mutableStateOf(trustStore.trustedPackages()) }
-    var mode by remember { mutableStateOf(trustStore.mode()) }
+    var scanError by remember { mutableStateOf<String?>(null) }
+    var trusted by remember { mutableStateOf(runCatching { trustStore.trustedPackages() }.getOrDefault(emptySet())) }
+    var mode by remember { mutableStateOf(runCatching { trustStore.mode() }.getOrDefault(ProtectionMode.MONITOR)) }
     var events by remember { mutableStateOf<List<LogEvent>>(emptyList()) }
     var connections by remember { mutableStateOf<List<ConnectionEntry>>(emptyList()) }
     var firewallRunning by remember { mutableStateOf(GuardVpnService.isRunning) }
     var allowedCount by remember { mutableLongStateOf(GuardVpnService.allowedCount) }
     var blockedCount by remember { mutableLongStateOf(GuardVpnService.blockedCount) }
-    var blockedApps by remember { mutableStateOf(rules.blockedApps()) }
-    var blockedDomains by remember { mutableStateOf(rules.customBlockedDomains()) }
-    var allowedDomains by remember { mutableStateOf(rules.customAllowedDomains()) }
+    var blockedApps by remember { mutableStateOf(runCatching { rules.blockedApps() }.getOrDefault(emptySet())) }
+    var blockedDomains by remember { mutableStateOf(runCatching { rules.customBlockedDomains() }.getOrDefault(emptySet())) }
+    var allowedDomains by remember { mutableStateOf(runCatching { rules.customAllowedDomains() }.getOrDefault(emptySet())) }
     var apkReport by remember { mutableStateOf<ApkReport?>(null) }
     var apkStatus by remember { mutableStateOf<String?>(null) }
     var vaultEntries by remember { mutableStateOf<List<VaultEntry>>(emptyList()) }
     var vaultStatus by remember { mutableStateOf<String?>(null) }
     var pendingExport by remember { mutableStateOf<VaultEntry?>(null) }
-    var wgSummary by remember { mutableStateOf(wireGuard.summary()) }
+    var wgSummary by remember { mutableStateOf(runCatching { wireGuard.summary() }.getOrNull()) }
     var wgStatus by remember { mutableStateOf<String?>(null) }
     var sigReport by remember { mutableStateOf<SignatureReport?>(null) }
     var sigStatus by remember { mutableStateOf<String?>(null) }
     var ipReport by remember { mutableStateOf<IpReport?>(null) }
     var lanResult by remember { mutableStateOf<LanScanResult?>(null) }
     var lanScanning by remember { mutableStateOf(false) }
-    var periodicScan by remember { mutableStateOf(PeriodicScanWorker.isEnabled(context)) }
+    var periodicScan by remember { mutableStateOf(runCatching { PeriodicScanWorker.isEnabled(context) }.getOrDefault(true)) }
 
     fun refreshEvents() {
         scope.launch(Dispatchers.IO) {
-            val loaded = logStore.readAll()
+            val loaded = runCatching { logStore.readAll() }.getOrDefault(emptyList())
             withContext(Dispatchers.Main) { events = loaded }
         }
     }
 
     fun refreshConnections() {
         scope.launch(Dispatchers.IO) {
-            val loaded = connLog.readAll()
+            val loaded = runCatching { connLog.readAll() }.getOrDefault(emptyList())
             withContext(Dispatchers.Main) { connections = loaded }
         }
     }
 
     fun refreshVault() {
         scope.launch(Dispatchers.IO) {
-            val loaded = vault.entries()
+            val loaded = runCatching { vault.entries() }.getOrDefault(emptyList())
             withContext(Dispatchers.Main) { vaultEntries = loaded }
         }
     }
@@ -171,7 +181,9 @@ private fun GuardApp() {
     fun runScan() {
         if (scanning) return
         scanning = true
+        scanError = null
         scope.launch(Dispatchers.IO) {
+          try {
             val apps = AppScanner(context).scan()
             val scan = ScanResult(
                 apps = apps,
@@ -190,12 +202,20 @@ private fun GuardApp() {
                 logStore.append("HIGH_RISK", "${app.label} (${app.packageName}) scored ${app.score}: " +
                     app.reasons.joinToString("; "))
             }
-            val loadedEvents = logStore.readAll()
+            val loadedEvents = runCatching { logStore.readAll() }.getOrDefault(emptyList())
             withContext(Dispatchers.Main) {
                 result = scan
                 events = loadedEvents
-                scanning = false
             }
+          } catch (e: Exception) {
+            // A scan failure must never close the app (v0.4 crash):
+            // show the reason on the dashboard instead.
+            withContext(Dispatchers.Main) {
+                scanError = "Scan could not finish: ${e.javaClass.simpleName}: ${e.message}"
+            }
+          } finally {
+            withContext(Dispatchers.Main) { scanning = false }
+          }
         }
     }
 
@@ -361,7 +381,7 @@ private fun GuardApp() {
     Scaffold(
         containerColor = GuardColors.Background,
         bottomBar = {
-            NavigationBar(containerColor = GuardColors.Surface) {
+            NavigationBar(containerColor = GuardColors.Background) {
                 tabs.forEachIndexed { index, item ->
                     NavigationBarItem(
                         selected = tab == index,
@@ -373,11 +393,11 @@ private fun GuardApp() {
                         icon = { Icon(item.icon, contentDescription = item.title) },
                         label = { Text(item.title, fontSize = 9.sp) },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = GuardColors.RedSoft,
+                            selectedIconColor = GuardColors.TextPrimary,
                             selectedTextColor = GuardColors.RedSoft,
                             unselectedIconColor = GuardColors.TextSecondary,
                             unselectedTextColor = GuardColors.TextSecondary,
-                            indicatorColor = GuardColors.SurfaceVariant
+                            indicatorColor = GuardColors.Red
                         )
                     )
                 }
@@ -386,7 +406,7 @@ private fun GuardApp() {
     ) { padding ->
         Box(Modifier.padding(padding)) {
             when (tab) {
-                0 -> DashboardScreen(result, scanning, mode, onRescan = { runScan() })
+                0 -> DashboardScreen(result, scanning, mode, scanError, onRescan = { runScan() })
                 1 -> FirewallScreen(
                     apps = result?.apps.orEmpty(),
                     running = firewallRunning,

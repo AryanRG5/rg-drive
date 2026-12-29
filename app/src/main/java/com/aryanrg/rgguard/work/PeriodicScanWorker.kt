@@ -120,6 +120,7 @@ class PeriodicScanWorker(context: Context, params: WorkerParameters) :
         private const val WORK_NAME = "rg_guard_periodic_scan"
 
         fun schedule(context: Context, enabled: Boolean) {
+          try {
             val wm = WorkManager.getInstance(context)
             if (!enabled) {
                 wm.cancelUniqueWork(WORK_NAME)
@@ -133,6 +134,9 @@ class PeriodicScanWorker(context: Context, params: WorkerParameters) :
             wm.enqueueUniquePeriodicWork(
                 WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, request
             )
+          } catch (_: Exception) {
+            // Scheduling failure must never stop the app opening.
+          }
         }
 
         fun isEnabled(context: Context): Boolean =

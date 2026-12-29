@@ -13,8 +13,8 @@ android {
         applicationId = "com.aryanrg.rgguard"
         minSdk = 26
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.5.0"
     }
 
     // Permanent signing key is supplied by CI secrets only (never in repo),
@@ -32,8 +32,11 @@ android {
     }
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            // R8 minify/shrink OFF: v0.4 crashed on the user's phone and
+            // the minified build was never device-tested. Reliability
+            // first; APK is a little larger.
+            isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
