@@ -14,8 +14,8 @@ class CropMathTest {
     @Test fun centreCropOfWidePicture() {
         val r = CropMath.rect(4000, 3000, tw, th, CropAdjust())
         assertEquals(3000, r.height)
-        assertEquals((3000f * tw / th).toInt(), r.width, 2)
-        assertEquals((4000 - r.width) / 2, r.left, 1)
+        assertTrue(kotlin.math.abs((3000f * tw / th).toInt() - r.width) <= 2)
+        assertTrue(kotlin.math.abs((4000 - r.width) / 2 - r.left) <= 1)
         assertEquals(0, r.top)
     }
 
@@ -57,7 +57,7 @@ class CropMathTest {
             zoomChange = 1f, srcW = 4000, srcH = 3000, targetW = tw, targetH = th)
         val r0 = CropMath.rect(4000, 3000, tw, th, start)
         val r1 = CropMath.rect(4000, 3000, tw, th, dragged)
-        assertEquals(r0.width, r1.left - r0.left, 2)
+        assertTrue(kotlin.math.abs(r0.width - (r1.left - r0.left)) <= 2)
     }
 
     @Test fun pinchZoomClampedToMaxZoom() {
