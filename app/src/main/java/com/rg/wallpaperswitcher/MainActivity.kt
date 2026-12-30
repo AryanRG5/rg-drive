@@ -209,6 +209,10 @@ class MainActivity : ComponentActivity() {
                 GhostButton("Add PRIVATE tile", Modifier.weight(1f)) { addTile(PrivateTileService::class.java, "PRIVATE") }
                 GhostButton("Add PUBLIC tile", Modifier.weight(1f)) { addTile(PublicTileService::class.java, "PUBLIC") }
             }
+            if (files.isNotEmpty()) Text(
+                "👆 Picture par tap karo → Adjustment + HD Enhance screen khulegi",
+                color = Premium.GoldLight, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+            )
             if (files.isEmpty()) Text(
                 "${tab.title} ${surface.title} ka abhi koi wallpaper nahi. Upar wale button se add karo.",
                 color = Premium.Muted, fontSize = 13.sp
@@ -226,44 +230,23 @@ class MainActivity : ComponentActivity() {
         }
 
         preview?.let { f ->
-            var crop by remember(f, tab, surface) {
-                mutableStateOf(CropStore.get(this@MainActivity, tab, surface, f))
-            }
-            AlertDialog(
-                onDismissRequest = { preview = null },
-                text = {
-                    Column {
-                        WallpaperThumb(
-                            f, 540, 960,
-                            Modifier.fillMaxWidth().aspectRatio(540f / 960f), crop
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        Text("Adjustment / Crop — HD", color = Premium.White, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 14.sp)
-                        Text("Zoom", color = Premium.Muted, fontSize = 12.sp)
-                        Slider(crop.zoom, { crop = crop.copy(zoom = it) }, valueRange = 1f..3f)
-                        Text("Left / Right", color = Premium.Muted, fontSize = 12.sp)
-                        Slider(crop.offsetX, { crop = crop.copy(offsetX = it) }, valueRange = -1f..1f)
-                        Text("Up / Down", color = Premium.Muted, fontSize = 12.sp)
-                        Slider(crop.offsetY, { crop = crop.copy(offsetY = it) }, valueRange = -1f..1f)
-                        TextButton(onClick = { crop = CropAdjust() }) { Text("Reset adjustment") }
+            // Full-screen Adjustment + HD Enhance (v2.3 ka chhota dialog user ko mila hi nahi).
+            AdjustmentScreen(
+                mode = tab, surface = surface, file = f,
+                initialCrop = CropStore.get(this@MainActivity, tab, surface, f),
+                onBack = { preview = null },
+                onApply = { adj ->
+                    val m = tab; val sf = surface
+                    CropStore.save(this@MainActivity, m, sf, f, adj)
+                    lifecycleScope.launch {
+                        ModeManager.select(this@MainActivity, m, sf, f)
+                        tick++
+                        apply(m)
                     }
+                    preview = null
                 },
-                confirmButton = {
-                    Button(onClick = {
-                        val m = tab
-                        val sf = surface
-                        val adj = crop
-                        CropStore.save(this@MainActivity, m, sf, f, adj)
-                        lifecycleScope.launch {
-                            ModeManager.select(this@MainActivity, m, sf, f)
-                            tick++
-                            // "Lagao" dabate hi hamesha apply ho, mode active ho ya na ho.
-                            apply(m)
-                        }
-                        preview = null
-                    }) { Text("${surface.title} par lagao") }
-                },
-                dismissButton = { TextButton(onClick = { f.delete(); preview = null; tick++ }) { Text("Delete") } }
+                onDelete = { f.delete(); preview = null; tick++ },
+                onEnhanced = { toast(it); tick++ }
             )
         }
     }

@@ -168,6 +168,12 @@ fun WallpaperTile(file: File, selected: Boolean, onClick: () -> Unit) {
             .clickable(onClick = onClick).padding(4.dp)
     ) {
         WallpaperThumb(file, 240, 420, Modifier.fillMaxWidth().aspectRatio(240f / 420f).clip(RoundedCornerShape(14.dp)))
+        Box(
+            Modifier.align(Alignment.BottomCenter).padding(bottom = 7.dp).clip(CircleShape)
+                .background(Color.Black.copy(alpha = .72f))
+                .border(1.dp, Premium.Gold.copy(alpha = .6f), CircleShape)
+                .padding(horizontal = 8.dp, vertical = 3.dp)
+        ) { Text("HD • Adjust", color = Premium.GoldLight, fontSize = 9.sp, fontWeight = FontWeight.Black) }
         if (selected) Box(
             Modifier.align(Alignment.TopEnd).padding(6.dp).size(24.dp).clip(CircleShape)
                 .background(Premium.GoldBrush), contentAlignment = Alignment.Center

@@ -84,6 +84,8 @@ object Wallpapers {
                     raw.copyTo(out, overwrite = true)
                 }
                 check(out.length() > 0) { "empty out" }
+                // Auto HD: nayi picture add hote hi clear + Full High Resolution convert.
+                HdEnhancer.enhance(out)
             }.isSuccess
             raw.delete()
             if (ok) added += out else { out.delete(); failed++ }
