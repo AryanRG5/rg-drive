@@ -9,7 +9,7 @@
 
 ## Use
 1. Family aur Private dono mein wallpapers add karo, target "Both" rakho.
-2. Quick Panel > edit (pencil/+) > RG Switch add karo.
+2. Quick Panel > edit (pencil/+) > PRIVATE aur PUBLIC dono add karo.
 
 ## Test checklist
 Home/Lock/Both, tile toggle, locked phone par tile, reboot ke baad mode, bari photo.
@@ -20,3 +20,9 @@ Home/Lock/Both, tile toggle, locked phone par tile, reboot ke baad mode, bari ph
 - Target sirf Home ya Lock ho to dusri screen ka purana wallpaper waisa hi rehta hai.
 - Samsung "Dynamic Lock screen" on ho to lock wallpaper override ho sakta hai.
 - Uninstall karne par app ki copies delete ho jati hain.
+
+## v2 test (phone par)
+1. Purani app ke upar install karo (same computer/debug key), uninstall mat karo. Images aur settings check karo.
+2. PRIVATE tile: Private lage. PUBLIC: Family > Professional > Family.
+3. PRIVATE ke baad PUBLIC: Family aaye. Dono tiles ke labels sync hon.
+4. Jaldi jaldi taps, khali collection, locked phone, reboot, Home/Lock/Both.

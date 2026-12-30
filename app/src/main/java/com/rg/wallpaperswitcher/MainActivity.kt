@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -119,30 +120,34 @@ class MainActivity : ComponentActivity() {
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
 
-    private fun apply(m: Mode) = Wallpapers.switch(this, m) { toast(it ?: "${m.title} mode on"); tick++ }
+    private fun apply(m: Mode) = ModeManager.switch(this, { m }) { _, error -> toast(error ?: "${m.title} mode on") }
 
     @Composable
     private fun Home() {
         var preview by remember { mutableStateOf<File?>(null) }
-        val current = remember(tick) { Wallpapers.mode(this) }
-        val target = remember(tick) { Wallpapers.target(this) }
+        val prefs = remember { ModeManager.data(this) }.collectAsState(null).value ?: return
+        val current = ModeManager.mode(prefs)
+        val target = ModeManager.target(prefs)
         val files = remember(tick, tab) { Wallpapers.list(this, tab) }
-        val chosen = remember(tick, tab) { Wallpapers.selected(this, tab) }
+        val chosen = ModeManager.selected(prefs, files, tab)
         Column(Modifier.safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("RG Wallpaper Switcher", style = MaterialTheme.typography.headlineSmall)
             Text("Active: ${current.title} mode", color = MaterialTheme.colorScheme.primary)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Mode.entries.forEach { m ->
-                    Button(onClick = { tab = m; apply(m) }, Modifier.weight(1f).height(64.dp)) { Text("${m.title} mode") }
+                    Button(onClick = { tab = m; apply(m) }, Modifier.weight(1f).height(64.dp), contentPadding = PaddingValues(4.dp)) { Text(m.title, maxLines = 1, softWrap = false, fontSize = 12.sp) }
                 }
             }
             Text("Kahan lagana hai")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Target.entries.forEach { t ->
-                    FilterChip(selected = t == target, onClick = { Wallpapers.setTarget(this@MainActivity, t); tick++ }, label = { Text(t.title) })
+                    FilterChip(selected = t == target, onClick = { lifecycleScope.launch { ModeManager.setTarget(this@MainActivity, t) } }, label = { Text(t.title) })
                 }
             }
-            if (Build.VERSION.SDK_INT >= 33) TextButton(onClick = ::addTile) { Text("Quick Panel mein RG Switch add karo") }
+            if (Build.VERSION.SDK_INT >= 33) Row {
+                TextButton(onClick = { addTile(PrivateTileService::class.java, "PRIVATE") }) { Text("Add PRIVATE tile") }
+                TextButton(onClick = { addTile(PublicTileService::class.java, "PUBLIC") }) { Text("Add PUBLIC tile") }
+            }
             TabRow(selectedTabIndex = tab.ordinal) {
                 Mode.entries.forEach { m -> Tab(selected = m == tab, onClick = { tab = m }, text = { Text(m.title) }) }
             }
@@ -170,8 +175,11 @@ class MainActivity : ComponentActivity() {
                 text = { Thumb(f, 540, 960) },
                 confirmButton = {
                     Button(onClick = {
-                        Wallpapers.select(this, tab, f)
-                        if (tab == current) apply(tab) else tick++
+                        val m = tab
+                        lifecycleScope.launch {
+                            ModeManager.select(this@MainActivity, m, f)
+                            if (m == current) apply(m)
+                        }
                         preview = null
                     }) { Text("Select") }
                 },
@@ -189,10 +197,10 @@ class MainActivity : ComponentActivity() {
         bmp?.let { Image(it.asImageBitmap(), "Wallpaper preview", m) } ?: Box(m)
     }
 
-    private fun addTile() {
+    private fun addTile(service: Class<*>, label: String) {
         if (Build.VERSION.SDK_INT < 33) return
         getSystemService(StatusBarManager::class.java).requestAddTileService(
-            ComponentName(this, SwitchTileService::class.java), "RG Switch",
+            ComponentName(this, service), label,
             Icon.createWithResource(this, R.drawable.ic_tile), mainExecutor
         ) {}
     }
