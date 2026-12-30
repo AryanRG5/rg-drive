@@ -10,11 +10,18 @@ User reports (Samsung Galaxy A16, v2.1): (1) wallpaper set once, later updates d
 - `setBitmap(..., allowBackup = false)` and no `forgetLoadedWallpaper()` — Samsung One UI can keep serving the cached wallpaper bitmap.
 
 ## Live creation list
-- [ ] `Wallpapers.kt` — normalize imports to JPEG (HEIF/PNG-alpha/GIF/WebP safe), bounds-only validation, manual centre-crop decode with alpha flattening, `allowBackup = true`, `forgetLoadedWallpaper()` + one retry, desired wallpaper size
-- [ ] `CacheCleaner.kt` (new file) — auto clear app cache/code-cache/external cache on start, after import and after apply; never touches saved wallpapers in filesDir
-- [ ] `PinLock.kt` (new file) — 4–6 digit PIN, salted SHA-256 hash only, set/change/remove, constant-time verify
-- [ ] `PinUi.kt` (new file) — PIN pad on lock screen + set/change/remove PIN section, fingerprint stays as alternative
-- [ ] `MainActivity.kt` — picker never re-locks, imported picture auto-selected + applied when its mode is active, "lagao" always applies, success/failure toasts with counts, PIN wiring
-- [ ] Version 2.2 / versionCode 4, same package + permanent signing key (installs over 2.1, data kept)
-- [ ] Workflow + RELEASE_NOTES.md updated to 2.2 (detailed English, H Drive style)
-- [ ] CI build, release wallpaper-v2.2, APK verified (package/version/size/signature), download link checked
+- [x] `Wallpapers.kt` — normalize imports to JPEG (HEIF/PNG-alpha/GIF/WebP safe), bounds-only validation, manual centre-crop decode with alpha flattening, `allowBackup = true`, `forgetLoadedWallpaper()` + one retry, desired wallpaper size
+- [x] `CacheCleaner.kt` (new file) — auto clear app cache/code-cache/external cache on start, after import and after apply; never touches saved wallpapers in filesDir
+- [x] `PinLock.kt` (new file) — 4–6 digit PIN, salted SHA-256 hash only, set/change/remove, constant-time verify
+- [x] `PinUi.kt` (new file) — PIN pad on lock screen + set/change/remove PIN section, fingerprint stays as alternative
+- [x] `MainActivity.kt` — picker never re-locks, imported picture auto-selected + applied when its mode is active, "lagao" always applies, success/failure toasts with counts, PIN wiring
+- [x] Version 2.2 / versionCode 4, same package + permanent signing key (installs over 2.1, data kept)
+- [x] Workflow + RELEASE_NOTES.md updated to 2.2 (detailed English, H Drive style)
+- [x] CI build, release wallpaper-v2.2, APK verified (package/version/size/signature), download link checked
+
+## v2.3 — HD + adjustment/crop (user order)
+- [ ] HD: import normalize up to 3840px, JPEG quality 96; apply at full desired wallpaper size, never upscale-blur
+- [ ] `CropStore.kt` (new file) — per mode/surface/picture zoom + X/Y offset saved
+- [ ] `Wallpapers.decode/apply` — crop adjustment honoured in preview and on Home/Lock
+- [ ] Preview dialog — Zoom / Left-Right / Up-Down sliders, live preview, Reset, Lagao saves adjustment
+- [ ] Version 2.3 / versionCode 5, workflow + release notes, CI build + verified release

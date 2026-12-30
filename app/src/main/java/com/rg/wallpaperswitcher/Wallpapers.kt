@@ -102,8 +102,8 @@ object Wallpapers {
     private fun normalize(src: File, out: File): Boolean = runCatching {
         val bmp = ImageDecoder.decodeBitmap(ImageDecoder.createSource(src)) { d, info, _ ->
             val longest = max(info.size.width, info.size.height)
-            if (longest > 2560) {
-                val scale = 2560f / longest
+            if (longest > 3840) {
+                val scale = 3840f / longest
                 d.setTargetSize(
                     max(1, (info.size.width * scale).toInt()),
                     max(1, (info.size.height * scale).toInt())
@@ -114,7 +114,7 @@ object Wallpapers {
         try {
             val flat = flatten(bmp)
             try {
-                FileOutputStream(out).use { flat.compress(Bitmap.CompressFormat.JPEG, 92, it) }
+                FileOutputStream(out).use { flat.compress(Bitmap.CompressFormat.JPEG, 96, it) }
             } finally { if (flat !== bmp) flat.recycle() }
         } finally { bmp.recycle() }
         out.length() > 0
@@ -132,13 +132,15 @@ object Wallpapers {
      * No ImageDecoder crop (that path fails on alpha/animated images); the crop
      * is done manually on the decoded bitmap, so it cannot throw out-of-bounds.
      */
-    fun decode(f: File, w: Int, h: Int): Bitmap {
+    fun decode(f: File, w: Int, h: Int, crop: CropAdjust = CropAdjust()): Bitmap {
+        val zoom = crop.clamped().zoom
         val decoded = ImageDecoder.decodeBitmap(ImageDecoder.createSource(f)) { d, info, _ ->
-            val scale = max(w.toFloat() / info.size.width, h.toFloat() / info.size.height)
+            // Decode at zoom resolution too, so a zoomed crop stays HD, not upscaled blur.
+            val scale = max(w.toFloat() / info.size.width, h.toFloat() / info.size.height) * zoom
             if (scale < 1f) {
                 d.setTargetSize(
-                    max(w, ceil(info.size.width * scale).toInt()),
-                    max(h, ceil(info.size.height * scale).toInt())
+                    max(ceil(w * zoom).toInt(), ceil(info.size.width * scale).toInt()),
+                    max(ceil(h * zoom).toInt(), ceil(info.size.height * scale).toInt())
                 )
             }
             d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
@@ -146,25 +148,28 @@ object Wallpapers {
         val flat = flatten(decoded)
         if (flat !== decoded) decoded.recycle()
         if (flat.width == w && flat.height == h) return flat
-        // Centre-crop (or scale up a small image) to exactly w x h.
-        val scale = max(w.toFloat() / flat.width, h.toFloat() / flat.height)
+        // Crop to exactly w x h honouring the user's zoom/offset adjustment.
+        val adj = crop.clamped()
+        val scale = max(w.toFloat() / flat.width, h.toFloat() / flat.height) * adj.zoom
         val sw = max(w, ceil(flat.width * scale).toInt())
         val sh = max(h, ceil(flat.height * scale).toInt())
         val scaled = if (sw == flat.width && sh == flat.height) flat
             else Bitmap.createScaledBitmap(flat, sw, sh, true)
         if (scaled !== flat) flat.recycle()
-        val x = (scaled.width - w) / 2
-        val y = (scaled.height - h) / 2
+        val x = (((scaled.width - w) / 2f) * (1f + adj.offsetX)).toInt()
+            .coerceIn(0, max(0, scaled.width - w))
+        val y = (((scaled.height - h) / 2f) * (1f + adj.offsetY)).toInt()
+            .coerceIn(0, max(0, scaled.height - h))
         val cropped = Bitmap.createBitmap(scaled, x, y, w, h)
         if (cropped !== scaled) scaled.recycle()
         return cropped
     }
 
-    private fun setOne(c: Context, wm: WallpaperManager, file: File, s: WallpaperSurface) {
+    private fun setOne(c: Context, wm: WallpaperManager, file: File, s: WallpaperSurface, crop: CropAdjust) {
         val dm = c.resources.displayMetrics
         val w = max(wm.desiredMinimumWidth, min(dm.widthPixels, dm.heightPixels))
         val h = max(wm.desiredMinimumHeight, max(dm.widthPixels, dm.heightPixels))
-        val bmp = decode(file, w, h)
+        val bmp = decode(file, w, h, crop)
         try {
             // Samsung One UI can keep serving the cached wallpaper bitmap;
             // forget it and allow backup so the new picture actually sticks.
@@ -180,12 +185,12 @@ object Wallpapers {
     }
 
     /** Applies the mode's own Home picture to Home and its own Lock picture to Lock. */
-    fun apply(c: Context, home: File, lock: File) {
+    fun apply(c: Context, home: File, lock: File, homeCrop: CropAdjust = CropAdjust(), lockCrop: CropAdjust = CropAdjust()) {
         val wm = WallpaperManager.getInstance(c)
         check(wm.isWallpaperSupported && wm.isSetWallpaperAllowed) { "Phone ne wallpaper change block kiya hai" }
-        setOne(c, wm, home, WallpaperSurface.HOME)
+        setOne(c, wm, home, WallpaperSurface.HOME, homeCrop)
         // Lock last, so a Home set can never overwrite the separate Lock picture.
-        setOne(c, wm, lock, WallpaperSurface.LOCK)
+        setOne(c, wm, lock, WallpaperSurface.LOCK, lockCrop)
         CacheCleaner.clear(c)
     }
 }

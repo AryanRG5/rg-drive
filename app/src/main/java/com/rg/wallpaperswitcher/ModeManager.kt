@@ -57,7 +57,7 @@ object ModeManager {
                         val lockFile = checkNotNull(selected(p, Wallpapers.list(c, m, WallpaperSurface.LOCK), m, WallpaperSurface.LOCK)) {
                             "${m.title} Lock wallpaper pehle add karo"
                         }
-                        Wallpapers.apply(c, home, lockFile)
+                        Wallpapers.apply(c, home, lockFile, CropStore.get(c, m, WallpaperSurface.HOME, home), CropStore.get(c, m, WallpaperSurface.LOCK, lockFile))
                     }
                     c.store.edit { it[MODE] = m.name }
                     null

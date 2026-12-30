@@ -216,9 +216,9 @@ fun LockedPremium(onUnlock: () -> Unit) {
 }
 
 @Composable
-fun WallpaperThumb(f: File, w: Int, h: Int, modifier: Modifier = Modifier) {
-    val bmp by produceState<android.graphics.Bitmap?>(null, f, f.lastModified()) {
-        value = withContext(Dispatchers.IO) { runCatching { Wallpapers.decode(f, w, h) }.getOrNull() }
+fun WallpaperThumb(f: File, w: Int, h: Int, modifier: Modifier = Modifier, crop: CropAdjust = CropAdjust()) {
+    val bmp by produceState<android.graphics.Bitmap?>(null, f, f.lastModified(), crop) {
+        value = withContext(Dispatchers.IO) { runCatching { Wallpapers.decode(f, w, h, crop) }.getOrNull() }
     }
     val b = bmp
     if (b != null) Image(b.asImageBitmap(), "Wallpaper preview", modifier, contentScale = ContentScale.Crop)

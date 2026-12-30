@@ -226,18 +226,38 @@ class MainActivity : ComponentActivity() {
         }
 
         preview?.let { f ->
+            var crop by remember(f, tab, surface) {
+                mutableStateOf(CropStore.get(this@MainActivity, tab, surface, f))
+            }
             AlertDialog(
                 onDismissRequest = { preview = null },
-                text = { WallpaperThumb(f, 540, 960, Modifier.fillMaxWidth().aspectRatio(540f / 960f)) },
+                text = {
+                    Column {
+                        WallpaperThumb(
+                            f, 540, 960,
+                            Modifier.fillMaxWidth().aspectRatio(540f / 960f), crop
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Text("Adjustment / Crop — HD", color = Premium.White, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 14.sp)
+                        Text("Zoom", color = Premium.Muted, fontSize = 12.sp)
+                        Slider(crop.zoom, { crop = crop.copy(zoom = it) }, valueRange = 1f..3f)
+                        Text("Left / Right", color = Premium.Muted, fontSize = 12.sp)
+                        Slider(crop.offsetX, { crop = crop.copy(offsetX = it) }, valueRange = -1f..1f)
+                        Text("Up / Down", color = Premium.Muted, fontSize = 12.sp)
+                        Slider(crop.offsetY, { crop = crop.copy(offsetY = it) }, valueRange = -1f..1f)
+                        TextButton(onClick = { crop = CropAdjust() }) { Text("Reset adjustment") }
+                    }
+                },
                 confirmButton = {
                     Button(onClick = {
                         val m = tab
                         val sf = surface
+                        val adj = crop
+                        CropStore.save(this@MainActivity, m, sf, f, adj)
                         lifecycleScope.launch {
                             ModeManager.select(this@MainActivity, m, sf, f)
                             tick++
-                            // "Lagao" dabate hi hamesha apply ho, mode active ho ya na ho:
-                            // v2.1 mein dusre mode ki picture sirf save hoti thi, lagti nahi thi.
+                            // "Lagao" dabate hi hamesha apply ho, mode active ho ya na ho.
                             apply(m)
                         }
                         preview = null

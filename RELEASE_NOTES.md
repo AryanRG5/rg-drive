@@ -1,6 +1,11 @@
-# RG Wallpaper Switcher 2.2
+# RG Wallpaper Switcher 2.3
 
 **RG Wallpaper Switcher** by HOM Nexora Technology — switch your phone wallpaper instantly between Family, Private and Professional modes, directly from the Quick Settings panel.
+
+## What's new in 2.3
+
+- **HD wallpapers:** added pictures are kept at up to 3840px with high JPEG quality, and applied at the phone's full desired wallpaper size, so Home and Lock stay sharp.
+- **Adjustment / Crop:** tap any picture to adjust it before applying — **Zoom**, **Left / Right** and **Up / Down** sliders with a live preview and a Reset option. The adjustment is saved per mode, per screen and per picture, and is honoured every time that mode is switched on. Zooming decodes at higher resolution, so a zoomed crop stays HD instead of becoming blurry.
 
 ## What's new in 2.2
 
@@ -13,8 +18,8 @@
 
 ## Download
 
-- **APK:** `RG_Wallpaper_Switcher_2.2.apk` (attached to this release)
-- **Version:** 2.2 (versionCode 4)
+- **APK:** `RG_Wallpaper_Switcher_2.3.apk` (attached to this release)
+- **Version:** 2.3 (versionCode 5)
 - **Package:** `com.rg.wallpaperswitcher`
 
 ## Requirements
@@ -35,7 +40,7 @@
 
 ## Updating
 
-2.2 installs over 2.0 and 2.1 normally (same permanent signing key) — do not uninstall, your wallpapers and settings stay. Version 1.0 was signed with a temporary debug key, so if you are still on 1.0, uninstall it first, then install this version and re-add your wallpapers.
+2.3 installs over 2.0, 2.1 and 2.2 normally (same permanent signing key) — do not uninstall, your wallpapers and settings stay. Version 1.0 was signed with a temporary debug key, so if you are still on 1.0, uninstall it first, then install this version and re-add your wallpapers.
 
 ## Known limits
 
