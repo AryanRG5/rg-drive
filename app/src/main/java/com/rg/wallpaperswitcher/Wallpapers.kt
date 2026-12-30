@@ -3,10 +3,13 @@ package com.rg.wallpaperswitcher
 import android.app.WallpaperManager
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ImageDecoder
-import android.graphics.Rect
 import android.net.Uri
 import java.io.File
+import java.io.FileOutputStream
 import java.util.UUID
 import kotlin.math.ceil
 import kotlin.math.max
@@ -49,39 +52,130 @@ object Wallpapers {
 
     fun list(c: Context, m: Mode, s: WallpaperSurface): List<File> {
         migrate(c)
-        return dir(c, m, s).listFiles().orEmpty().filter { it.isFile }.sortedBy { it.lastModified() }
+        return dir(c, m, s).listFiles().orEmpty().filter { it.isFile && it.length() > 0 }
+            .sortedBy { it.lastModified() }
     }
 
-    /** Copies picked images into private app storage. Returns the number that failed. */
-    fun import(c: Context, m: Mode, s: WallpaperSurface, uris: List<Uri>): Int {
+    data class ImportResult(val added: List<File>, val failed: Int)
+
+    /**
+     * Copies picked images into private app storage and normalizes each one to a
+     * plain JPEG. v2.1 validated with a 64x64 ImageDecoder crop decode, which
+     * fails on transparent PNGs, animated WebP/GIF and some HEIF photos, so the
+     * new wallpaper was deleted again and never appeared. Normalizing once at
+     * import means every later decode/apply works on a known-good JPEG.
+     */
+    fun import(c: Context, m: Mode, s: WallpaperSurface, uris: List<Uri>): ImportResult {
         migrate(c)
-        return uris.count { uri ->
-            val file = File(dir(c, m, s), UUID.randomUUID().toString())
-            runCatching {
-                c.contentResolver.openInputStream(uri)!!.use { i -> file.outputStream().use { i.copyTo(it) } }
-                decode(file, 64, 64).recycle()
-            }.onFailure { file.delete() }.isFailure
+        val added = mutableListOf<File>()
+        var failed = 0
+        for (uri in uris) {
+            val raw = File(c.cacheDir, "import_${UUID.randomUUID()}")
+            val out = File(dir(c, m, s), "${UUID.randomUUID()}.jpg")
+            val ok = runCatching {
+                c.contentResolver.openInputStream(uri)!!.use { i ->
+                    raw.outputStream().use { i.copyTo(it) }
+                }
+                check(raw.length() > 0) { "empty" }
+                if (!normalize(raw, out)) {
+                    // Conversion failed but the file may still be a valid image:
+                    // keep the original bytes if its bounds decode.
+                    check(bounds(raw) != null) { "not an image" }
+                    raw.copyTo(out, overwrite = true)
+                }
+                check(out.length() > 0) { "empty out" }
+            }.isSuccess
+            raw.delete()
+            if (ok) added += out else { out.delete(); failed++ }
         }
+        CacheCleaner.clear(c)
+        return ImportResult(added, failed)
     }
 
-    /** Downsampled, rotation-corrected, center-cropped bitmap: keeps RAM low. */
-    fun decode(f: File, w: Int, h: Int): Bitmap =
-        ImageDecoder.decodeBitmap(ImageDecoder.createSource(f)) { d, info, _ ->
-            val scale = max(w.toFloat() / info.size.width, h.toFloat() / info.size.height)
-            val tw = max(w, ceil(info.size.width * scale).toInt())
-            val th = max(h, ceil(info.size.height * scale).toInt())
-            d.setTargetSize(tw, th)
-            val x = (tw - w) / 2
-            val y = (th - h) / 2
-            d.crop = Rect(x, y, x + w, y + h)
+    private fun bounds(f: File): Pair<Int, Int>? {
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(f.absolutePath, o)
+        return if (o.outWidth > 0 && o.outHeight > 0) o.outWidth to o.outHeight else null
+    }
+
+    /** Decode (rotation-corrected by ImageDecoder), flatten alpha, save as JPEG. */
+    private fun normalize(src: File, out: File): Boolean = runCatching {
+        val bmp = ImageDecoder.decodeBitmap(ImageDecoder.createSource(src)) { d, info, _ ->
+            val longest = max(info.size.width, info.size.height)
+            if (longest > 2560) {
+                val scale = 2560f / longest
+                d.setTargetSize(
+                    max(1, (info.size.width * scale).toInt()),
+                    max(1, (info.size.height * scale).toInt())
+                )
+            }
             d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
         }
+        try {
+            val flat = flatten(bmp)
+            try {
+                FileOutputStream(out).use { flat.compress(Bitmap.CompressFormat.JPEG, 92, it) }
+            } finally { if (flat !== bmp) flat.recycle() }
+        } finally { bmp.recycle() }
+        out.length() > 0
+    }.getOrDefault(false)
+
+    private fun flatten(bmp: Bitmap): Bitmap {
+        if (!bmp.hasAlpha()) return bmp
+        val out = Bitmap.createBitmap(bmp.width, bmp.height, Bitmap.Config.ARGB_8888)
+        Canvas(out).apply { drawColor(Color.BLACK); drawBitmap(bmp, 0f, 0f, null) }
+        return out
+    }
+
+    /**
+     * Downsampled, rotation-corrected, centre-cropped bitmap: keeps RAM low.
+     * No ImageDecoder crop (that path fails on alpha/animated images); the crop
+     * is done manually on the decoded bitmap, so it cannot throw out-of-bounds.
+     */
+    fun decode(f: File, w: Int, h: Int): Bitmap {
+        val decoded = ImageDecoder.decodeBitmap(ImageDecoder.createSource(f)) { d, info, _ ->
+            val scale = max(w.toFloat() / info.size.width, h.toFloat() / info.size.height)
+            if (scale < 1f) {
+                d.setTargetSize(
+                    max(w, ceil(info.size.width * scale).toInt()),
+                    max(h, ceil(info.size.height * scale).toInt())
+                )
+            }
+            d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+        val flat = flatten(decoded)
+        if (flat !== decoded) decoded.recycle()
+        if (flat.width == w && flat.height == h) return flat
+        // Centre-crop (or scale up a small image) to exactly w x h.
+        val scale = max(w.toFloat() / flat.width, h.toFloat() / flat.height)
+        val sw = max(w, ceil(flat.width * scale).toInt())
+        val sh = max(h, ceil(flat.height * scale).toInt())
+        val scaled = if (sw == flat.width && sh == flat.height) flat
+            else Bitmap.createScaledBitmap(flat, sw, sh, true)
+        if (scaled !== flat) flat.recycle()
+        val x = (scaled.width - w) / 2
+        val y = (scaled.height - h) / 2
+        val cropped = Bitmap.createBitmap(scaled, x, y, w, h)
+        if (cropped !== scaled) scaled.recycle()
+        return cropped
+    }
 
     private fun setOne(c: Context, wm: WallpaperManager, file: File, s: WallpaperSurface) {
         val dm = c.resources.displayMetrics
-        val bmp = decode(file, min(dm.widthPixels, dm.heightPixels), max(dm.widthPixels, dm.heightPixels))
+        val w = max(wm.desiredMinimumWidth, min(dm.widthPixels, dm.heightPixels))
+        val h = max(wm.desiredMinimumHeight, max(dm.widthPixels, dm.heightPixels))
+        val bmp = decode(file, w, h)
         try {
-            check(wm.setBitmap(bmp, null, false, s.flag) != 0) { "${s.title} wallpaper set nahi hua" }
+            // Samsung One UI can keep serving the cached wallpaper bitmap;
+            // forget it and allow backup so the new picture actually sticks.
+            runCatching { wm.forgetLoadedWallpaper() }
+            var id = wm.setBitmap(bmp, null, true, s.flag)
+            if (id == 0) {
+                CacheCleaner.clear(c)
+                runCatching { wm.forgetLoadedWallpaper() }
+                id = wm.setBitmap(bmp, null, true, s.flag)
+            }
+            check(id != 0) { "${s.title} wallpaper set nahi hua" }
         } finally { bmp.recycle() }
     }
 
@@ -90,6 +184,8 @@ object Wallpapers {
         val wm = WallpaperManager.getInstance(c)
         check(wm.isWallpaperSupported && wm.isSetWallpaperAllowed) { "Phone ne wallpaper change block kiya hai" }
         setOne(c, wm, home, WallpaperSurface.HOME)
+        // Lock last, so a Home set can never overwrite the separate Lock picture.
         setOne(c, wm, lock, WallpaperSurface.LOCK)
+        CacheCleaner.clear(c)
     }
 }

@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -43,6 +44,7 @@ class MainActivity : ComponentActivity() {
         var pickStarted = 0L
         var pickMode = Mode.FAMILY
         var pickSurface = WallpaperSurface.HOME
+        var picking = false
     }
 
     private var tick by mutableIntStateOf(0)
@@ -50,25 +52,46 @@ class MainActivity : ComponentActivity() {
     private var authenticating = false
 
     private val picker = registerForActivityResult(PickMultipleVisualMedia()) { uris ->
-        // Gallery se 60 sec ke andar wapas aaye to dobara unlock nahi mangta.
-        if (SystemClock.elapsedRealtime() - pickStarted < 60_000) unlocked = true
+        // Gallery se wapas aane par dobara unlock nahi mangta, chahe dair lagi ho:
+        // v2.1 mein 60 sec se zyada lagne par app lock ho jata tha aur nayi
+        // pictures lock screen ke peeche chhup jati thin.
+        picking = false
+        unlocked = true
         val into = pickMode
         val intoSurface = pickSurface
+        if (uris.isEmpty()) { toast("Koi wallpaper select nahi hua"); return@registerForActivityResult }
         lifecycleScope.launch {
-            val failed = withContext(Dispatchers.IO) { Wallpapers.import(applicationContext, into, intoSurface, uris) }
-            if (failed > 0) toast("$failed image add nahi hui")
+            val result = withContext(Dispatchers.IO) {
+                Wallpapers.import(applicationContext, into, intoSurface, uris)
+            }
             tick++
+            when {
+                result.added.isEmpty() -> toast("Wallpaper add nahi hua, dusri picture try karo")
+                else -> {
+                    // Nayi picture khud select ho jaye; mode active hai to foran lag bhi jaye.
+                    val newest = result.added.last()
+                    ModeManager.select(this@MainActivity, into, intoSurface, newest)
+                    tick++
+                    val current = ModeManager.mode(ModeManager.data(this@MainActivity).first())
+                    if (into == current) apply(into)
+                    toast(
+                        "${result.added.size} wallpaper add ho gaya" +
+                            if (result.failed > 0) ", ${result.failed} add nahi hua" else ""
+                    )
+                }
+            }
         }
     }
 
     override fun onResume() {
         super.onResume()
-        if (!unlocked && ask) { ask = false; authenticate() }
+        // PIN laga ho to PIN pad dikhta hai; fingerprint button se bhi khul sakta hai.
+        if (!unlocked && ask && !PinLock.isSet(this)) { ask = false; authenticate() }
     }
 
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) {
+        if (!isChangingConfigurations && !picking) {
             unlocked = false
             if (!authenticating) ask = true
         }
@@ -97,7 +120,22 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun Locked() = LockedPremium(::authenticate)
+    private fun Locked() {
+        if (PinLock.isSet(this)) {
+            Column(
+                Modifier.fillMaxSize().safeDrawingPadding().padding(28.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+            ) {
+                PinPad("PIN code", "Unlock karne ke liye PIN likho") { entered ->
+                    if (PinLock.verify(this@MainActivity, entered)) unlocked = true
+                    else toast("PIN ghalat hai")
+                }
+                Spacer(Modifier.height(10.dp))
+                GhostButton("Fingerprint se unlock karo", Modifier.fillMaxWidth()) { authenticate() }
+            }
+        } else LockedPremium(::authenticate)
+    }
 
     // Quick Panel band hone par bhi UI refresh ho.
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -107,6 +145,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Auto cache clear: purani cache har start par saaf, wallpapers mehfooz.
+        lifecycleScope.launch(Dispatchers.IO) { CacheCleaner.clear(applicationContext) }
         // Recent apps aur screenshots mein private pictures na dikhen.
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContent {
@@ -161,8 +201,10 @@ class MainActivity : ComponentActivity() {
                 pickStarted = SystemClock.elapsedRealtime()
                 pickMode = tab
                 pickSurface = surface
+                picking = true
                 picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
             }
+            PinSettingsSection { toast(it) }
             if (Build.VERSION.SDK_INT >= 33) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 GhostButton("Add PRIVATE tile", Modifier.weight(1f)) { addTile(PrivateTileService::class.java, "PRIVATE") }
                 GhostButton("Add PUBLIC tile", Modifier.weight(1f)) { addTile(PublicTileService::class.java, "PUBLIC") }
@@ -194,7 +236,9 @@ class MainActivity : ComponentActivity() {
                         lifecycleScope.launch {
                             ModeManager.select(this@MainActivity, m, sf, f)
                             tick++
-                            if (m == current) apply(m)
+                            // "Lagao" dabate hi hamesha apply ho, mode active ho ya na ho:
+                            // v2.1 mein dusre mode ki picture sirf save hoti thi, lagti nahi thi.
+                            apply(m)
                         }
                         preview = null
                     }) { Text("${surface.title} par lagao") }

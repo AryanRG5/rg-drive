@@ -1,18 +1,20 @@
-# RG Wallpaper Switcher 2.1
+# RG Wallpaper Switcher 2.2
 
 **RG Wallpaper Switcher** by HOM Nexora Technology — switch your phone wallpaper instantly between Family, Private and Professional modes, directly from the Quick Settings panel.
 
-## What's new in 2.1
+## What's new in 2.2
 
-- **Separate Home and Lock wallpapers:** every mode now keeps its own **Home** wallpaper and its own **Lock** wallpaper. Set a different picture on each screen — switching a mode applies the Home picture to the Home screen and the Lock picture to the Lock screen.
-- **Home / Lock selector in the app:** pick **Home wallpaper** or **Lock wallpaper**, add pictures to that screen's collection, and tap a picture to set it on that screen. The selected Home and Lock pictures are shown side by side so you can see both at a glance.
-- **Your 2.0 wallpapers are kept:** updating from 2.0 copies your existing collection into both Home and Lock once, so nothing is lost. After that, Home and Lock can be changed independently.
-- The old Home / Lock / Both target choice is removed — a switch always sets both screens, each with its own picture. The PRIVATE and PUBLIC tiles work exactly as before.
+- **New wallpapers add reliably:** pictures are normalized to JPEG when you add them, so HEIF photos, transparent PNGs and animated WebP/GIF images no longer fail to import. A toast now confirms how many wallpapers were added.
+- **Wallpaper updates actually change:** the same image handling fixes applying a new picture after the first one was set. The app also clears Android's cached wallpaper bitmap before setting a new one, which stops Samsung One UI from keeping the old picture.
+- **Added picture applies straight away:** the newest added wallpaper is selected automatically and applied immediately when its mode is active. Tapping a picture and pressing apply now always applies it, even if that mode was not the active one.
+- **No re-lock after the gallery:** returning from the photo picker no longer locks the app, however long you spent choosing pictures.
+- **Auto cache clear:** the app cache is cleared automatically on start, after adding wallpapers and after applying one. Your saved wallpapers are never touched.
+- **PIN code lock:** set an optional 4–6 digit PIN in the app and unlock with the PIN pad or your fingerprint. Only a salted hash of the PIN is stored; the PIN itself is never saved. Change or remove it any time after entering the current PIN.
 
 ## Download
 
-- **APK:** `RG_Wallpaper_Switcher_2.1.apk` (attached to this release)
-- **Version:** 2.1 (versionCode 3)
+- **APK:** `RG_Wallpaper_Switcher_2.2.apk` (attached to this release)
+- **Version:** 2.2 (versionCode 4)
 - **Package:** `com.rg.wallpaperswitcher`
 
 ## Requirements
@@ -23,20 +25,21 @@
 
 ## How to use
 
-1. Open the app and unlock it with your fingerprint or PIN.
+1. Open the app and unlock it with your fingerprint, phone PIN, or your app PIN code if you set one.
 2. Choose a mode tab: **Family**, **Private** or **Professional**.
-3. Tap **Home wallpaper**, add pictures, and tap one to set it as that mode's Home picture.
-4. Tap **Lock wallpaper**, add pictures, and tap one to set it as that mode's Lock picture.
-5. Repeat for the other modes, then tap **Add PRIVATE tile** and **Add PUBLIC tile**, or add them from Quick Panel edit mode.
-6. Tap **PRIVATE** for Private mode; tap **PUBLIC** to switch between Family and Professional. Both screens change together, each to its own picture.
+3. Tap the **Home** card, add pictures, and tap one to set it as that mode's Home picture.
+4. Tap the **Lock** card, add pictures, and tap one to set it as that mode's Lock picture.
+5. Optional: tap **PIN lagao** to set a 4–6 digit app PIN code.
+6. Repeat for the other modes, then tap **Add PRIVATE tile** and **Add PUBLIC tile**, or add them from Quick Panel edit mode.
+7. Tap **PRIVATE** for Private mode; tap **PUBLIC** to switch between Family and Professional. Both screens change together, each to its own picture.
 
 ## Updating
 
-2.1 installs over 2.0 normally (same permanent signing key) — do not uninstall, your wallpapers and settings stay. Version 1.0 was signed with a temporary debug key, so if you are still on 1.0, uninstall it first, then install this version and re-add your wallpapers.
+2.2 installs over 2.0 and 2.1 normally (same permanent signing key) — do not uninstall, your wallpapers and settings stay. Version 1.0 was signed with a temporary debug key, so if you are still on 1.0, uninstall it first, then install this version and re-add your wallpapers.
 
 ## Known limits
 
-- The app lock uses your phone's fingerprint/PIN — anyone who knows the phone PIN can open the app.
+- The app lock uses your phone's fingerprint/PIN or the optional app PIN — anyone who knows the phone PIN can still open the app with the fingerprint option.
 - Samsung **Dynamic Lock screen**, if turned on, can override the lock-screen wallpaper. Turn it off in phone Settings if the Lock picture does not change.
 - Uninstalling the app deletes its private wallpaper copies.
 
