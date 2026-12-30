@@ -10,22 +10,16 @@ import android.graphics.Paint
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * HD Enhance: converts a wallpaper picture to Full High Resolution.
- * 1) Upscale 2x (longest side capped at 3840px) with smooth filtering, in steps.
- * 2) Colour/contrast enhance so the picture looks clear, not washed out.
- * 3) Unsharp-mask sharpening so edges/detail come back after upscaling.
- * Saved back over the same file as JPEG quality 97. On-device only, no upload.
- * Honest limit: this is classic image enhancement, not AI super-resolution —
- * it makes small/soft pictures much clearer at wallpaper size, it cannot
- * invent detail that was never in the original photo.
+ * Picture clear, v2.5: NO upscale. v2.4 upscaled 2x with strong sharpening —
+ * that invents pixels, and on the phone the picture looked burst/blurry.
+ * Now the picture is only cleared at its ORIGINAL resolution: mild
+ * colour/contrast and gentle unsharp-mask sharpening, saved as JPEG 97.
+ * Real detail cannot be invented; a small picture stays small, just cleaner.
  */
 object HdEnhancer {
-    private const val MAX_LONGEST = 3840
-    private const val MIN_TARGET_LONGEST = 2560
 
     data class Result(val oldWidth: Int, val oldHeight: Int, val newWidth: Int, val newHeight: Int)
 
@@ -35,18 +29,13 @@ object HdEnhancer {
         return if (o.outWidth > 0 && o.outHeight > 0) o.outWidth to o.outHeight else null
     }
 
-    /** Target size after enhance: 2x, at least ~2560px longest side, max 3840px. */
-    fun targetSize(w: Int, h: Int): Pair<Int, Int> {
-        val longest = max(w, h)
-        val target = min(MAX_LONGEST, max(longest * 2, MIN_TARGET_LONGEST))
-        if (target <= longest) return w to h
-        val scale = target.toFloat() / longest
-        return max(1, (w * scale).roundToInt()) to max(1, (h * scale).roundToInt())
-    }
+    /** Resolution never changes: upscaling is what burst the pixels. */
+    fun targetSize(w: Int, h: Int): Pair<Int, Int> = w to h
 
     fun enhance(f: File): Result? = runCatching {
         val (oldW, oldH) = resolution(f) ?: return null
         val (tw, th) = targetSize(oldW, oldH)
+        // tw/th == oldW/oldH by design; kept so callers show honest sizes.
         var bmp = ImageDecoder.decodeBitmap(ImageDecoder.createSource(f)) { d, _, _ ->
             d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
         }
@@ -56,16 +45,8 @@ object HdEnhancer {
             Canvas(flat).apply { drawColor(android.graphics.Color.BLACK); drawBitmap(bmp, 0f, 0f, null) }
             bmp.recycle(); bmp = flat
         }
-        // Stepwise upscale (max 1.5x per step) = smoother than one big jump.
-        while (bmp.width < tw || bmp.height < th) {
-            val nw = min(tw, max(bmp.width + 1, (bmp.width * 1.5f).roundToInt()))
-            val nh = min(th, max(bmp.height + 1, (bmp.height * 1.5f).roundToInt()))
-            val scaled = Bitmap.createScaledBitmap(bmp, nw, nh, true)
-            if (scaled !== bmp) bmp.recycle()
-            bmp = scaled
-        }
         bmp = colourEnhance(bmp)
-        bmp = sharpen(bmp, amount = 0.85f)
+        bmp = sharpen(bmp, amount = 0.35f)
         val tmp = File(f.parentFile, f.name + ".hd.tmp")
         try {
             FileOutputStream(tmp).use { bmp.compress(Bitmap.CompressFormat.JPEG, 97, it) }
@@ -81,8 +62,8 @@ object HdEnhancer {
     /** Slight saturation + contrast + brightness so the HD picture looks clear. */
     private fun colourEnhance(src: Bitmap): Bitmap {
         val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
-        val sat = ColorMatrix().apply { setSaturation(1.14f) }
-        val contrast = 1.07f
+        val sat = ColorMatrix().apply { setSaturation(1.08f) }
+        val contrast = 1.04f
         val t = (-0.5f * contrast + 0.5f + 0.012f) * 255f
         val con = ColorMatrix(
             floatArrayOf(

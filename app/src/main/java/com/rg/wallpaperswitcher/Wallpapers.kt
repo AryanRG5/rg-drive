@@ -7,6 +7,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ImageDecoder
+import android.graphics.Rect
 import android.net.Uri
 import java.io.File
 import java.io.FileOutputStream
@@ -84,8 +85,9 @@ object Wallpapers {
                     raw.copyTo(out, overwrite = true)
                 }
                 check(out.length() > 0) { "empty out" }
-                // Auto HD: nayi picture add hote hi clear + Full High Resolution convert.
-                HdEnhancer.enhance(out)
+                // v2.5: NO auto upscale on import. The v2.4 2x upscale invented
+                // pixels and burst the picture; the original resolution is kept
+                // exactly as added (only capped at 3840px on the longest side).
             }.isSuccess
             raw.delete()
             if (ok) added += out else { out.delete(); failed++ }
@@ -116,7 +118,7 @@ object Wallpapers {
         try {
             val flat = flatten(bmp)
             try {
-                FileOutputStream(out).use { flat.compress(Bitmap.CompressFormat.JPEG, 96, it) }
+                FileOutputStream(out).use { flat.compress(Bitmap.CompressFormat.JPEG, 98, it) }
             } finally { if (flat !== bmp) flat.recycle() }
         } finally { bmp.recycle() }
         out.length() > 0
@@ -130,57 +132,76 @@ object Wallpapers {
     }
 
     /**
-     * Downsampled, rotation-corrected, centre-cropped bitmap: keeps RAM low.
-     * No ImageDecoder crop (that path fails on alpha/animated images); the crop
-     * is done manually on the decoded bitmap, so it cannot throw out-of-bounds.
+     * Crop-first decode at exactly w x h. v2.4 scaled the WHOLE picture first
+     * and cropped after (extra interpolation = soft pixels) and upscaled
+     * whenever the source was smaller than the target. Now the exact crop
+     * rectangle from CropMath is cut from the source first and only then
+     * resized — down when the crop has screen-sized pixels or more. An
+     * upscale happens only when the picture itself is smaller than the
+     * screen, which no app can avoid; the adjustment screen caps zoom so a
+     * big enough picture never gets there.
      */
     fun decode(f: File, w: Int, h: Int, crop: CropAdjust = CropAdjust()): Bitmap {
-        val zoom = crop.clamped().zoom
         val decoded = ImageDecoder.decodeBitmap(ImageDecoder.createSource(f)) { d, info, _ ->
-            // Decode at zoom resolution too, so a zoomed crop stays HD, not upscaled blur.
-            val scale = max(w.toFloat() / info.size.width, h.toFloat() / info.size.height) * zoom
-            if (scale < 1f) {
+            // Decode enough pixels for the crop window, never more than native:
+            // downsample only when the source is far bigger than the target.
+            val scale = max(w.toFloat() / info.size.width, h.toFloat() / info.size.height)
+            if (scale < 0.5f) {
+                val s = scale * 2f
                 d.setTargetSize(
-                    max(ceil(w * zoom).toInt(), ceil(info.size.width * scale).toInt()),
-                    max(ceil(h * zoom).toInt(), ceil(info.size.height * scale).toInt())
+                    max(w, ceil(info.size.width * s).toInt()),
+                    max(h, ceil(info.size.height * s).toInt())
                 )
             }
             d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
         }
         val flat = flatten(decoded)
         if (flat !== decoded) decoded.recycle()
-        if (flat.width == w && flat.height == h) return flat
-        // Crop to exactly w x h honouring the user's zoom/offset adjustment.
-        val adj = crop.clamped()
-        val scale = max(w.toFloat() / flat.width, h.toFloat() / flat.height) * adj.zoom
-        val sw = max(w, ceil(flat.width * scale).toInt())
-        val sh = max(h, ceil(flat.height * scale).toInt())
-        val scaled = if (sw == flat.width && sh == flat.height) flat
-            else Bitmap.createScaledBitmap(flat, sw, sh, true)
-        if (scaled !== flat) flat.recycle()
-        val x = (((scaled.width - w) / 2f) * (1f + adj.offsetX)).toInt()
-            .coerceIn(0, max(0, scaled.width - w))
-        val y = (((scaled.height - h) / 2f) * (1f + adj.offsetY)).toInt()
-            .coerceIn(0, max(0, scaled.height - h))
-        val cropped = Bitmap.createBitmap(scaled, x, y, w, h)
-        if (cropped !== scaled) scaled.recycle()
-        return cropped
+        val r = CropMath.rect(flat.width, flat.height, w, h, crop)
+        val cropped = Bitmap.createBitmap(flat, r.left, r.top, r.width, r.height)
+        if (cropped !== flat) flat.recycle()
+        if (cropped.width == w && cropped.height == h) return cropped
+        val out = Bitmap.createScaledBitmap(cropped, w, h, true)
+        if (out !== cropped) cropped.recycle()
+        return out
+    }
+
+    /** Whole picture, native aspect, longest side capped — for the adjustment preview. */
+    fun decodePreview(f: File, maxLongest: Int = 1600): Bitmap {
+        val bmp = ImageDecoder.decodeBitmap(ImageDecoder.createSource(f)) { d, info, _ ->
+            val longest = max(info.size.width, info.size.height)
+            if (longest > maxLongest) {
+                val scale = maxLongest.toFloat() / longest
+                d.setTargetSize(
+                    max(1, (info.size.width * scale).toInt()),
+                    max(1, (info.size.height * scale).toInt())
+                )
+            }
+            d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+        val flat = flatten(bmp)
+        if (flat !== bmp) bmp.recycle()
+        return flat
     }
 
     private fun setOne(c: Context, wm: WallpaperManager, file: File, s: WallpaperSurface, crop: CropAdjust) {
         val dm = c.resources.displayMetrics
-        val w = max(wm.desiredMinimumWidth, min(dm.widthPixels, dm.heightPixels))
-        val h = max(wm.desiredMinimumHeight, max(dm.widthPixels, dm.heightPixels))
+        // Exact screen pixels. v2.4 used desiredMinimumWidth/Height (often
+        // double the screen width for scrolling) with no crop hint, so Samsung
+        // re-cropped the bitmap itself and the set position shifted.
+        val w = min(dm.widthPixels, dm.heightPixels)
+        val h = max(dm.widthPixels, dm.heightPixels)
         val bmp = decode(file, w, h, crop)
         try {
             // Samsung One UI can keep serving the cached wallpaper bitmap;
             // forget it and allow backup so the new picture actually sticks.
             runCatching { wm.forgetLoadedWallpaper() }
-            var id = wm.setBitmap(bmp, null, true, s.flag)
+            val hint = Rect(0, 0, w, h)
+            var id = wm.setBitmap(bmp, hint, true, s.flag)
             if (id == 0) {
                 CacheCleaner.clear(c)
                 runCatching { wm.forgetLoadedWallpaper() }
-                id = wm.setBitmap(bmp, null, true, s.flag)
+                id = wm.setBitmap(bmp, hint, true, s.flag)
             }
             check(id != 0) { "${s.title} wallpaper set nahi hua" }
         } finally { bmp.recycle() }

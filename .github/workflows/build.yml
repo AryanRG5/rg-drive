@@ -18,7 +18,7 @@ jobs:
         run: |
           curl -sL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.11.1-bin.zip
           unzip -q /tmp/gradle.zip -d /tmp
-          /tmp/gradle-8.11.1/bin/gradle assembleRelease --no-daemon
+          /tmp/gradle-8.11.1/bin/gradle testDebugUnitTest assembleRelease --no-daemon
       - name: Sign with permanent RG key
         env:
           RGDRIVE_KEYSTORE_B64: ${{ secrets.RGDRIVE_KEYSTORE_B64 }}
@@ -30,17 +30,17 @@ jobs:
           echo "$RGDRIVE_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/rg.keystore"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/zipalign" -f 4 app/build/outputs/apk/release/app-release-unsigned.apk /tmp/aligned.apk
-          "$BT/apksigner" sign --ks "$RUNNER_TEMP/rg.keystore" --ks-pass "pass:$RGDRIVE_KEYSTORE_PASSWORD" --ks-key-alias "$RGDRIVE_KEY_ALIAS" --key-pass "pass:$RGDRIVE_KEY_PASSWORD" --out RG_Wallpaper_Switcher_2.4.apk /tmp/aligned.apk
-          "$BT/apksigner" verify --verbose RG_Wallpaper_Switcher_2.4.apk
-          ls -lh RG_Wallpaper_Switcher_2.4.apk
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/rg.keystore" --ks-pass "pass:$RGDRIVE_KEYSTORE_PASSWORD" --ks-key-alias "$RGDRIVE_KEY_ALIAS" --key-pass "pass:$RGDRIVE_KEY_PASSWORD" --out RG_Wallpaper_Switcher_2.5.apk /tmp/aligned.apk
+          "$BT/apksigner" verify --verbose RG_Wallpaper_Switcher_2.5.apk
+          ls -lh RG_Wallpaper_Switcher_2.5.apk
           rm -f "$RUNNER_TEMP/rg.keystore"
       - uses: actions/upload-artifact@v4
         with:
-          name: RG_Wallpaper_Switcher_2.4
-          path: RG_Wallpaper_Switcher_2.4.apk
+          name: RG_Wallpaper_Switcher_2.5
+          path: RG_Wallpaper_Switcher_2.5.apk
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete wallpaper-v2.4 --yes --cleanup-tag || true
-          gh release create wallpaper-v2.4 RG_Wallpaper_Switcher_2.4.apk --title "RG Wallpaper Switcher 2.4" --notes-file RELEASE_NOTES.md
+          gh release delete wallpaper-v2.5 --yes --cleanup-tag || true
+          gh release create wallpaper-v2.5 RG_Wallpaper_Switcher_2.5.apk --title "RG Wallpaper Switcher 2.5" --notes-file RELEASE_NOTES.md

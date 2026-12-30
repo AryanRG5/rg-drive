@@ -190,10 +190,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                SurfacePreviewCard(WallpaperSurface.HOME, homeChosen, editing = surface == WallpaperSurface.HOME, Modifier.weight(1f)) {
+                SurfacePreviewCard(WallpaperSurface.HOME, homeChosen, editing = surface == WallpaperSurface.HOME, Modifier.weight(1f),
+                    crop = homeChosen?.let { CropStore.get(this@MainActivity, tab, WallpaperSurface.HOME, it) } ?: CropAdjust()) {
                     surface = WallpaperSurface.HOME
                 }
-                SurfacePreviewCard(WallpaperSurface.LOCK, lockChosen, editing = surface == WallpaperSurface.LOCK, Modifier.weight(1f)) {
+                SurfacePreviewCard(WallpaperSurface.LOCK, lockChosen, editing = surface == WallpaperSurface.LOCK, Modifier.weight(1f),
+                    crop = lockChosen?.let { CropStore.get(this@MainActivity, tab, WallpaperSurface.LOCK, it) } ?: CropAdjust()) {
                     surface = WallpaperSurface.LOCK
                 }
             }
@@ -210,7 +212,7 @@ class MainActivity : ComponentActivity() {
                 GhostButton("Add PUBLIC tile", Modifier.weight(1f)) { addTile(PublicTileService::class.java, "PUBLIC") }
             }
             if (files.isNotEmpty()) Text(
-                "👆 Picture par tap karo → Adjustment + HD Enhance screen khulegi",
+                "👆 Picture par tap karo → drag/pinch se position set karo",
                 color = Premium.GoldLight, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
             )
             if (files.isEmpty()) Text(

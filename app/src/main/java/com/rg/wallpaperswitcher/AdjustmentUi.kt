@@ -1,8 +1,10 @@
 package com.rg.wallpaperswitcher
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -16,20 +18,30 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.io.File
+import kotlin.math.min
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Full-screen Adjustment screen — v2.3 buried this in a small dialog and the
- * user could not find it. Now tapping any picture opens THIS screen:
- * big preview, current resolution, a big HD Enhance button, and the
- * Zoom / Left-Right / Up-Down adjustment sliders, all visible at once.
+ * Adjustment screen, v2.5: the frame has the PHONE's aspect ratio (v2.4 used
+ * 9:14, so the set position never matched the real wallpaper), the picture is
+ * moved by finger drag + pinch zoom, and the preview draws the exact crop
+ * rectangle (CropMath) that apply will use. The preview bitmap is decoded once
+ * — v2.4 re-decoded on every slider move, so the tool felt dead.
  */
 @Composable
 fun AdjustmentScreen(
@@ -46,8 +58,26 @@ fun AdjustmentScreen(
     var enhancing by remember(file) { mutableStateOf(false) }
     var refresh by remember(file) { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
+
+    // Real screen pixels: the exact target the wallpaper will be applied at.
+    val config = LocalConfiguration.current
+    val density = LocalDensity.current.density
+    val targetW = min(config.screenWidthDp, config.screenHeightDp).let { (it * density).toInt() }
+    val targetH = maxOf(config.screenWidthDp, config.screenHeightDp).let { (it * density).toInt() }
+
+    val bmp by produceState<android.graphics.Bitmap?>(null, file, refresh) {
+        value = withContext(Dispatchers.IO) {
+            runCatching { Wallpapers.decodePreview(file) }.getOrNull()
+        }
+    }
+    val srcW = bmp?.width ?: 0
+    val srcH = bmp?.height ?: 0
     val res = remember(file, refresh) { HdEnhancer.resolution(file) }
-    val target = res?.let { HdEnhancer.targetSize(it.first, it.second) }
+    val maxZoom = if (srcW > 0) CropMath.maxZoom(srcW, srcH, targetW, targetH) else 1f
+    // A saved zoom from v2.4 may exceed the no-upscale cap; pull it back once.
+    LaunchedEffect(maxZoom) { if (crop.zoom > maxZoom) crop = crop.copy(zoom = maxZoom) }
+    val cropRect = if (srcW > 0) CropMath.rect(srcW, srcH, targetW, targetH, crop) else null
+    val cropNow by rememberUpdatedState(crop)
 
     Column(
         Modifier.fillMaxSize().background(Premium.BgBrush).safeDrawingPadding()
@@ -68,34 +98,70 @@ fun AdjustmentScreen(
             }
         }
 
+        Text(
+            "👆 Picture ko ungli se drag karo, do ungliyon se pinch karke zoom karo. " +
+                "Jo position yahan dikhegi, wallpaper par bilkul wahi lagegi.",
+            color = Premium.GoldLight, fontSize = 13.sp, fontWeight = FontWeight.Bold
+        )
+
+        // Phone-aspect frame with drag + pinch. Canvas draws the exact crop rect.
         Box(
-            Modifier.fillMaxWidth().aspectRatio(9f / 14f).clip(RoundedCornerShape(26.dp))
+            Modifier.fillMaxWidth(0.84f).align(Alignment.CenterHorizontally)
+                .aspectRatio(targetW.toFloat() / targetH)
+                .clip(RoundedCornerShape(26.dp))
                 .background(Color(0xFF0A0A0C))
                 .border(1.dp, Premium.Gold.copy(alpha = .5f), RoundedCornerShape(26.dp))
+                .pointerInput(file, srcW, srcH, targetW, targetH) {
+                    if (srcW <= 0) return@pointerInput
+                    detectTransformGestures { _, pan, zoomChange, _ ->
+                        crop = CropMath.gesture(
+                            cropNow, pan.x, pan.y, size.width.toFloat(), size.height.toFloat(),
+                            zoomChange, srcW, srcH, targetW, targetH
+                        )
+                    }
+                }
         ) {
-            key(refresh) {
-                WallpaperThumb(file, 540, 840, Modifier.fillMaxSize(), crop)
+            val b = bmp
+            if (b != null && cropRect != null) {
+                Canvas(Modifier.fillMaxSize()) {
+                    drawImage(
+                        image = b.asImageBitmap(),
+                        srcOffset = IntOffset(cropRect.left, cropRect.top),
+                        srcSize = IntSize(cropRect.width, cropRect.height),
+                        dstOffset = IntOffset.Zero,
+                        dstSize = IntSize(size.width.toInt(), size.height.toInt()),
+                        filterQuality = FilterQuality.High
+                    )
+                }
+            } else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = Premium.Gold)
             }
             Box(
                 Modifier.align(Alignment.TopCenter).padding(top = 9.dp)
                     .size(width = 40.dp, height = 5.dp).clip(CircleShape)
                     .background(Color.Black.copy(alpha = .55f))
             )
-            if (res != null) Box(
+            if (cropRect != null) Box(
                 Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp).clip(CircleShape)
                     .background(Color.Black.copy(alpha = .72f))
                     .border(1.dp, Premium.Gold.copy(alpha = .6f), CircleShape)
                     .padding(horizontal = 12.dp, vertical = 5.dp)
             ) {
+                val fullQuality = cropRect.width >= targetW && cropRect.height >= targetH
                 Text(
-                    "Resolution: ${res.first} × ${res.second}" +
-                        if (maxOf(res.first, res.second) >= 2560) "  •  HD" else "",
-                    color = Premium.GoldLight, fontSize = 12.sp, fontWeight = FontWeight.Bold
+                    "Crop ${cropRect.width}×${cropRect.height}" +
+                        if (fullQuality) "  •  Full quality" else "  •  Picture choti hai, thora soft lagega",
+                    color = Premium.GoldLight, fontSize = 11.sp, fontWeight = FontWeight.Bold
                 )
             }
         }
 
-        // HD Enhance — the big, impossible-to-miss button.
+        if (res != null) Text(
+            "Picture resolution: ${res.first} × ${res.second}  •  Screen: $targetW × $targetH",
+            color = Premium.Muted, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
+
+        // Clear at native resolution only. Upscaling burst the pixels (v2.4).
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Premium.GoldBrush)
                 .clickable(enabled = !enhancing) {
@@ -105,8 +171,8 @@ fun AdjustmentScreen(
                         enhancing = false
                         if (r != null) {
                             refresh++
-                            onEnhanced("HD ho gaya: ${r.oldWidth}×${r.oldHeight} → ${r.newWidth}×${r.newHeight} Full High Resolution")
-                        } else onEnhanced("HD enhance nahi hua, dusri picture try karo")
+                            onEnhanced("Picture clear ho gayi, original resolution ${r.newWidth}×${r.newHeight} par")
+                        } else onEnhanced("Clear nahi hua, dusri picture try karo")
                     }
                 }
                 .padding(vertical = 16.dp, horizontal = 14.dp),
@@ -117,24 +183,31 @@ fun AdjustmentScreen(
                     Modifier.size(20.dp), color = Color(0xFF17130A), strokeWidth = 2.5.dp
                 )
                 Spacer(Modifier.width(10.dp))
-                Text("HD convert ho raha hai…", color = Color(0xFF17130A), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text("Clear ho raha hai…", color = Color(0xFF17130A), fontWeight = FontWeight.Bold, fontSize = 15.sp)
             } else Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("✨ HD Enhance karo", color = Color(0xFF17130A), fontWeight = FontWeight.Black, fontSize = 17.sp)
+                Text("✨ Picture clear karo", color = Color(0xFF17130A), fontWeight = FontWeight.Black, fontSize = 17.sp)
                 Text(
-                    if (res != null && target != null)
-                        "Image clear karke Full High Resolution me convert karega: ${res.first}×${res.second} → ${target.first}×${target.second}"
-                    else "Image clear karke Full High Resolution me convert karega",
+                    "Original resolution par hi clear karega — upscale karne se pixels phat jate hain, is liye wo band kar diya hai",
                     color = Color(0xFF4A3A17), fontSize = 12.sp
                 )
             }
         }
 
-        SectionLabel("Adjustment", "Sliders ghumao, upar preview me foran dikhega")
-        AdjustSlider("Zoom", crop.zoom, 1f..3f, "%.2fx".format(crop.zoom)) { crop = crop.copy(zoom = it) }
-        AdjustSlider("Left / Right", crop.offsetX, -1f..1f, "%+.0f%%".format(crop.offsetX * 100)) {
+        SectionLabel("Fine adjustment", "Drag/pinch ke ilawa sliders se bhi position set kar sakte ho")
+        AdjustSlider(
+            "Zoom", crop.zoom, 1f..maxOf(1.01f, maxZoom), "%.2fx".format(crop.zoom),
+            enabled = maxZoom > 1f
+        ) { crop = crop.copy(zoom = it.coerceAtMost(maxZoom)) }
+        if (maxZoom <= 1f) Text(
+            "Is picture me zoom ki gunjaish nahi: zoom karne se crop screen se chota ho jayega aur pixels phat jayenge.",
+            color = Premium.Muted, fontSize = 12.sp
+        )
+        val moveX = srcW > 0 && CropMath.canMoveX(srcW, srcH, targetW, targetH, crop)
+        val moveY = srcW > 0 && CropMath.canMoveY(srcW, srcH, targetW, targetH, crop)
+        AdjustSlider("Left / Right", crop.offsetX, -1f..1f, "%+.0f%%".format(crop.offsetX * 100), enabled = moveX) {
             crop = crop.copy(offsetX = it)
         }
-        AdjustSlider("Up / Down", crop.offsetY, -1f..1f, "%+.0f%%".format(crop.offsetY * 100)) {
+        AdjustSlider("Up / Down", crop.offsetY, -1f..1f, "%+.0f%%".format(crop.offsetY * 100), enabled = moveY) {
             crop = crop.copy(offsetY = it)
         }
         GhostButton("Reset adjustment", Modifier.fillMaxWidth()) { crop = CropAdjust() }
@@ -148,7 +221,7 @@ fun AdjustmentScreen(
 @Composable
 private fun AdjustSlider(
     label: String, value: Float, range: ClosedFloatingPointRange<Float>,
-    valueText: String, onChange: (Float) -> Unit
+    valueText: String, enabled: Boolean = true, onChange: (Float) -> Unit
 ) {
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Premium.CardBrush)
@@ -156,14 +229,20 @@ private fun AdjustSlider(
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, color = Premium.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Text(
+                label, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                color = if (enabled) Premium.White else Premium.Muted
+            )
             Text(valueText, color = Premium.GoldLight, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         }
         Slider(
-            value, onChange, valueRange = range,
+            value.coerceIn(range.start, range.endInclusive), onChange, valueRange = range,
+            enabled = enabled,
             colors = SliderDefaults.colors(
                 thumbColor = Premium.Gold, activeTrackColor = Premium.Gold,
-                inactiveTrackColor = Premium.Line
+                inactiveTrackColor = Premium.Line,
+                disabledThumbColor = Premium.Muted, disabledActiveTrackColor = Premium.Line,
+                disabledInactiveTrackColor = Premium.Line
             )
         )
     }

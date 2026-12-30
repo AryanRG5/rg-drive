@@ -126,7 +126,7 @@ fun EditModeChip(mode: Mode, selected: Boolean, modifier: Modifier = Modifier, o
 @Composable
 fun SurfacePreviewCard(
     surface: WallpaperSurface, file: File?, editing: Boolean,
-    modifier: Modifier = Modifier, onClick: () -> Unit
+    modifier: Modifier = Modifier, crop: CropAdjust = CropAdjust(), onClick: () -> Unit
 ) {
     val border by animateColorAsState(if (editing) Premium.Gold else Premium.Line, label = "surfaceBorder")
     Column(
@@ -139,7 +139,7 @@ fun SurfacePreviewCard(
             Modifier.fillMaxWidth().aspectRatio(9f / 15f).clip(RoundedCornerShape(18.dp))
                 .background(Color(0xFF0A0A0C))
         ) {
-            if (file != null) WallpaperThumb(file, 270, 450, Modifier.fillMaxSize())
+            if (file != null) WallpaperThumb(file, 270, 450, Modifier.fillMaxSize(), crop)
             else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text("No wallpaper", color = Premium.Muted, fontSize = 12.sp)
             }
@@ -173,7 +173,7 @@ fun WallpaperTile(file: File, selected: Boolean, onClick: () -> Unit) {
                 .background(Color.Black.copy(alpha = .72f))
                 .border(1.dp, Premium.Gold.copy(alpha = .6f), CircleShape)
                 .padding(horizontal = 8.dp, vertical = 3.dp)
-        ) { Text("HD • Adjust", color = Premium.GoldLight, fontSize = 9.sp, fontWeight = FontWeight.Black) }
+        ) { Text("Adjust", color = Premium.GoldLight, fontSize = 9.sp, fontWeight = FontWeight.Black) }
         if (selected) Box(
             Modifier.align(Alignment.TopEnd).padding(6.dp).size(24.dp).clip(CircleShape)
                 .background(Premium.GoldBrush), contentAlignment = Alignment.Center
@@ -227,6 +227,6 @@ fun WallpaperThumb(f: File, w: Int, h: Int, modifier: Modifier = Modifier, crop:
         value = withContext(Dispatchers.IO) { runCatching { Wallpapers.decode(f, w, h, crop) }.getOrNull() }
     }
     val b = bmp
-    if (b != null) Image(b.asImageBitmap(), "Wallpaper preview", modifier, contentScale = ContentScale.Crop)
+    if (b != null) Image(b.asImageBitmap(), "Wallpaper preview", modifier, contentScale = ContentScale.FillBounds)
     else Box(modifier.background(Premium.Charcoal2))
 }

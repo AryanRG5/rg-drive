@@ -1,6 +1,13 @@
-# RG Wallpaper Switcher 2.4
+# RG Wallpaper Switcher 2.5
 
 **RG Wallpaper Switcher** by HOM Nexora Technology — switch your phone wallpaper instantly between Family, Private and Professional modes, directly from the Quick Settings panel.
+
+## What's new in 2.5
+
+- **Adjustment actually sets the position now:** the adjustment frame has your phone screen's exact aspect ratio (it was 9:14 before, so the position you set never matched the real wallpaper), and you move the picture by **dragging it with your finger** and **pinch to zoom**, like a photo editor. Sliders are still there for fine adjustment. The preview and the applied wallpaper use one shared crop calculation, so what you see is exactly what lands on the screen.
+- **Pixels no longer burst:** the automatic 2x upscale on adding a picture is removed — upscaling invents pixels and made pictures look burst/blurry. Pictures are now kept at their original resolution (JPEG quality 98, capped at 3840px), the crop is cut from the original first and only resized down, and zoom is capped so the crop never drops below screen-sized pixels. The adjustment screen shows the crop size and whether it is full quality. The clear button now only clears at the original resolution, with gentle sharpening.
+- **Applied at exact screen size:** wallpapers are set at your screen's exact pixels with a visible crop hint, instead of the larger "desired minimum" size that Samsung re-cropped by itself and shifted the position.
+- Note: pictures added in 2.4 were already upscaled inside the app. For the sharpest result, delete those copies and add the original pictures again in 2.5.
 
 ## What's new in 2.4
 
@@ -23,8 +30,8 @@
 
 ## Download
 
-- **APK:** `RG_Wallpaper_Switcher_2.4.apk` (attached to this release)
-- **Version:** 2.4 (versionCode 6)
+- **APK:** `RG_Wallpaper_Switcher_2.5.apk` (attached to this release)
+- **Version:** 2.5 (versionCode 7)
 - **Package:** `com.rg.wallpaperswitcher`
 
 ## Requirements
@@ -39,14 +46,14 @@
 2. Choose a mode tab: **Family**, **Private** or **Professional**.
 3. Tap the **Home** card, add pictures, and tap one to set it as that mode's Home picture.
 4. Tap the **Lock** card, add pictures, and tap one to set it as that mode's Lock picture.
-5. Tap any picture to open **Adjustment / Crop**: press **HD Enhance** to convert it to Full High Resolution, adjust Zoom / Left-Right / Up-Down, then apply.
+5. Tap any picture to open **Adjustment / Crop**: drag the picture with your finger, pinch to zoom, use the sliders for fine adjustment, then apply. The position you see is the position that is set.
 6. Optional: tap **PIN lagao** to set a 4–6 digit app PIN code.
 7. Repeat for the other modes, then tap **Add PRIVATE tile** and **Add PUBLIC tile**, or add them from Quick Panel edit mode.
 8. Tap **PRIVATE** for Private mode; tap **PUBLIC** to switch between Family and Professional. Both screens change together, each to its own picture.
 
 ## Updating
 
-2.4 installs over 2.0, 2.1, 2.2 and 2.3 normally (same permanent signing key) — do not uninstall, your wallpapers and settings stay. Version 1.0 was signed with a temporary debug key, so if you are still on 1.0, uninstall it first, then install this version and re-add your wallpapers.
+2.5 installs over 2.0, 2.1, 2.2, 2.3 and 2.4 normally (same permanent signing key) — do not uninstall, your wallpapers and settings stay. Version 1.0 was signed with a temporary debug key, so if you are still on 1.0, uninstall it first, then install this version and re-add your wallpapers.
 
 ## Known limits
 
