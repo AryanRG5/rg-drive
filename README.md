@@ -26,3 +26,8 @@ Home/Lock/Both, tile toggle, locked phone par tile, reboot ke baad mode, bari ph
 2. PRIVATE tile: Private lage. PUBLIC: Family > Professional > Family.
 3. PRIVATE ke baad PUBLIC: Family aaye. Dono tiles ke labels sync hon.
 4. Jaldi jaldi taps, khali collection, locked phone, reboot, Home/Lock/Both.
+
+## v2.1
+- Har mode ka Home wallpaper aur Lock wallpaper alag alag hai. App mein "Home wallpaper" / "Lock wallpaper" chun kar us screen ki pictures add/select karo.
+- Switch (mode button ya tile) dono screens par un ki apni picture lagata hai.
+- 2.0 se update par purani collection ek dafa Home aur Lock dono mein copy ho jati hai, kuch delete nahi hota.

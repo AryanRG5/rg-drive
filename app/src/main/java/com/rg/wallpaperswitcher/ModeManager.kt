@@ -20,19 +20,22 @@ object ModeManager {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val lock = Mutex()
     private val MODE = stringPreferencesKey("mode")
-    private val TARGET = stringPreferencesKey("target")
-    private fun sel(m: Mode) = stringPreferencesKey("sel_${m.name}")
+    // v2.0: ek selection per mode. v2.1: Home aur Lock ki alag selection per mode.
+    private fun selLegacy(m: Mode) = stringPreferencesKey("sel_${m.name}")
+    private fun sel(m: Mode, s: WallpaperSurface) = stringPreferencesKey("sel_${m.name}_${s.name}")
 
     fun data(c: Context): Flow<Preferences> = c.applicationContext.store.data
         .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
 
     fun mode(p: Preferences) = Mode.entries.find { it.name == p[MODE] } ?: Mode.FAMILY
-    fun target(p: Preferences) = Target.entries.find { it.name == p[TARGET] } ?: Target.BOTH
-    fun selected(p: Preferences, files: List<File>, m: Mode) =
-        files.find { it.name == p[sel(m)] } ?: files.firstOrNull()
 
-    suspend fun select(c: Context, m: Mode, f: File) = save(c, sel(m), f.name)
-    suspend fun setTarget(c: Context, t: Target) = save(c, TARGET, t.name)
+    /** Selected picture for one surface; falls back to the v2.0 selection, then the first file. */
+    fun selected(p: Preferences, files: List<File>, m: Mode, s: WallpaperSurface): File? =
+        files.find { it.name == p[sel(m, s)] }
+            ?: files.find { it.name == p[selLegacy(m)] }
+            ?: files.firstOrNull()
+
+    suspend fun select(c: Context, m: Mode, s: WallpaperSurface, f: File) = save(c, sel(m, s), f.name)
     private suspend fun save(c: Context, key: Preferences.Key<String>, value: String) {
         try { c.applicationContext.store.edit { it[key] = value } } catch (e: IOException) { /* purani value rahegi */ }
     }
@@ -47,8 +50,14 @@ object ModeManager {
                     val p = data(c).first()
                     m = pick(mode(p))
                     withContext(Dispatchers.IO) {
-                        val file = checkNotNull(selected(p, Wallpapers.list(c, m), m)) { "${m.title} mein pehle wallpaper add karo" }
-                        Wallpapers.apply(c, file, target(p).flags)
+                        // Dono files pehle check karo, taake aadha switch na ho.
+                        val home = checkNotNull(selected(p, Wallpapers.list(c, m, WallpaperSurface.HOME), m, WallpaperSurface.HOME)) {
+                            "${m.title} Home wallpaper pehle add karo"
+                        }
+                        val lockFile = checkNotNull(selected(p, Wallpapers.list(c, m, WallpaperSurface.LOCK), m, WallpaperSurface.LOCK)) {
+                            "${m.title} Lock wallpaper pehle add karo"
+                        }
+                        Wallpapers.apply(c, home, lockFile)
                     }
                     c.store.edit { it[MODE] = m.name }
                     null

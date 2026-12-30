@@ -39,7 +39,10 @@ class MainActivity : ComponentActivity() {
     private companion object {
         var unlocked by mutableStateOf(false)
         var tab by mutableStateOf(Mode.FAMILY)
+        var surface by mutableStateOf(WallpaperSurface.HOME)
         var pickStarted = 0L
+        var pickMode = Mode.FAMILY
+        var pickSurface = WallpaperSurface.HOME
     }
 
     private var tick by mutableIntStateOf(0)
@@ -49,9 +52,10 @@ class MainActivity : ComponentActivity() {
     private val picker = registerForActivityResult(PickMultipleVisualMedia()) { uris ->
         // Gallery se 60 sec ke andar wapas aaye to dobara unlock nahi mangta.
         if (SystemClock.elapsedRealtime() - pickStarted < 60_000) unlocked = true
-        val into = tab
+        val into = pickMode
+        val intoSurface = pickSurface
         lifecycleScope.launch {
-            val failed = withContext(Dispatchers.IO) { Wallpapers.import(applicationContext, into, uris) }
+            val failed = withContext(Dispatchers.IO) { Wallpapers.import(applicationContext, into, intoSurface, uris) }
             if (failed > 0) toast("$failed image add nahi hui")
             tick++
         }
@@ -93,12 +97,7 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun Locked() {
-        Column(Modifier.safeDrawingPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("App locked hai", style = MaterialTheme.typography.headlineSmall)
-            Button(onClick = ::authenticate) { Text("Unlock") }
-        }
-    }
+    private fun Locked() = LockedPremium(::authenticate)
 
     // Quick Panel band hone par bhi UI refresh ho.
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -112,9 +111,9 @@ class MainActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(
-                primary = Color(0xFFD9B66F), onPrimary = Color(0xFF17130A),
-                background = Color.Black, surface = Color(0xFF15161A)
-            )) { Surface(Modifier.fillMaxSize(), color = Color.Black) { if (unlocked) Home() else Locked() } }
+                primary = Premium.Gold, onPrimary = Color(0xFF17130A),
+                background = Premium.Black, surface = Premium.Charcoal, onSurface = Premium.White
+            )) { PremiumBackground { if (unlocked) Home() else Locked() } }
         }
     }
 
@@ -127,44 +126,59 @@ class MainActivity : ComponentActivity() {
         var preview by remember { mutableStateOf<File?>(null) }
         val prefs = remember { ModeManager.data(this) }.collectAsState(null).value ?: return
         val current = ModeManager.mode(prefs)
-        val target = ModeManager.target(prefs)
-        val files = remember(tick, tab) { Wallpapers.list(this, tab) }
-        val chosen = ModeManager.selected(prefs, files, tab)
-        Column(Modifier.safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("RG Wallpaper Switcher", style = MaterialTheme.typography.headlineSmall)
-            Text("Active: ${current.title} mode", color = MaterialTheme.colorScheme.primary)
+        val files = remember(tick, tab, surface) { Wallpapers.list(this, tab, surface) }
+        val chosen = ModeManager.selected(prefs, files, tab, surface)
+        val homeChosen = remember(tick, tab) { Wallpapers.list(this, tab, WallpaperSurface.HOME) }
+            .let { ModeManager.selected(prefs, it, tab, WallpaperSurface.HOME) }
+        val lockChosen = remember(tick, tab) { Wallpapers.list(this, tab, WallpaperSurface.LOCK) }
+            .let { ModeManager.selected(prefs, it, tab, WallpaperSurface.LOCK) }
+        Column(
+            Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            PremiumHeader(current)
+            SectionLabel("Switch mode", "Tap karte hi Home + Lock dono badal jayenge")
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Mode.entries.forEach { m ->
+                    ModeSwitchCard(m, active = m == current, Modifier.weight(1f)) { tab = m; apply(m) }
+                }
+            }
+            SectionLabel("${tab.title} wallpapers", "Home aur Lock ki picture alag alag set karo")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Mode.entries.forEach { m ->
-                    Button(onClick = { tab = m; apply(m) }, Modifier.weight(1f).height(64.dp), contentPadding = PaddingValues(4.dp)) { Text(m.title, maxLines = 1, softWrap = false, fontSize = 12.sp) }
+                    EditModeChip(m, selected = m == tab, Modifier.weight(1f)) { tab = m }
                 }
             }
-            Text("Kahan lagana hai")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Target.entries.forEach { t ->
-                    FilterChip(selected = t == target, onClick = { lifecycleScope.launch { ModeManager.setTarget(this@MainActivity, t) } }, label = { Text(t.title) })
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SurfacePreviewCard(WallpaperSurface.HOME, homeChosen, editing = surface == WallpaperSurface.HOME, Modifier.weight(1f)) {
+                    surface = WallpaperSurface.HOME
+                }
+                SurfacePreviewCard(WallpaperSurface.LOCK, lockChosen, editing = surface == WallpaperSurface.LOCK, Modifier.weight(1f)) {
+                    surface = WallpaperSurface.LOCK
                 }
             }
-            if (Build.VERSION.SDK_INT >= 33) Row {
-                TextButton(onClick = { addTile(PrivateTileService::class.java, "PRIVATE") }) { Text("Add PRIVATE tile") }
-                TextButton(onClick = { addTile(PublicTileService::class.java, "PUBLIC") }) { Text("Add PUBLIC tile") }
-            }
-            TabRow(selectedTabIndex = tab.ordinal) {
-                Mode.entries.forEach { m -> Tab(selected = m == tab, onClick = { tab = m }, text = { Text(m.title) }) }
-            }
-            OutlinedButton(onClick = {
+            GoldButton("${tab.title} ${surface.title} wallpapers add karo", Modifier.fillMaxWidth()) {
                 pickStarted = SystemClock.elapsedRealtime()
+                pickMode = tab
+                pickSurface = surface
                 picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
-            }, Modifier.fillMaxWidth()) {
-                Text("${tab.title} wallpapers add karo")
             }
-            if (files.isEmpty()) Text("Abhi koi wallpaper nahi. Upar wale button se add karo.")
-            LazyVerticalGrid(GridCells.Fixed(3), Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (Build.VERSION.SDK_INT >= 33) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                GhostButton("Add PRIVATE tile", Modifier.weight(1f)) { addTile(PrivateTileService::class.java, "PRIVATE") }
+                GhostButton("Add PUBLIC tile", Modifier.weight(1f)) { addTile(PublicTileService::class.java, "PUBLIC") }
+            }
+            if (files.isEmpty()) Text(
+                "${tab.title} ${surface.title} ka abhi koi wallpaper nahi. Upar wale button se add karo.",
+                color = Premium.Muted, fontSize = 13.sp
+            )
+            LazyVerticalGrid(
+                GridCells.Fixed(3), Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(bottom = 8.dp)
+            ) {
                 items(files, key = { it.name }) { f ->
-                    Column(Modifier.clickable { preview = f }) {
-                        Thumb(f, 240, 420)
-                        if (f == chosen) Text("Selected", color = MaterialTheme.colorScheme.primary)
-                    }
+                    WallpaperTile(f, selected = f == chosen) { preview = f }
                 }
             }
         }
@@ -172,29 +186,22 @@ class MainActivity : ComponentActivity() {
         preview?.let { f ->
             AlertDialog(
                 onDismissRequest = { preview = null },
-                text = { Thumb(f, 540, 960) },
+                text = { WallpaperThumb(f, 540, 960, Modifier.fillMaxWidth().aspectRatio(540f / 960f)) },
                 confirmButton = {
                     Button(onClick = {
                         val m = tab
+                        val sf = surface
                         lifecycleScope.launch {
-                            ModeManager.select(this@MainActivity, m, f)
+                            ModeManager.select(this@MainActivity, m, sf, f)
+                            tick++
                             if (m == current) apply(m)
                         }
                         preview = null
-                    }) { Text("Select") }
+                    }) { Text("${surface.title} par lagao") }
                 },
                 dismissButton = { TextButton(onClick = { f.delete(); preview = null; tick++ }) { Text("Delete") } }
             )
         }
-    }
-
-    @Composable
-    private fun Thumb(f: File, w: Int, h: Int) {
-        val bmp by produceState<android.graphics.Bitmap?>(null, f) {
-            value = withContext(Dispatchers.IO) { runCatching { Wallpapers.decode(f, w, h) }.getOrNull() }
-        }
-        val m = Modifier.fillMaxWidth().aspectRatio(w.toFloat() / h)
-        bmp?.let { Image(it.asImageBitmap(), "Wallpaper preview", m) } ?: Box(m)
     }
 
     private fun addTile(service: Class<*>, label: String) {

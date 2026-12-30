@@ -30,17 +30,17 @@ jobs:
           echo "$RGDRIVE_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/rg.keystore"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/zipalign" -f 4 app/build/outputs/apk/release/app-release-unsigned.apk /tmp/aligned.apk
-          "$BT/apksigner" sign --ks "$RUNNER_TEMP/rg.keystore" --ks-pass "pass:$RGDRIVE_KEYSTORE_PASSWORD" --ks-key-alias "$RGDRIVE_KEY_ALIAS" --key-pass "pass:$RGDRIVE_KEY_PASSWORD" --out RG_Wallpaper_Switcher_2.0.apk /tmp/aligned.apk
-          "$BT/apksigner" verify --verbose RG_Wallpaper_Switcher_2.0.apk
-          ls -lh RG_Wallpaper_Switcher_2.0.apk
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/rg.keystore" --ks-pass "pass:$RGDRIVE_KEYSTORE_PASSWORD" --ks-key-alias "$RGDRIVE_KEY_ALIAS" --key-pass "pass:$RGDRIVE_KEY_PASSWORD" --out RG_Wallpaper_Switcher_2.1.apk /tmp/aligned.apk
+          "$BT/apksigner" verify --verbose RG_Wallpaper_Switcher_2.1.apk
+          ls -lh RG_Wallpaper_Switcher_2.1.apk
           rm -f "$RUNNER_TEMP/rg.keystore"
       - uses: actions/upload-artifact@v4
         with:
-          name: RG_Wallpaper_Switcher_2.0
-          path: RG_Wallpaper_Switcher_2.0.apk
+          name: RG_Wallpaper_Switcher_2.1
+          path: RG_Wallpaper_Switcher_2.1.apk
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete wallpaper-v2.0 --yes --cleanup-tag || true
-          gh release create wallpaper-v2.0 RG_Wallpaper_Switcher_2.0.apk --title "RG Wallpaper Switcher 2.0" --notes-file RELEASE_NOTES.md
+          gh release delete wallpaper-v2.1 --yes --cleanup-tag || true
+          gh release create wallpaper-v2.1 RG_Wallpaper_Switcher_2.1.apk --title "RG Wallpaper Switcher 2.1" --notes-file RELEASE_NOTES.md
