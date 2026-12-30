@@ -1,0 +1,33 @@
+name: Build RG Wallpaper Switcher
+on:
+  push:
+    branches: [rg-wallpaper]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build debug APK
+        run: |
+          curl -sL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.11.1-bin.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          /tmp/gradle-8.11.1/bin/gradle assembleDebug --no-daemon
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk RG_Wallpaper_Switcher_1.0.apk && ls -lh RG_Wallpaper_Switcher_1.0.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RG_Wallpaper_Switcher_1.0
+          path: RG_Wallpaper_Switcher_1.0.apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete wallpaper-v1.0 --yes --cleanup-tag || true
+          gh release create wallpaper-v1.0 RG_Wallpaper_Switcher_1.0.apk --title "RG Wallpaper Switcher 1.0" --notes "RG Wallpaper Switcher 1.0. Family/Private wallpaper modes, Quick Settings tile, biometric app lock."
