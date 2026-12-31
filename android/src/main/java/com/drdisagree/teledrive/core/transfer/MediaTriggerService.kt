@@ -2,11 +2,13 @@ package com.drdisagree.teledrive.core.transfer
 
 import android.app.job.JobParameters
 import android.app.job.JobService
+import androidx.work.BackoffPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.drdisagree.teledrive.core.common.SafeLog
 import org.koin.android.ext.android.inject
+import java.util.concurrent.TimeUnit
 
 /**
  * JobScheduler directly with a fixed job id: WorkManager churns job ids on re-arm and loses
@@ -23,12 +25,14 @@ class MediaTriggerService : JobService() {
         WorkManager.getInstance(applicationContext).enqueueUniqueWork(
             MediaWatchWorker.UNIQUE_NAME,
             ExistingWorkPolicy.REPLACE,
-            OneTimeWorkRequestBuilder<MediaWatchWorker>().build()
+            OneTimeWorkRequestBuilder<MediaWatchWorker>()
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+                .build()
         )
         return false
     }
 
-    override fun onStopJob(params: JobParameters?): Boolean = false
+    override fun onStopJob(params: JobParameters?): Boolean = true // reschedule, do not lose the trigger
 
     private companion object {
         const val TAG = "MediaTriggerService"

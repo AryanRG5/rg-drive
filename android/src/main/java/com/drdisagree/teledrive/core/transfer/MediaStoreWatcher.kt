@@ -5,7 +5,6 @@ import android.database.ContentObserver
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
-import android.provider.MediaStore
 import com.drdisagree.teledrive.core.common.SafeLog
 import com.drdisagree.teledrive.domain.model.BackupTrigger
 import com.drdisagree.teledrive.domain.repository.BackupRepository
@@ -43,7 +42,7 @@ class MediaStoreWatcher(
 
     fun start() {
         runCatching {
-            for (collection in WATCHED) {
+            for (collection in MediaTriggerScheduler.watchedCollections()) {
                 context.contentResolver.registerContentObserver(collection, true, observer)
             }
         }.onFailure { SafeLog.w(TAG, "Could not watch MediaStore", it) }
@@ -62,9 +61,5 @@ class MediaStoreWatcher(
         /** One capture writes several rows, so let them settle before scanning. */
         const val SETTLE_MS = 2_000L
 
-        val WATCHED = listOf(
-            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-            MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-        )
     }
 }

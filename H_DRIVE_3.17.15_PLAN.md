@@ -16,20 +16,20 @@ Upload queue only shows Finished — no Clear button to clean the front.
   clear (filter only included FAILED).
 
 ## Live creation list
-- [ ] 1. FileDao: notBackedUpLocalFiles() + deleteNotBackedUpLocalFiles()
+- [x] 1. FileDao: notBackedUpLocalFiles() + deleteNotBackedUpLocalFiles()
       (localPath set, messageId NULL, not trashed, backupState NONE/FAILED,
       no QUEUED/RUNNING/PAUSED transfer). Phone files never deleted.
-- [ ] 2. StoppedBackupFiles: remember local-only files as FILE_PATH
+- [x] 2. StoppedBackupFiles: remember local-only files as FILE_PATH
       exclusions; clear also remembers CANCELLED backups. Re-backup only
       via Settings > Exclusions permission.
-- [ ] 3. TransferRepositoryImpl.clearNotBackedUp clears transfers +
+- [x] 3. TransferRepositoryImpl.clearNotBackedUp clears transfers +
       local-only rows together.
-- [ ] 4. Home BackupCard: visible "Clear not backed up (N)" button on the
+- [x] 4. Home BackupCard: visible "Clear not backed up (N)" button on the
       front whenever not-backed-up count > 0, with confirm dialog.
-- [ ] 5. Upload queue: Clear button at very top, always visible (even
+- [x] 5. Upload queue: Clear button at very top, always visible (even
       only Finished), menu item always enabled. No duplicate button.
-- [ ] 6. Test: local-only NONE row cleared, active/backed-up kept.
-- [ ] 7. Version 3.17.15 / versionCode 37, CI tag test-v3.17.15,
+- [x] 6. Test: local-only NONE row cleared, active/backed-up kept.
+- [x] 7. Version 3.17.15 / versionCode 37, CI tag test-v3.17.15,
       download verify size/package/version/signing, installs over Test
       3.17.14, normal app untouched.
 

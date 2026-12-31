@@ -4,6 +4,8 @@ import android.app.job.JobInfo
 import android.app.job.JobScheduler
 import android.content.ComponentName
 import android.content.Context
+import android.net.Uri
+import android.os.Build
 import android.provider.MediaStore
 import com.drdisagree.teledrive.core.common.SafeLog
 
@@ -21,18 +23,16 @@ class MediaTriggerScheduler(
             JOB_ID,
             ComponentName(context, MediaTriggerService::class.java)
         )
-            .addTriggerContentUri(
-                JobInfo.TriggerContentUri(
-                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                    JobInfo.TriggerContentUri.FLAG_NOTIFY_FOR_DESCENDANTS
-                )
-            )
-            .addTriggerContentUri(
-                JobInfo.TriggerContentUri(
-                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-                    JobInfo.TriggerContentUri.FLAG_NOTIFY_FOR_DESCENDANTS
-                )
-            )
+            .apply {
+                for (collection in watchedCollections()) {
+                    addTriggerContentUri(
+                        JobInfo.TriggerContentUri(
+                            collection,
+                            JobInfo.TriggerContentUri.FLAG_NOTIFY_FOR_DESCENDANTS
+                        )
+                    )
+                }
+            }
             .setTriggerContentUpdateDelay(UPDATE_DELAY_MS)
             .setTriggerContentMaxDelay(MAX_DELAY_MS)
             .build()
@@ -48,10 +48,24 @@ class MediaTriggerScheduler(
         context.getSystemService(JobScheduler::class.java)?.cancel(JOB_ID)
     }
 
-    private companion object {
+    companion object {
         const val TAG = "MediaTriggerScheduler"
         const val JOB_ID = 4711
-        const val UPDATE_DELAY_MS = 3_000L
-        const val MAX_DELAY_MS = 60_000L
+        const val UPDATE_DELAY_MS = 2_000L
+        const val MAX_DELAY_MS = 30_000L
+
+        /**
+         * Downloaded videos often land in the Downloads collection (and
+         * some types never enter the Video collection), so watching only
+         * Images + Video missed exactly the files the user downloads.
+         */
+        fun watchedCollections(): List<Uri> = buildList {
+            add(MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+            add(MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
+            add(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                add(MediaStore.Downloads.EXTERNAL_CONTENT_URI)
+            }
+        }
     }
 }

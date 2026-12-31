@@ -147,6 +147,10 @@ class BackupRepositoryImpl(
             backupStartDateStore?.currentState()?.effectiveStartAtMs ?: 0L
         var dateSkipped = 0
 
+        // Newest first: a just-downloaded video is judged and queued
+        // before the long tail of old files, not after the whole tree.
+        candidates.sortByDescending { it.lastModified() }
+
         var totalBytes = 0L
         var skipped = 0
         val reasons = mutableMapOf<BackupDecision, Int>()
@@ -168,7 +172,8 @@ class BackupRepositoryImpl(
                 dateSkipped++
                 continue
             }
-            if (backupDao.recordByPath(candidate.absolutePath, activeChatId) == null &&
+            val record = backupDao.recordByPath(candidate.absolutePath, activeChatId)
+            if (record == null &&
                 (adoptLinkedUpload(candidate, activeChatId) ||
                         reviveTrashedUpload(candidate, activeChatId) ||
                         adoptUploadedCopy(candidate, activeChatId))
@@ -176,7 +181,6 @@ class BackupRepositoryImpl(
                 skipped++
                 continue
             }
-            val record = backupDao.recordByPath(candidate.absolutePath, activeChatId)
             val mime = MimeTypes.fromFileName(candidate.name)
             val decision = decideBackupAction(
                 candidate = ExclusionCandidate(
