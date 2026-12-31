@@ -136,9 +136,6 @@ import com.drdisagree.teledrive.resources.backup_age_days
 import com.drdisagree.teledrive.resources.backup_age_hours
 import com.drdisagree.teledrive.resources.backup_age_minutes
 import com.drdisagree.teledrive.resources.collection_offline_on_device
-import com.drdisagree.teledrive.resources.common_cancel
-import com.drdisagree.teledrive.resources.common_pause
-import com.drdisagree.teledrive.resources.common_resume
 import com.drdisagree.teledrive.resources.file_count
 import com.drdisagree.teledrive.resources.home_active_transfers
 import com.drdisagree.teledrive.resources.home_back_up_pending
@@ -155,6 +152,9 @@ import com.drdisagree.teledrive.resources.home_backup_waiting_wifi
 import com.drdisagree.teledrive.resources.home_backup_waiting_time
 import com.drdisagree.teledrive.resources.home_cancel_backup_action
 import com.drdisagree.teledrive.resources.home_cancel_backup_title
+import com.drdisagree.teledrive.resources.home_pause_backup
+import com.drdisagree.teledrive.resources.home_resume_backup
+import com.drdisagree.teledrive.resources.home_stop_one_file
 import com.drdisagree.teledrive.resources.home_choose_folders
 import com.drdisagree.teledrive.resources.home_deleted_files_kept_removal
 import com.drdisagree.teledrive.resources.home_failed_count
@@ -220,6 +220,8 @@ fun HomeScreen(
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     val refreshCount by viewModel.refreshCount.collectAsStateWithLifecycle()
     val pendingSync by viewModel.pendingSync.collectAsStateWithLifecycle()
+    val syncStopped by viewModel.syncStopped.collectAsStateWithLifecycle()
+    val syncRunning by viewModel.syncRunning.collectAsStateWithLifecycle()
     var shownSync by remember { mutableStateOf(pendingSync) }
     if (pendingSync.visible) shownSync = pendingSync
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
@@ -394,9 +396,19 @@ fun HomeScreen(
                                     onBackUpPending = viewModel::backUpPending,
                                     onPause = viewModel::pauseBackup,
                                     onResume = viewModel::resumeBackup,
+                                    onStopOneFile = onOpenTransfers,
                                     onCancel = { confirmCancelBackup = it }
                                 )
                             }
+                        }
+                    }
+                    item(key = "sync-control") {
+                        Column(Modifier.animateItem().rgScrollReveal()) {
+                            HDriveSyncControlCard(
+                                syncStopped = syncStopped,
+                                syncRunning = syncRunning,
+                                onSetSyncStopped = viewModel::setSyncStopped
+                            )
                         }
                     }
                     if (pendingSync.visible) {
@@ -598,6 +610,7 @@ private fun BackupCard(
     onBackUpPending: () -> Unit,
     onPause: (String) -> Unit,
     onResume: (String) -> Unit,
+    onStopOneFile: () -> Unit,
     onCancel: (String) -> Unit
 ) {
     Card(
@@ -716,13 +729,13 @@ private fun BackupCard(
                                     onClick = { onResume(session.id) },
                                     shapes = ButtonDefaults.shapes(),
                                     colors = sessionButtonColors
-                                ) { Text(stringResource(Res.string.common_resume)) }
+                                ) { Text(stringResource(Res.string.home_resume_backup)) }
                             } else {
                                 Button(
                                     onClick = { onPause(session.id) },
                                     shapes = ButtonDefaults.shapes(),
                                     colors = sessionButtonColors
-                                ) { Text(stringResource(Res.string.common_pause)) }
+                                ) { Text(stringResource(Res.string.home_pause_backup)) }
                             }
                             OutlinedButton(
                                 onClick = { onCancel(session.id) },
@@ -735,7 +748,19 @@ private fun BackupCard(
                                     color = hDriveBentoColors().onCard
                                         .copy(alpha = 0.5f)
                                 )
-                            ) { Text(stringResource(Res.string.common_cancel)) }
+                            ) { Text(stringResource(Res.string.home_cancel_backup_action)) }
+                            OutlinedButton(
+                                onClick = onStopOneFile,
+                                shapes = ButtonDefaults.shapes(),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = hDriveBentoColors().onCard
+                                ),
+                                border = BorderStroke(
+                                    width = 1.dp,
+                                    color = hDriveBentoColors().onCard
+                                        .copy(alpha = 0.5f)
+                                )
+                            ) { Text(stringResource(Res.string.home_stop_one_file)) }
                         }
                         Spacer(Modifier.height(12.dp))
                         LinearWavyProgressIndicator(

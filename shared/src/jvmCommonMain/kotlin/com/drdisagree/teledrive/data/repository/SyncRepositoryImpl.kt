@@ -40,7 +40,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
@@ -75,6 +77,18 @@ class SyncRepositoryImpl(
 
     private val _syncing = MutableStateFlow(false)
     override val syncing: Flow<Boolean> = _syncing
+
+    // H Drive: sync stop is its own control, separate from backup stop.
+    override val syncStopped: Flow<Boolean> =
+        settingsRepository.preferences.map { it.syncStopped }.distinctUntilChanged()
+
+    override suspend fun setSyncStopped(stopped: Boolean) {
+        settingsRepository.update { it.copy(syncStopped = stopped) }
+        if (stopped) _syncing.value = false
+    }
+
+    private suspend fun isSyncStopped(): Boolean =
+        settingsRepository.preferences.first().syncStopped
 
     private val _indexedSoFar = MutableStateFlow(0)
     override val indexedSoFar: Flow<Int> = _indexedSoFar
@@ -127,6 +141,11 @@ class SyncRepositoryImpl(
         quiet: Boolean = false,
         only: Long? = null
     ): AppResult<SyncStats> {
+        if (isSyncStopped()) {
+            return AppResult.Failure(
+                AppError.UnsupportedOperation("Sync is stopped. Resume sync to continue.")
+            )
+        }
         // Teldra: mostra logo que há uma leitura pedida, mesmo à espera de outra que já
         // corre em silêncio (antes a reconstrução depois de restaurar a chave parecia parada).
         if (!quiet) _syncing.value = true
@@ -210,6 +229,14 @@ class SyncRepositoryImpl(
         var pages = 0
 
         while (pages++ < MAX_PAGES) {
+            if (isSyncStopped()) {
+                // Stopped by the user mid-sync: keep what was indexed, prune
+                // nothing, and leave backup/transfers untouched.
+                SafeLog.d(TAG, "Sync stopped by user after $pages pages")
+                return AppResult.Failure(
+                    AppError.UnsupportedOperation("Sync is stopped. Resume sync to continue.")
+                )
+            }
             val page = try {
                 telegramClient.fetchDocuments(chatId, fromMessageId, PAGE_SIZE)
             } catch (e: TelegramException) {
@@ -339,7 +366,13 @@ class SyncRepositoryImpl(
     }
 
     override suspend fun followRemoteChanges() {
-        activeChannel.observe().filterNotNull().collectLatest { chatId ->
+        // H Drive: live sync follows the separate sync stop control.
+        kotlinx.coroutines.flow.combine(
+            activeChannel.observe().filterNotNull(),
+            syncStopped
+        ) { chatId, stopped -> chatId to stopped }
+            .collectLatest { (chatId, stopped) ->
+            if (stopped) return@collectLatest
             runCatching { telegramClient.openChat(chatId) }
             try {
                 ChangeBatcher(LIVE_BATCH_MS).run(telegramClient.messageChanges(chatId)) { updated, deleted ->

@@ -70,6 +70,20 @@ class CacheRepositoryImpl(
         refreshStats()
     }
 
+    override suspend fun autoClear(maxBytes: Long) {
+        // Temp cache entries go automatically; staging/assembly leftovers
+        // only when old, so an upload in progress is never disturbed.
+        clearType(CacheEntryType.TEMP)
+        val oldCut = System.currentTimeMillis() - 6 * 3600_000L
+        for (dir in listOf(stagingDir(), partsDir(), assemblyDir())) {
+            dir.walkBottomUp()
+                .filter { it.isFile && it.lastModified() < oldCut }
+                .forEach { it.delete() }
+        }
+        enforceLimit(maxBytes)
+        refreshStats()
+    }
+
     override suspend fun enforceLimit(maxBytes: Long) {
         refreshStats()
         var total = stats.value.totalBytes

@@ -15,6 +15,9 @@ interface ExclusionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(exclusion: ExclusionEntity)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(exclusions: List<ExclusionEntity>)
+
     @Update
     suspend fun update(exclusion: ExclusionEntity)
 

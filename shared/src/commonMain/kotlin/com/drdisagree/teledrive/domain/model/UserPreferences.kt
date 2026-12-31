@@ -20,6 +20,10 @@ data class UserPreferences(
     val backupMaxFileSizeMb: Int = 0,
 
     val maxCacheSizeMb: Int = 1024,
+    /** H Drive: auto cache clear (temp cache + cache limit), separate from backup and sync. */
+    val autoCacheClearEnabled: Boolean = true,
+    /** H Drive: sync stopped by the user; backup is a separate control and keeps running. */
+    val syncStopped: Boolean = false,
     val trashAutoClearDays: Int = 30,
 
     val appLockEnabled: Boolean = false,

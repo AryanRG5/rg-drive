@@ -11,6 +11,7 @@ import com.drdisagree.teledrive.core.telegram.TelegramException
 import com.drdisagree.teledrive.core.telegram.TelegramLimits
 import com.drdisagree.teledrive.core.transfer.BackupSessionTracker
 import com.drdisagree.teledrive.core.transfer.FileParts
+import com.drdisagree.teledrive.core.transfer.StoppedBackupFiles
 import com.drdisagree.teledrive.core.transfer.TransferScheduler
 import com.drdisagree.teledrive.data.local.dao.FileDao
 import com.drdisagree.teledrive.data.local.dao.TransferDao
@@ -42,7 +43,9 @@ class TransferRepositoryImpl(
     private val storageInspector: StorageInspector,
     private val backupSessionTracker: BackupSessionTracker,
     /** H Drive Smart File Filter; null only in tests that build this by hand. */
-    private val smartFilterStore: SmartFilterStore? = null
+    private val smartFilterStore: SmartFilterStore? = null,
+    /** H Drive stopped backup files; null only in tests that build this by hand. */
+    private val stoppedBackupFiles: StoppedBackupFiles? = null
 ) : TransferRepository {
 
     private val enqueueLock = Mutex()
@@ -336,11 +339,16 @@ class TransferRepositoryImpl(
         }
     }
 
-    override suspend fun cancel(id: String) {
+    override suspend fun cancel(id: String) = cancel(id, rememberStopped = true)
+
+    private suspend fun cancel(id: String, rememberStopped: Boolean) {
         val transfer = transferDao.byId(id) ?: return
         if (transfer.state.isTerminal) {
             transferDao.deleteByIds(listOf(id))
         } else {
+            // H Drive: this one file stays stopped; the rest of the queue and
+            // sync keep running.
+            if (rememberStopped) stoppedBackupFiles?.rememberStopped(transfer)
             transferDao.setState(id, TransferState.CANCELLED, System.currentTimeMillis())
             transfer.fileId?.let { fileDao.setBackupStateIfLocalOnly(it, BackupState.NONE) }
         }
@@ -350,9 +358,12 @@ class TransferRepositoryImpl(
 
     override suspend fun cancelForFiles(fileIds: List<String>) {
         if (fileIds.isEmpty()) return
+        // Trashing is its own control: restoring from trash must be able to
+        // back the file up again, so these cancels are not remembered as
+        // stopped backup files.
         fileIds.chunked(SQL_BATCH)
             .flatMap { transferDao.unfinishedIdsForFiles(it) }
-            .forEach { cancel(it) }
+            .forEach { cancel(it, rememberStopped = false) }
     }
 
     override suspend fun pauseAll() {
@@ -367,6 +378,9 @@ class TransferRepositoryImpl(
     }
 
     override suspend fun cancelAll() {
+        // H Drive: cancelled backup files do not come back on the next scan
+        // without the user's permission (Settings > Exclusions).
+        stoppedBackupFiles?.rememberStopped(transferDao.cancellable())
         transferDao.cancelAll(System.currentTimeMillis())
         syncFileStates()
         backupSessionTracker.refreshActive()

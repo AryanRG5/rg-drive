@@ -149,6 +149,8 @@ import com.drdisagree.teledrive.resources.settings_block_screenshots
 import com.drdisagree.teledrive.resources.settings_block_screenshots_app_lock
 import com.drdisagree.teledrive.resources.settings_cache_current_size
 import com.drdisagree.teledrive.resources.settings_cache_breakdown
+import com.drdisagree.teledrive.resources.settings_auto_cache_clear
+import com.drdisagree.teledrive.resources.settings_auto_cache_clear_summary
 import com.drdisagree.teledrive.resources.settings_cache_limit
 import com.drdisagree.teledrive.resources.settings_cached_previews_thumbnails_temporary
 import com.drdisagree.teledrive.resources.settings_change_passphrase
@@ -867,6 +869,16 @@ private fun StorageSection(
                     } else {
                         viewModel.reportNothingToFree()
                     }
+                }
+            )
+        }
+        add {
+            SettingsSwitchRow(
+                title = stringResource(Res.string.settings_auto_cache_clear),
+                subtitle = stringResource(Res.string.settings_auto_cache_clear_summary),
+                checked = prefs.autoCacheClearEnabled,
+                onChange = { value ->
+                    viewModel.update { it.copy(autoCacheClearEnabled = value) }
                 }
             )
         }

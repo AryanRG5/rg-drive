@@ -248,6 +248,20 @@ class HomeViewModel(
 
     fun syncNow() = publishScheduler.kick()
 
+    /** H Drive: sync stop/resume is separate from backup pause/cancel. */
+    val syncStopped: StateFlow<Boolean> = syncRepository.syncStopped
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    val syncRunning: StateFlow<Boolean> = syncRepository.syncing
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun setSyncStopped(stopped: Boolean) {
+        viewModelScope.launch {
+            syncRepository.setSyncStopped(stopped)
+            if (!stopped) syncRepository.incrementalSync()
+        }
+    }
+
     val sections: StateFlow<HomeSections> = settingsRepository.preferences
         .map(HomeSections::of)
         .distinctUntilChanged()

@@ -15,8 +15,11 @@ class CacheCleanupWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
-        val maxBytes = settingsRepository.preferences.first().maxCacheSizeMb.toLong() * 1024 * 1024
-        cacheRepository.enforceLimit(maxBytes)
+        // H Drive auto cache clear: its own switch, separate from backup/sync.
+        val prefs = settingsRepository.preferences.first()
+        if (prefs.autoCacheClearEnabled) {
+            cacheRepository.autoClear(prefs.maxCacheSizeMb.toLong() * 1024 * 1024)
+        }
         return Result.success()
     }
 

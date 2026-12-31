@@ -128,8 +128,11 @@ class TeleDriveApplication : Application(), SingletonImageLoader.Factory {
             kotlinx.coroutines.delay(2 * 60_000L)
             while (true) {
                 runCatching {
-                    val max = settingsRepository.preferences.first().maxCacheSizeMb.toLong() * 1024 * 1024
-                    cache.enforceLimit(max)
+                    // H Drive auto cache clear, separate switch in Settings.
+                    val prefs = settingsRepository.preferences.first()
+                    if (prefs.autoCacheClearEnabled) {
+                        cache.autoClear(prefs.maxCacheSizeMb.toLong() * 1024 * 1024)
+                    }
                 }
                 kotlinx.coroutines.delay(30 * 60_000L)
             }

@@ -14,6 +14,7 @@ import com.drdisagree.teledrive.core.filter.SmartFileFilter
 import com.drdisagree.teledrive.core.filter.SmartFilterStore
 import com.drdisagree.teledrive.core.media.MediaMetadataExtractor
 import com.drdisagree.teledrive.core.transfer.BackupSessionTracker
+import com.drdisagree.teledrive.core.transfer.StoppedBackupFiles
 import com.drdisagree.teledrive.data.local.dao.BackupDao
 import com.drdisagree.teledrive.data.local.dao.FileDao
 import com.drdisagree.teledrive.data.local.dao.TransferDao
@@ -65,7 +66,9 @@ class BackupRepositoryImpl(
     /** H Drive Smart File Filter; null only in tests that build this by hand. */
     private val smartFilterStore: SmartFilterStore? = null,
     /** H Drive Backup Start Date; null only in tests that build this by hand. */
-    private val backupStartDateStore: BackupStartDateStore? = null
+    private val backupStartDateStore: BackupStartDateStore? = null,
+    /** H Drive stopped backup files; null only in tests that build this by hand. */
+    private val stoppedBackupFiles: StoppedBackupFiles? = null
 ) : BackupRepository {
 
     private val scanLock = Mutex()
@@ -100,7 +103,15 @@ class BackupRepositoryImpl(
         }
 
         backupDao.deleteOrphanedRecords()
-        val exclusions = exclusionRepository.getEnabled()
+        val allExclusions = exclusionRepository.getEnabled()
+        // H Drive: stopped/cancelled backup files are FILE_PATH exclusions.
+        // Checking them in a set keeps the scan fast however many files the
+        // user has stopped; the other rules still go through the use case.
+        val stoppedPaths = allExclusions
+            .filter { it.type == ExclusionType.FILE_PATH }
+            .map { it.value.replace('\\', '/').lowercase() }
+            .toSet()
+        val exclusions = allExclusions.filter { it.type != ExclusionType.FILE_PATH }
         val maxSizeBytes = prefs.backupMaxFileSizeMb.toLong() * 1024 * 1024
         val skipHidden = exclusions.any { it.type == ExclusionType.HIDDEN }
         val candidates = mutableListOf<File>()
@@ -141,6 +152,14 @@ class BackupRepositoryImpl(
         val reasons = mutableMapOf<BackupDecision, Int>()
         val toBackup = mutableListOf<Pair<File, String?>>()
         for (candidate in candidates) {
+            if (candidate.absolutePath.replace('\\', '/').lowercase() in stoppedPaths) {
+                // Stopped by the user: never back up again without permission
+                // (removing the exclusion in Settings > Exclusions).
+                skipped++
+                reasons[BackupDecision.SKIP_EXCLUDED] =
+                    (reasons[BackupDecision.SKIP_EXCLUDED] ?: 0) + 1
+                continue
+            }
             if (BackupStartDateFilter.shouldSkip(
                     candidate.lastModified(), backupStartAtMs
                 )
@@ -412,6 +431,10 @@ class BackupRepositoryImpl(
     }
 
     override suspend fun cancelBackup(sessionId: String) {
+        // H Drive: cancelled backup files stay stopped until the user allows
+        // them again in Settings > Exclusions. Sync is a separate control and
+        // is not touched here.
+        stoppedBackupFiles?.rememberStopped(transferDao.bySession(sessionId))
         for (transfer in transferDao.bySession(sessionId)) {
             if (!transfer.state.isTerminal) {
                 cancelTransfer(transfer)

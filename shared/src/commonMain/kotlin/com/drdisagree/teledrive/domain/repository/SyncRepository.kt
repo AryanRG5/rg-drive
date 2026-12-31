@@ -7,6 +7,12 @@ interface SyncRepository {
 
     val syncing: Flow<Boolean>
 
+    /** H Drive: sync stopped by the user. Backup is separate and unaffected. */
+    val syncStopped: Flow<Boolean>
+
+    /** H Drive: stop or resume sync only; backup and transfers keep running. */
+    suspend fun setSyncStopped(stopped: Boolean)
+
     val indexedSoFar: Flow<Int>
 
     val lockedFileCounts: Flow<Map<Long, Int>>

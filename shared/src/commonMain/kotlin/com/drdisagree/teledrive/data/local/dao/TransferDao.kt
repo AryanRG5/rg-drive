@@ -172,6 +172,13 @@ interface TransferDao {
     )
     suspend fun cancelAll(now: Long): Int
 
+    /** H Drive: every transfer Cancel all would stop, so stopped backup files can be remembered. */
+    @Query(
+        """SELECT * FROM transfers
+           WHERE state IN ('QUEUED', 'RUNNING', 'PAUSED', 'FAILED')"""
+    )
+    suspend fun cancellable(): List<TransferEntity>
+
     @Query("SELECT * FROM transfers WHERE backupSessionId = :sessionId")
     suspend fun bySession(sessionId: String): List<TransferEntity>
 }
