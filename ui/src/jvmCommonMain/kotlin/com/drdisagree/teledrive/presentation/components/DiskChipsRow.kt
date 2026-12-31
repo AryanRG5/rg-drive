@@ -72,7 +72,8 @@ fun DiskChipsRow(modifier: Modifier = Modifier, onOpenDrive: (() -> Unit)? = nul
             }
             // Em Ficheiros: abrir as pastas do Google Drive (ainda num ecrã à parte).
             if (onOpenDrive != null && prefs.diskDriveActive) {
-                androidx.compose.material3.IconButton(onClick = onOpenDrive) {
+                androidx.compose.material3.IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = onOpenDrive) {
                     androidx.compose.material3.Icon(
                         Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = stringResource(Res.string.teldra_disk_drive),
@@ -99,7 +100,7 @@ fun DiskChip(label: String, on: Boolean, color: Color, onClick: () -> Unit) {
             .clip(shape)
             .background(if (on) color.copy(alpha = 0.28f) else Color.Transparent)
             .border(1.dp, if (on) color.copy(alpha = 0.55f) else MaterialTheme.colorScheme.outline, shape)
-            .clickable(role = Role.Switch, onClick = onClick)
+            .rgTapAnimation().clickable(role = Role.Switch, onClick = onClick)
             .padding(horizontal = 16.dp)
     ) {
         Text(

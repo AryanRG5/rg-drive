@@ -16,6 +16,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -89,4 +91,37 @@ fun Modifier.rgScrollReveal(): Modifier {
         scaleX = scale
         scaleY = scale
     }
+}
+
+/**
+ * H Drive tap animation for every button: dabane par button halka sa
+ * chhota (scale 0.94), chhorne par spring ke saath wapas. Pointer sirf
+ * dekha jata hai, consume nahi hota, is liye button ka apna click,
+ * ripple aur long-press bilkul waisa hi rehta hai. Kisi bhi Material
+ * button/chip/row ke modifier me lag jata hai.
+ */
+@Composable
+fun Modifier.rgTapAnimation(pressedScale: Float = 0.94f): Modifier {
+    var pressed by remember { mutableStateOf(false) }
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) pressedScale else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "rg-tap"
+    )
+    return this
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
+        .pointerInput(Unit) {
+            awaitPointerEventScope {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    pressed = event.changes.any { it.pressed }
+                }
+            }
+        }
 }

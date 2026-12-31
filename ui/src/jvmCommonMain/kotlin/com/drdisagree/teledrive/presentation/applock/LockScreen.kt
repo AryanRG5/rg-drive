@@ -45,6 +45,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 /**
  * Falls back to the device credential when biometrics are unavailable or locked out.
@@ -155,6 +156,7 @@ fun LockScreen(onUnlocked: () -> Unit) {
                 )
                 Spacer(Modifier.height(10.dp))
                 TextButton(
+modifier = Modifier.rgTapAnimation(),
                     enabled = !checking,
                     onClick = {
                         deviceOwnerGate.require(
@@ -174,6 +176,7 @@ fun LockScreen(onUnlocked: () -> Unit) {
             }
             Spacer(Modifier.height(20.dp))
             Button(
+modifier = Modifier.rgTapAnimation(),
                 onClick = { promptTrigger++ },
                 shapes = ButtonDefaults.shapes()
             ) {

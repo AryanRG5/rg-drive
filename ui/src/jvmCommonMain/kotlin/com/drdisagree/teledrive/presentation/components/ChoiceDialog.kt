@@ -45,7 +45,7 @@ fun <T> ChoiceDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
-                                .selectable(
+                                .rgTapAnimation().selectable(
                                     selected = value == selected,
                                     role = Role.RadioButton,
                                     onClick = { onSelect(value) }
@@ -65,6 +65,7 @@ fun <T> ChoiceDialog(
         dismissButton = {
             FocusRingHost {
                 OutlinedButton(
+modifier = Modifier.rgTapAnimation(),
                     onClick = onDismiss,
                     shapes = ButtonDefaults.shapes()
                 ) { Text(stringResource(Res.string.common_cancel)) }

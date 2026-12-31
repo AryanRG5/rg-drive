@@ -29,7 +29,7 @@ import androidx.compose.runtime.remember
 import com.drdisagree.teledrive.presentation.components.GroupedList
 import com.drdisagree.teledrive.presentation.components.GroupedListScope
 import com.drdisagree.teledrive.presentation.components.rgClickable
-import com.drdisagree.teledrive.presentation.components.rgTouchFeedback
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @Composable
 fun SettingsGroup(content: GroupedListScope.() -> Unit) {
@@ -69,8 +69,7 @@ fun SettingsSwitchRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .rgTouchFeedback(interactionSource, pressedScale = 0.985f)
-            .toggleable(
+            .rgTapAnimation().toggleable(
                 value = checked,
                 enabled = enabled,
                 role = Role.Switch,

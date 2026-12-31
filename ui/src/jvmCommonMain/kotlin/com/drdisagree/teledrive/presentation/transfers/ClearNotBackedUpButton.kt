@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.transfers_clear_not_backed_up
 import org.jetbrains.compose.resources.stringResource
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 /**
  * H Drive: one visible tap clears the not-backed-up (failed/cancelled) list
@@ -16,7 +17,7 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 fun ClearNotBackedUpButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    OutlinedButton(onClick = onClick, modifier = modifier.fillMaxWidth()) {
+    OutlinedButton(onClick = onClick, modifier = modifier.fillMaxWidth().rgTapAnimation()) {
         Text(stringResource(Res.string.transfers_clear_not_backed_up))
     }
 }

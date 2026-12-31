@@ -255,6 +255,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -631,7 +632,8 @@ fun FilesScreen(
                                 },
                                 navigationIcon = {
                                     GlassToolbarItem {
-                                        IconButton(onClick = viewModel::clearSelection) {
+                                        IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = viewModel::clearSelection) {
                                             Icon(
                                                 Icons.Filled.Close,
                                                 contentDescription = stringResource(Res.string.common_clear_selection)
@@ -643,6 +645,7 @@ fun FilesScreen(
                                     GlassToolbarItem {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             IconButton(
+modifier = Modifier.rgTapAnimation(),
                                                 onClick = {
                                                     if (allSelected) viewModel.clearSelection() else viewModel.selectAll()
                                                 }
@@ -660,14 +663,16 @@ fun FilesScreen(
                                                     }
                                                 )
                                             }
-                                            IconButton(onClick = { showMovePicker = true }) {
+                                            IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = { showMovePicker = true }) {
                                                 Icon(
                                                     Icons.AutoMirrored.Filled.DriveFileMove,
                                                     contentDescription = stringResource(Res.string.files_move)
                                                 )
                                             }
                                             Box {
-                                                IconButton(onClick = { showSelectionOverflow = true }) {
+                                                IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = { showSelectionOverflow = true }) {
                                                     Icon(
                                                         Icons.Filled.MoreVert,
                                                         contentDescription = stringResource(Res.string.common_actions)
@@ -692,7 +697,8 @@ fun FilesScreen(
                                 navigationIcon = {
                                     onBack?.let {
                                         GlassToolbarItem {
-                                            IconButton(onClick = it) {
+                                            IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = it) {
                                                 Icon(
                                                     Icons.AutoMirrored.Filled.ArrowBack,
                                                     contentDescription = stringResource(Res.string.common_back)
@@ -708,14 +714,16 @@ fun FilesScreen(
                                                 refreshing = refreshing,
                                                 onRefresh = viewModel::refresh
                                             )
-                                            IconButton(onClick = { showCreateFolder = true }) {
+                                            IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = { showCreateFolder = true }) {
                                                 Icon(
                                                     Icons.Filled.CreateNewFolder,
                                                     contentDescription = stringResource(Res.string.files_new_folder)
                                                 )
                                             }
                                             Box {
-                                                IconButton(onClick = { showSortMenu = true }) {
+                                                IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = { showSortMenu = true }) {
                                                     Icon(
                                                         Icons.AutoMirrored.Filled.Sort,
                                                         contentDescription = stringResource(Res.string.files_sort)
@@ -733,7 +741,8 @@ fun FilesScreen(
                                                 )
                                             }
                                             // Lupa sempre no extremo direito (pedido do Bruno).
-                                            IconButton(onClick = onOpenSearch) {
+                                            IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = onOpenSearch) {
                                                 Icon(
                                                     Icons.Filled.Search,
                                                     contentDescription = stringResource(Res.string.files_search)
@@ -950,6 +959,7 @@ fun FilesScreen(
             confirmButton = {
                 FocusRingHost {
                     Button(
+modifier = Modifier.rgTapAnimation(),
                         onClick = viewModel::mergeIntoExistingFolders,
                         shapes = ButtonDefaults.shapes()
                     ) { Text(stringResource(Res.string.files_folder_merge)) }
@@ -959,10 +969,12 @@ fun FilesScreen(
                 FocusRingHost {
                     Row {
                         TextButton(
+modifier = Modifier.rgTapAnimation(),
                             onClick = viewModel::cancelFolderImport,
                             shapes = ButtonDefaults.shapes()
                         ) { Text(stringResource(Res.string.common_cancel)) }
                         TextButton(
+modifier = Modifier.rgTapAnimation(),
                             onClick = viewModel::keepBothFolders,
                             shapes = ButtonDefaults.shapes()
                         ) { Text(stringResource(Res.string.files_folder_keep_both)) }
@@ -1002,6 +1014,7 @@ fun FilesScreen(
             confirmButton = {
                 FocusRingHost {
                     Button(
+modifier = Modifier.rgTapAnimation(),
                         onClick = viewModel::replaceExistingFiles,
                         shapes = ButtonDefaults.shapes()
                     ) { Text(stringResource(Res.string.files_file_replace)) }
@@ -1011,10 +1024,12 @@ fun FilesScreen(
                 FocusRingHost {
                     Row {
                         TextButton(
+modifier = Modifier.rgTapAnimation(),
                             onClick = viewModel::cancelFileImport,
                             shapes = ButtonDefaults.shapes()
                         ) { Text(stringResource(Res.string.common_cancel)) }
                         TextButton(
+modifier = Modifier.rgTapAnimation(),
                             onClick = viewModel::keepBothFiles,
                             shapes = ButtonDefaults.shapes()
                         ) { Text(stringResource(Res.string.files_file_keep_both)) }
@@ -1257,7 +1272,7 @@ private fun CrumbLabel(
         modifier = modifier
             .clip(MaterialTheme.shapes.small)
             .then(
-                if (current) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick)
+                if (current) Modifier else Modifier.rgTapAnimation().clickable(role = Role.Button, onClick = onClick)
             )
             .padding(horizontal = 6.dp, vertical = 4.dp)
     )
@@ -1680,6 +1695,7 @@ private fun FilesTypeTabs(selected: FilesTypeTab, onSelect: (FilesTypeTab) -> Un
                 else -> stringResource(Res.string.files_tab_everywhere, tab.category!!.label())
             }
             androidx.compose.material3.FilterChip(
+modifier = Modifier.rgTapAnimation(),
                 selected = tab == selected,
                 onClick = { onSelect(tab) },
                 label = { Text(label) }

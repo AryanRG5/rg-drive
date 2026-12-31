@@ -132,7 +132,7 @@ fun UpdateDialog(
                             Spacer(Modifier.height(8.dp))
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.fillMaxWidth().toggleable(
+                                modifier = Modifier.fillMaxWidth().rgTapAnimation().toggleable(
                                     value = autoDownload,
                                     role = Role.Checkbox,
                                     onValueChange = onAutoDownloadChange
@@ -166,6 +166,7 @@ fun UpdateDialog(
         confirmButton = {
             FocusRingHost {
                 Button(
+modifier = Modifier.rgTapAnimation(),
                     enabled = !busy,
                     onClick = {
                         // canInstall garante installer e apkUrl
@@ -192,11 +193,13 @@ fun UpdateDialog(
             FocusRingHost {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (onSkip != null) {
-                        TextButton(onClick = onSkip, enabled = !busy) {
+                        TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onSkip, enabled = !busy) {
                             Text(stringResource(Res.string.update_skip_version))
                         }
                     }
-                    OutlinedButton(onClick = onDismiss, enabled = !busy, shapes = ButtonDefaults.shapes()) {
+                    OutlinedButton(
+modifier = Modifier.rgTapAnimation(),onClick = onDismiss, enabled = !busy, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(Res.string.about_update_later))
                     }
                 }

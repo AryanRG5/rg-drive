@@ -76,7 +76,8 @@ fun EmptyState(
         }
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(20.dp))
-            Button(onClick = onAction, shapes = ButtonDefaults.shapes()) {
+            Button(
+modifier = Modifier.rgTapAnimation(),onClick = onAction, shapes = ButtonDefaults.shapes()) {
                 Text(actionLabel)
             }
         }
@@ -106,6 +107,7 @@ fun ErrorState(
         onRetry?.let {
             Spacer(Modifier.height(16.dp))
             Button(
+modifier = Modifier.rgTapAnimation(),
                 onClick = it,
                 shapes = ButtonDefaults.shapes()
             ) { Text(stringResource(Res.string.common_retry)) }

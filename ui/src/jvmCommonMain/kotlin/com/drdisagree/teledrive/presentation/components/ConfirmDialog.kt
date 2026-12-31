@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.common_cancel
+import androidx.compose.ui.Modifier
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -29,6 +30,7 @@ fun ConfirmDialog(
         confirmButton = {
             FocusRingHost {
                 Button(
+modifier = Modifier.rgTapAnimation(),
                     onClick = onConfirm,
                     shapes = ButtonDefaults.shapes(),
                     colors = if (destructive) {
@@ -47,6 +49,7 @@ fun ConfirmDialog(
         dismissButton = {
             FocusRingHost {
                 OutlinedButton(
+modifier = Modifier.rgTapAnimation(),
                     onClick = onDismiss,
                     shapes = ButtonDefaults.shapes()
                 ) { Text(stringResource(Res.string.common_cancel)) }

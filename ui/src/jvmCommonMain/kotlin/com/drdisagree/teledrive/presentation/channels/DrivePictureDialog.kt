@@ -43,6 +43,7 @@ import com.drdisagree.teledrive.resources.channels_remove_picture
 import com.drdisagree.teledrive.resources.common_cancel
 import com.drdisagree.teledrive.resources.common_save
 import org.jetbrains.compose.resources.stringResource
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -116,7 +117,7 @@ internal fun DrivePictureDialog(
                                         },
                                         shape = CircleShape
                                     )
-                                    .selectable(
+                                    .rgTapAnimation().selectable(
                                         selected = selected,
                                         role = Role.RadioButton,
                                         onClick = { colorIndex = index }
@@ -134,7 +135,8 @@ internal fun DrivePictureDialog(
                         }
                     }
                     Column {
-                        TextButton(onClick = onChooseImage) {
+                        TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onChooseImage) {
                             Icon(Icons.Filled.Image, contentDescription = null)
                             Text(
                                 stringResource(Res.string.channels_choose_from_device),
@@ -142,7 +144,8 @@ internal fun DrivePictureDialog(
                             )
                         }
                         if (hasPicture) {
-                            TextButton(onClick = onRemove) {
+                            TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onRemove) {
                                 Icon(Icons.Filled.Delete, contentDescription = null)
                                 Text(
                                     stringResource(Res.string.channels_remove_picture),
@@ -157,6 +160,7 @@ internal fun DrivePictureDialog(
         confirmButton = {
             FocusRingHost {
                 TextButton(
+modifier = Modifier.rgTapAnimation(),
                     onClick = {
                         val size = ChannelPhotoPreparer.SIZE
                         onPreset(DrivePictureRenderer.render(painter, color, size), size)
@@ -168,7 +172,8 @@ internal fun DrivePictureDialog(
         },
         dismissButton = {
             FocusRingHost {
-                TextButton(onClick = onDismiss) {
+                TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onDismiss) {
                     Text(stringResource(Res.string.common_cancel))
                 }
             }

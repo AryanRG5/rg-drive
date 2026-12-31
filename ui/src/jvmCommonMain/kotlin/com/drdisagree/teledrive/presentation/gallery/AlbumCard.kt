@@ -30,6 +30,7 @@ import com.drdisagree.teledrive.resources.album_not_in_folder
 import com.drdisagree.teledrive.resources.item_count
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @Composable
 fun AlbumCard(
@@ -46,7 +47,7 @@ fun AlbumCard(
                 if (selected) MaterialTheme.colorScheme.secondaryContainer
                 else MaterialTheme.colorScheme.surfaceContainerLow
             )
-            .clickable(role = Role.Button, onClick = onClick)
+            .rgTapAnimation().clickable(role = Role.Button, onClick = onClick)
             .padding(6.dp)
     ) {
         Box(

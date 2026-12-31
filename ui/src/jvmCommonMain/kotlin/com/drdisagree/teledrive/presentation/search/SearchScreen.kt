@@ -106,6 +106,7 @@ import com.drdisagree.teledrive.resources.search_section_files
 import com.drdisagree.teledrive.resources.search_section_folders
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -246,7 +247,8 @@ fun SearchScreen(
                                     modifier = Modifier.fillMaxWidth().dpadExit(),
                                     trailingIcon = {
                                         if (state.query.isNotEmpty()) {
-                                            IconButton(onClick = { viewModel.setQuery("") }) {
+                                            IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = { viewModel.setQuery("") }) {
                                                 Icon(
                                                     Icons.Filled.Close,
                                                     contentDescription = stringResource(Res.string.common_clear)
@@ -259,7 +261,8 @@ fun SearchScreen(
                         },
                         navigationIcon = {
                             GlassToolbarItem {
-                                IconButton(onClick = onBack) {
+                                IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = onBack) {
                                     Icon(
                                         Icons.AutoMirrored.Filled.ArrowBack,
                                         contentDescription = stringResource(Res.string.common_back)
@@ -437,7 +440,8 @@ private fun SearchFilters(state: SearchUiState, viewModel: SearchViewModel) {
 private fun SearchFilterChip(selected: Boolean, onClick: () -> Unit, label: String) {
     val backdrop = LocalGlassBackdrop.current
     if (backdrop == null) {
-        FilterChip(selected = selected, onClick = onClick, label = { Text(label) })
+        FilterChip(
+modifier = Modifier.rgTapAnimation(),selected = selected, onClick = onClick, label = { Text(label) })
         return
     }
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
@@ -458,7 +462,7 @@ private fun SearchFilterChip(selected: Boolean, onClick: () -> Unit, label: Stri
                 } else {
                     GlassStyles.toolbarButton()
                 }
-            )
+            ).rgTapAnimation()
         )
     }
 }
@@ -535,7 +539,8 @@ private fun SearchSelectionBar(
         },
         navigationIcon = {
             GlassToolbarItem {
-                IconButton(onClick = viewModel::clearSelection) {
+                IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = viewModel::clearSelection) {
                     Icon(
                         Icons.Filled.Close,
                         contentDescription = stringResource(Res.string.common_clear)
@@ -546,14 +551,16 @@ private fun SearchSelectionBar(
         actions = {
             GlassToolbarItem {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = viewModel::selectAll) {
+                    IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = viewModel::selectAll) {
                         Icon(
                             Icons.Filled.SelectAll,
                             contentDescription = stringResource(Res.string.common_select_all)
                         )
                     }
                     Box {
-                        IconButton(onClick = { onMenuExpandedChange(true) }) {
+                        IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = { onMenuExpandedChange(true) }) {
                             Icon(
                                 Icons.Filled.MoreVert,
                                 contentDescription = stringResource(Res.string.common_actions)

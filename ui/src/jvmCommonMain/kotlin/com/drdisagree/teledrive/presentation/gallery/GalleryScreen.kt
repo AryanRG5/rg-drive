@@ -221,6 +221,7 @@ import com.drdisagree.teledrive.resources.nav_gallery
 import com.drdisagree.teledrive.resources.preview_remove_favorites
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @Composable
 private fun DayHeaderRow(dayStartMillis: Long, modifier: Modifier = Modifier, month: Boolean = false) {
@@ -797,7 +798,8 @@ fun GalleryScreen(
                             },
                             navigationIcon = {
                                 GlassToolbarItem {
-                                    IconButton(onClick = viewModel::clearSelection) {
+                                    IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = viewModel::clearSelection) {
                                         Icon(
                                             Icons.Filled.Close,
                                             contentDescription = stringResource(Res.string.common_clear_selection)
@@ -809,6 +811,7 @@ fun GalleryScreen(
                                 GlassToolbarItem {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         IconButton(
+modifier = Modifier.rgTapAnimation(),
                                             onClick = {
                                                 if (allSelected) viewModel.clearSelection() else viewModel.selectAll()
                                             }
@@ -827,7 +830,8 @@ fun GalleryScreen(
                                             )
                                         }
                                         Box {
-                                            IconButton(onClick = { showSelectionOverflow = true }) {
+                                            IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = { showSelectionOverflow = true }) {
                                                 Icon(
                                                     Icons.Filled.MoreVert,
                                                     contentDescription = stringResource(Res.string.common_actions)
@@ -854,7 +858,8 @@ fun GalleryScreen(
                             navigationIcon = {
                                 onBack?.let {
                                     GlassToolbarItem {
-                                        IconButton(onClick = it) {
+                                        IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = it) {
                                             Icon(
                                                 Icons.AutoMirrored.Filled.ArrowBack,
                                                 contentDescription = stringResource(Res.string.common_back)
@@ -869,7 +874,8 @@ fun GalleryScreen(
                                 if (!state.isAlbumView) {
                                     val folderModes by GalleryFolderMode.enabled.collectAsStateWithLifecycle()
                                     val byFolder = folderModes[state.tab] == true
-                                    IconButton(onClick = viewModel::toggleFolderMode) {
+                                    IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = viewModel::toggleFolderMode) {
                                         Icon(
                                             if (byFolder) Icons.Filled.FolderOpen else Icons.Outlined.Folder,
                                             contentDescription = stringResource(Res.string.gallery_by_folders),
@@ -878,7 +884,8 @@ fun GalleryScreen(
                                     }
                                 }
                                 if (!state.isAlbumView && state.tab != GalleryTab.MUSIC) {
-                                    IconButton(onClick = {
+                                    IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = {
                                         viewModel.setTabViewMode(state.tab, if (state.viewMode == ViewMode.LIST) ViewMode.GRID else ViewMode.LIST)
                                     }) {
                                         Icon(
@@ -895,7 +902,8 @@ fun GalleryScreen(
                                         } else {
                                             var showSortMenu by remember { mutableStateOf(false) }
                                             Box {
-                                                IconButton(onClick = { showSortMenu = true }) {
+                                                IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = { showSortMenu = true }) {
                                                     Icon(
                                                         Icons.AutoMirrored.Filled.Sort,
                                                         contentDescription = stringResource(Res.string.files_sort)
@@ -916,7 +924,8 @@ fun GalleryScreen(
                                         }
                                         // Procurar adapta-se ao separador: Fotos procura fotos, Vídeos procura vídeos.
                                         onOpenSearch?.let { open ->
-                                            IconButton(onClick = {
+                                            IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = {
                                                 open(
                                                     when {
                                                         state.isAlbumView -> null
@@ -1437,7 +1446,7 @@ private fun FolderBrowseStrip(browse: FolderBrowse, onOpen: (String?) -> Unit) {
                         color = if (last) MaterialTheme.colorScheme.onSurface else accent,
                         maxLines = 1,
                         modifier = Modifier
-                            .then(if (last) Modifier else Modifier.clickable { onOpen(part.first) })
+                            .then(if (last) Modifier else Modifier.rgTapAnimation().clickable { onOpen(part.first) })
                             .padding(vertical = 4.dp, horizontal = 2.dp)
                     )
                 }
@@ -1453,7 +1462,7 @@ private fun FolderBrowseStrip(browse: FolderBrowse, onOpen: (String?) -> Unit) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
-                            .clickable { onOpen(f.id) }
+                            .rgTapAnimation().clickable { onOpen(f.id) }
                             .padding(horizontal = 8.dp, vertical = 8.dp)
                     ) {
                         Icon(Icons.Outlined.Folder, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))

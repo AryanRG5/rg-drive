@@ -46,6 +46,7 @@ import com.drdisagree.teledrive.presentation.theme.paletteStyle
 import com.drdisagree.teledrive.presentation.theme.platformColorScheme
 import com.drdisagree.teledrive.presentation.theme.seedColor
 import com.materialkolor.rememberDynamicColorScheme
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @Composable
 fun ThemeColorPicker(
@@ -101,7 +102,7 @@ private fun ThemeColorTile(
         modifier = Modifier
             .width(76.dp)
             .clip(RoundedCornerShape(16.dp))
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .rgTapAnimation().selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(vertical = 8.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

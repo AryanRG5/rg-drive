@@ -124,6 +124,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarHost
 import com.drdisagree.teledrive.presentation.common.platformConfiguration
 import com.drdisagree.teledrive.presentation.navigation.isReadyForNavigation
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @Composable
 fun TeleDriveApp(
@@ -468,7 +469,7 @@ private fun TeldraNavigationBar(selectedIndex: Int, onNavigate: (TopLevelDestina
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .selectable(selected = selected, role = Role.Tab, onClick = { if (!selected) onNavigate(destination) })
+                            .rgTapAnimation().selectable(selected = selected, role = Role.Tab, onClick = { if (!selected) onNavigate(destination) })
                     ) {
                         Box(
                             Modifier
@@ -618,7 +619,7 @@ private fun NavigationPillItem(
     Row(
         modifier = modifier
             .clip(CircleShape)
-            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+            .rgTapAnimation().selectable(selected = selected, role = Role.Tab, onClick = onClick)
             .padding(horizontal = ITEM_PADDING, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

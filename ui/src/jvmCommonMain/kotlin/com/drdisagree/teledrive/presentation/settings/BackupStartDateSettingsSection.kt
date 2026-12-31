@@ -23,6 +23,8 @@ import java.util.Date
 import java.util.TimeZone
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
+import androidx.compose.ui.Modifier
 
 /**
  * H Drive Settings > Backup > Backup Start Date: sirf chuni hui date/time
@@ -94,6 +96,7 @@ fun BackupStartDateSettingsSection() {
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
                 TextButton(
+modifier = Modifier.rgTapAnimation(),
                     onClick = {
                         pickedDateUtcMs = dateState.selectedDateMillis
                         showDatePicker = false
@@ -102,7 +105,8 @@ fun BackupStartDateSettingsSection() {
                 ) { Text("Next") }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
+                TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = { showDatePicker = false }) { Text("Cancel") }
             }
         ) {
             DatePicker(state = dateState)
@@ -132,6 +136,7 @@ fun BackupStartDateSettingsSection() {
             text = { TimePicker(state = timeState) },
             confirmButton = {
                 TextButton(
+modifier = Modifier.rgTapAnimation(),
                     onClick = {
                         val startAt = combineDateAndTime(
                             dateUtcMs, timeState.hour, timeState.minute
@@ -142,7 +147,8 @@ fun BackupStartDateSettingsSection() {
                 ) { Text("Save") }
             },
             dismissButton = {
-                TextButton(onClick = { pickedDateUtcMs = null }) { Text("Cancel") }
+                TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = { pickedDateUtcMs = null }) { Text("Cancel") }
             }
         )
     }

@@ -97,6 +97,7 @@ import com.drdisagree.teledrive.resources.trash_restores_with_folder
 import com.drdisagree.teledrive.resources.trash_trashed_at
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -174,7 +175,8 @@ fun TrashScreen(
                     },
                     navigationIcon = {
                         GlassToolbarItem {
-                            IconButton(onClick = viewModel::clearSelection) {
+                            IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = viewModel::clearSelection) {
                                 Icon(
                                     Icons.Filled.Close,
                                     contentDescription = stringResource(Res.string.common_clear_selection)
@@ -186,6 +188,7 @@ fun TrashScreen(
                         GlassToolbarItem {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconButton(
+modifier = Modifier.rgTapAnimation(),
                                     onClick = {
                                         if (allSelected) viewModel.clearSelection() else viewModel.selectAll()
                                     }
@@ -203,13 +206,15 @@ fun TrashScreen(
                                         }
                                     )
                                 }
-                                IconButton(onClick = viewModel::restoreSelected) {
+                                IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = viewModel::restoreSelected) {
                                     Icon(
                                         Icons.Filled.RestoreFromTrash,
                                         contentDescription = stringResource(Res.string.common_restore)
                                     )
                                 }
-                                IconButton(onClick = { confirmDeleteSelected = true }) {
+                                IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = { confirmDeleteSelected = true }) {
                                     Icon(
                                         Icons.Filled.DeleteForever,
                                         contentDescription = stringResource(Res.string.common_delete_forever)
@@ -227,7 +232,8 @@ fun TrashScreen(
                     },
                     navigationIcon = {
                         GlassToolbarItem {
-                            IconButton(onClick = onBack) {
+                            IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = onBack) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = stringResource(Res.string.common_back)
@@ -239,7 +245,8 @@ fun TrashScreen(
                         if (state.items.isNotEmpty()) {
                             GlassToolbarItem {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    IconButton(onClick = { confirmEmpty = true }) {
+                                    IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = { confirmEmpty = true }) {
                                         Icon(
                                             Icons.Filled.DeleteForever,
                                             contentDescription = stringResource(Res.string.trash_empty_trash_action)
@@ -370,7 +377,7 @@ fun TrashScreen(
                         if (row.expandable) {
                             IconButton(
                                 onClick = { viewModel.toggleExpanded(item.id) },
-                                modifier = Modifier.focusProperties { canFocus = false }
+                                modifier = Modifier.focusProperties { canFocus = false }.rgTapAnimation()
                             ) {
                                 Icon(
                                     imageVector = if (row.expanded) {

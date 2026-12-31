@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 /**
  * H Drive PIN entry: filled dots for the digits typed so far plus a 1-9/0 keypad.
@@ -118,7 +119,7 @@ private fun PinKey(
             .size(64.dp)
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+            .rgTapAnimation().clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         content()

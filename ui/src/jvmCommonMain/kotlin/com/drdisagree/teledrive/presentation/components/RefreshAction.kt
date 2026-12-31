@@ -17,7 +17,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun RefreshAction(refreshing: Boolean, onRefresh: () -> Unit) {
     if (LocalPlatformCapabilities.current.supportsPullToRefresh) return
-    IconButton(onClick = onRefresh, enabled = !refreshing) {
+    IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = onRefresh, enabled = !refreshing) {
         if (refreshing) {
             CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
         } else {

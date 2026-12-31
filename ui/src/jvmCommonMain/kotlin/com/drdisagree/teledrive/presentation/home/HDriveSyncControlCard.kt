@@ -27,6 +27,7 @@ import com.drdisagree.teledrive.resources.home_sync_running
 import com.drdisagree.teledrive.resources.home_sync_stopped
 import com.drdisagree.teledrive.resources.home_sync_title
 import org.jetbrains.compose.resources.stringResource
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 /**
  * H Drive: sync has its own card and its own stop/resume control, separate
@@ -74,6 +75,7 @@ internal fun HDriveSyncControlCard(
                 )
             }
             Button(
+modifier = Modifier.rgTapAnimation(),
                 onClick = { onSetSyncStopped(!syncStopped) },
                 shapes = ButtonDefaults.shapes(),
                 colors = ButtonDefaults.buttonColors(

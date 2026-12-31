@@ -48,6 +48,7 @@ import com.drdisagree.teledrive.resources.settings_required_encryption_key_wrapp
 import com.drdisagree.teledrive.resources.settings_restore_encryption_key
 import com.drdisagree.teledrive.resources.settings_save_backup
 import com.drdisagree.teledrive.resources.settings_stored_unencrypted_never_put
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -126,6 +127,7 @@ fun KeyBackupDialog(
         confirmButton = {
             FocusRingHost {
                 Button(
+modifier = Modifier.rgTapAnimation(),
                     onClick = { onConfirm(passphrase, hint.trim()) },
                     shapes = ButtonDefaults.shapes(),
                     enabled = !working && passphrase.length >= MIN_LENGTH && passphrase == repeated
@@ -135,6 +137,7 @@ fun KeyBackupDialog(
         dismissButton = {
             FocusRingHost {
                 OutlinedButton(
+modifier = Modifier.rgTapAnimation(),
                     onClick = onDismiss,
                     shapes = ButtonDefaults.shapes()
                 ) { Text(stringResource(Res.string.common_cancel)) }
@@ -172,6 +175,7 @@ fun KeyRestoreDialog(
                     Spacer(Modifier.height(8.dp))
                     when (hint) {
                         is KeyHint.Unknown -> TextButton(
+modifier = Modifier.rgTapAnimation(),
                             onClick = onShowHint,
                             contentPadding = PaddingValues(0.dp)
                         ) { Text(stringResource(Res.string.settings_forgot_show_hint)) }
@@ -213,6 +217,7 @@ fun KeyRestoreDialog(
                     )
                     if (onForgot != null) {
                         TextButton(
+modifier = Modifier.rgTapAnimation(),
                             onClick = onForgot,
                             contentPadding = PaddingValues(0.dp)
                         ) { Text(stringResource(Res.string.key_forgot_passphrase)) }
@@ -223,6 +228,7 @@ fun KeyRestoreDialog(
         confirmButton = {
             FocusRingHost {
                 Button(
+modifier = Modifier.rgTapAnimation(),
                     onClick = { onConfirm(passphrase) },
                     shapes = ButtonDefaults.shapes(),
                     enabled = passphrase.isNotEmpty() && !working
@@ -232,6 +238,7 @@ fun KeyRestoreDialog(
         dismissButton = {
             FocusRingHost {
                 OutlinedButton(
+modifier = Modifier.rgTapAnimation(),
                     onClick = onDismiss,
                     shapes = ButtonDefaults.shapes()
                 ) { Text(stringResource(Res.string.common_cancel)) }

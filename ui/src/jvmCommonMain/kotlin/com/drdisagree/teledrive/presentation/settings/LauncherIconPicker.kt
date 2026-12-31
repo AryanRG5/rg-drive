@@ -35,6 +35,7 @@ import com.drdisagree.teledrive.presentation.components.horizontalFadingEdges
 import com.drdisagree.teledrive.presentation.components.wheelToHorizontalScroll
 import com.drdisagree.teledrive.presentation.platform.LauncherIconOptions
 import org.jetbrains.compose.resources.stringResource
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @Composable
 fun LauncherIconPicker(
@@ -91,7 +92,7 @@ private fun LauncherIconTile(
         modifier = Modifier
             .width(84.dp)
             .clip(RoundedCornerShape(16.dp))
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .rgTapAnimation().selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(vertical = 8.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

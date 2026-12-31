@@ -31,6 +31,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 /**
  * H Drive app PIN in Settings > Security: set (4 or 6 digits, with confirmation),
@@ -195,7 +196,8 @@ private fun PinFlowDialog(
                 if (step == PinStep.CHOOSE_LENGTH) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         listOf(4, 6).forEach { length ->
-                            OutlinedButton(onClick = {
+                            OutlinedButton(
+modifier = Modifier.rgTapAnimation(),onClick = {
                                 newLength = length
                                 step = PinStep.ENTER_NEW
                                 resetEntry()
@@ -240,6 +242,7 @@ private fun PinFlowDialog(
                 if (step == PinStep.VERIFY_CURRENT) {
                     Spacer(Modifier.height(8.dp))
                     TextButton(
+modifier = Modifier.rgTapAnimation(),
                         enabled = !busy,
                         onClick = {
                             deviceOwnerGate.require(
@@ -263,7 +266,8 @@ private fun PinFlowDialog(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(enabled = !busy, onClick = onDismiss) { Text("Cancel") }
+            TextButton(
+modifier = Modifier.rgTapAnimation(),enabled = !busy, onClick = onDismiss) { Text("Cancel") }
         }
     )
 }

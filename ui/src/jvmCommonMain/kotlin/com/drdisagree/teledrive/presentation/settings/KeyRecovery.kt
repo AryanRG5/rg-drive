@@ -97,6 +97,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 /**
  * Pedido do Bruno (20/12): quando a frase não abre a chave (ou se escolhe «Esqueci a frase»),
@@ -403,6 +404,7 @@ fun RecoverKeyDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 TextButton(
+modifier = Modifier.rgTapAnimation(),
                     onClick = { onUseCode(code) },
                     enabled = !codeWorking && code.any { it.isLetterOrDigit() }
                 ) { Text(stringResource(Res.string.key_code_open)) }
@@ -416,8 +418,10 @@ fun RecoverKeyDialog(
                 )
                 Spacer(Modifier.height(6.dp))
                 when (ask) {
-                    AskState.Idle -> OutlinedButton(onClick = onAsk) { Text(stringResource(Res.string.key_recover_ask_button)) }
-                    AskState.Sending -> OutlinedButton(onClick = {}, enabled = false) { Text(stringResource(Res.string.key_recover_ask_button)) }
+                    AskState.Idle -> OutlinedButton(
+modifier = Modifier.rgTapAnimation(),onClick = onAsk) { Text(stringResource(Res.string.key_recover_ask_button)) }
+                    AskState.Sending -> OutlinedButton(
+modifier = Modifier.rgTapAnimation(),onClick = {}, enabled = false) { Text(stringResource(Res.string.key_recover_ask_button)) }
                     is AskState.Waiting -> {
                         Text(
                             stringResource(Res.string.key_recover_waiting, hourOf(ask.ticket.expiresAtMillis)),
@@ -430,11 +434,13 @@ fun RecoverKeyDialog(
                             fontSize = 28.sp,
                             letterSpacing = 4.sp
                         )
-                        TextButton(onClick = onCancelAsk) { Text(stringResource(Res.string.key_recover_cancel_request)) }
+                        TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onCancelAsk) { Text(stringResource(Res.string.key_recover_cancel_request)) }
                     }
                     is AskState.Done -> {
                         Text(ask.message.resolve(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                        if (ask.retry) OutlinedButton(onClick = onAsk) { Text(stringResource(Res.string.key_recover_ask_again)) }
+                        if (ask.retry) OutlinedButton(
+modifier = Modifier.rgTapAnimation(),onClick = onAsk) { Text(stringResource(Res.string.key_recover_ask_again)) }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -447,7 +453,8 @@ fun RecoverKeyDialog(
                 )
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.key_code_close)) } }
+        confirmButton = { TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onDismiss) { Text(stringResource(Res.string.key_code_close)) } }
     )
 }
 
@@ -498,10 +505,12 @@ fun IncomingKeyRequestDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onAnswer(true) }, enabled = !working) { Text(stringResource(Res.string.key_request_accept)) }
+            TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = { onAnswer(true) }, enabled = !working) { Text(stringResource(Res.string.key_request_accept)) }
         },
         dismissButton = {
-            TextButton(onClick = { onAnswer(false) }, enabled = !working) { Text(stringResource(Res.string.key_request_decline)) }
+            TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = { onAnswer(false) }, enabled = !working) { Text(stringResource(Res.string.key_request_decline)) }
         }
     )
 }

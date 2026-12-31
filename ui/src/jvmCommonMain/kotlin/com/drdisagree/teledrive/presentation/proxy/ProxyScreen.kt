@@ -150,6 +150,7 @@ import com.drdisagree.teledrive.resources.proxy_username_optional
 import java.util.UUID
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -179,7 +180,8 @@ fun ProxyScreen(
                 },
                 navigationIcon = {
                     GlassToolbarItem {
-                        IconButton(onClick = onBack) {
+                        IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = onBack) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(Res.string.common_back)
@@ -190,7 +192,8 @@ fun ProxyScreen(
                 actions = {
                     GlassToolbarItem {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { importOpen = true }) {
+                            IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = { importOpen = true }) {
                                 Icon(
                                     Icons.Filled.ContentPaste,
                                     contentDescription = stringResource(Res.string.proxy_paste_link)
@@ -203,6 +206,7 @@ fun ProxyScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
+modifier = Modifier.rgTapAnimation(),
                 onClick = {
                     editing = null
                     editorOpen = true
@@ -362,7 +366,7 @@ private fun RoutingCard(
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .clip(shape)
-            .toggleable(value = enabled, role = Role.Switch, onValueChange = onChange)
+            .rgTapAnimation().toggleable(value = enabled, role = Role.Switch, onValueChange = onChange)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
@@ -427,7 +431,7 @@ private fun ProxyCard(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
             .clip(shape)
-            .selectable(selected = proxy.isActive, role = Role.RadioButton, onClick = onSelect)
+            .rgTapAnimation().selectable(selected = proxy.isActive, role = Role.RadioButton, onClick = onSelect)
     ) {
         Row(
             modifier = Modifier.padding(start = 12.dp, top = 12.dp, end = 4.dp, bottom = 12.dp),
@@ -465,7 +469,7 @@ private fun ProxyCard(
             Box {
                 IconButton(
                     onClick = { menuOpen = true },
-                    modifier = Modifier.focusProperties { canFocus = actionsFocusable }
+                    modifier = Modifier.focusProperties { canFocus = actionsFocusable }.rgTapAnimation()
                 ) {
                     Icon(
                         Icons.Filled.MoreVert,
@@ -698,7 +702,7 @@ private fun ProxyEditorSheet(
                         OutlinedButton(
                             onClick = onDismiss,
                             shapes = ButtonDefaults.shapes(),
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).rgTapAnimation()
                         ) { Text(stringResource(Res.string.common_cancel)) }
                         Button(
                             onClick = {
@@ -724,7 +728,7 @@ private fun ProxyEditorSheet(
                             },
                             shapes = ButtonDefaults.shapes(),
                             enabled = valid,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).rgTapAnimation()
                         ) { Text(stringResource(Res.string.common_save)) }
                     }
                 }
@@ -779,13 +783,13 @@ private fun ImportLinkSheet(onImport: (String) -> Unit, onDismiss: () -> Unit) {
                         OutlinedButton(
                             onClick = onDismiss,
                             shapes = ButtonDefaults.shapes(),
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).rgTapAnimation()
                         ) { Text(stringResource(Res.string.common_cancel)) }
                         Button(
                             onClick = { onImport(link) },
                             shapes = ButtonDefaults.shapes(),
                             enabled = link.isNotBlank(),
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).rgTapAnimation()
                         ) { Text(stringResource(Res.string.proxy_import)) }
                     }
                 }

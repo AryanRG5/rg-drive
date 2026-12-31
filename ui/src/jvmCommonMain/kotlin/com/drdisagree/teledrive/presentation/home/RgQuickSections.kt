@@ -54,6 +54,7 @@ import com.drdisagree.teledrive.resources.rg_dashboard_queued_uploads
 import com.drdisagree.teledrive.resources.trash
 import com.drdisagree.teledrive.resources.rg_dashboard_upload_queue
 import org.jetbrains.compose.resources.stringResource
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 /**
  * Quick Access: Downloads (offline files merged in) / Favorites /
@@ -170,9 +171,8 @@ private fun RgQuickTile(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .rgEntrance(entrance)
-            .rgPressFeedback(interactionSource)
             .hDriveBentoSurface()
-            .clickable(
+            .rgTapAnimation().clickable(
                 interactionSource = interactionSource,
                 indication = LocalIndication.current,
                 role = Role.Button,

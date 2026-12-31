@@ -13,6 +13,7 @@ import com.drdisagree.teledrive.resources.session_broken_title
 import com.drdisagree.teledrive.resources.session_revoked_message
 import com.drdisagree.teledrive.resources.session_revoked_title
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.Modifier
 
 /** No way out but signing in again, since the app cannot reach Telegram at all. */
 @Composable
@@ -49,7 +50,8 @@ fun SessionBrokenDialog(revoked: Boolean, onSignInAgain: () -> Unit) {
         },
         confirmButton = {
             FocusRingHost {
-                Button(onClick = onSignInAgain, shapes = ButtonDefaults.shapes()) {
+                Button(
+modifier = Modifier.rgTapAnimation(),onClick = onSignInAgain, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(Res.string.session_broken_action))
                 }
             }

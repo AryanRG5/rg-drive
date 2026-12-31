@@ -105,6 +105,7 @@ import com.drdisagree.teledrive.resources.settings_remove_exclusion
 import com.drdisagree.teledrive.resources.settings_skips_every_file_folder
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -142,7 +143,8 @@ fun ExclusionsScreen(
                 },
                 navigationIcon = {
                     GlassToolbarItem {
-                        IconButton(onClick = onBack) {
+                        IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = onBack) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(Res.string.common_back)
@@ -153,7 +155,8 @@ fun ExclusionsScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { showAddDialog = true }) {
+            FloatingActionButton(
+modifier = Modifier.rgTapAnimation(),onClick = { showAddDialog = true }) {
                 Icon(
                     Icons.Filled.Add,
                     contentDescription = stringResource(Res.string.settings_add_exclusion)
@@ -219,7 +222,7 @@ fun ExclusionsScreen(
                             onCheckedChange = { viewModel.setEnabled(exclusion.id, it) },
                             modifier = actions.semantics { contentDescription = exclusionLabel }
                         )
-                        IconButton(onClick = { exclusionToRemove = exclusion }, modifier = actions) {
+                        IconButton(onClick = { exclusionToRemove = exclusion }, modifier = actions.rgTapAnimation()) {
                             Icon(
                                 Icons.Filled.Delete,
                                 contentDescription = stringResource(Res.string.settings_remove)
@@ -281,6 +284,7 @@ private fun AddExclusionDialog(
                                 ExclusionType.MAX_SIZE
                             ).forEach { option ->
                                 FilterChip(
+modifier = Modifier.rgTapAnimation(),
                                     selected = type == option,
                                     onClick = {
                                         if (type != option) {
@@ -314,7 +318,7 @@ private fun AddExclusionDialog(
                                 }
                             },
                             shapes = ButtonDefaults.shapes(),
-                            modifier = Modifier.padding(top = 12.dp)
+                            modifier = Modifier.padding(top = 12.dp).rgTapAnimation()
                         ) {
                             Icon(
                                 if (isFile) Icons.AutoMirrored.Filled.InsertDriveFile else Icons.Filled.Folder,
@@ -364,6 +368,7 @@ private fun AddExclusionDialog(
         confirmButton = {
             FocusRingHost {
                 Button(
+modifier = Modifier.rgTapAnimation(),
                     onClick = {
                         onAdd(type, if (type == ExclusionType.HIDDEN) "." else value.trim())
                     },
@@ -375,6 +380,7 @@ private fun AddExclusionDialog(
         dismissButton = {
             FocusRingHost {
                 OutlinedButton(
+modifier = Modifier.rgTapAnimation(),
                     onClick = onDismiss,
                     shapes = ButtonDefaults.shapes()
                 ) { Text(stringResource(Res.string.common_cancel)) }

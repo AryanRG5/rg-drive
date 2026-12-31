@@ -37,6 +37,7 @@ import com.drdisagree.teledrive.resources.permissions_allowed
 import com.drdisagree.teledrive.resources.permissions_not_allowed
 import com.drdisagree.teledrive.resources.permissions_not_allowed_optional
 import org.jetbrains.compose.resources.stringResource
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 /**
  * Falls back to the app's settings page once the system stops showing the dialog, the only way back
@@ -94,7 +95,7 @@ private fun PermissionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
+            .rgTapAnimation().clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

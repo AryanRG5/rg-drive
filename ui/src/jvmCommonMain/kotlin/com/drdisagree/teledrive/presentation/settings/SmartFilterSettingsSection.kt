@@ -24,6 +24,7 @@ import java.text.DateFormat
 import java.util.Date
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 /**
  * H Drive Settings > Backup > Smart File Filter: junk/cache exclusion toggles,
@@ -274,6 +275,7 @@ private fun RuleListDialog(
         },
         confirmButton = {
             TextButton(
+modifier = Modifier.rgTapAnimation(),
                 onClick = {
                     onSave(
                         text.lines()
@@ -285,7 +287,8 @@ private fun RuleListDialog(
             ) { Text("Save") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onDismiss) { Text("Cancel") }
         }
     )
 }

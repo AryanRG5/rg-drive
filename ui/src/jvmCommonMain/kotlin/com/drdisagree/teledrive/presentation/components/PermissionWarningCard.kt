@@ -70,6 +70,7 @@ fun PermissionWarningCard(
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(
+modifier = Modifier.rgTapAnimation(),
                     onClick = onGrant,
                     shapes = ButtonDefaults.shapes(),
                     colors = ButtonDefaults.buttonColors(

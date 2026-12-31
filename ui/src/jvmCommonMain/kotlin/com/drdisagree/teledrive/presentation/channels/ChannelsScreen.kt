@@ -124,6 +124,7 @@ import com.drdisagree.teledrive.resources.error_image_unreadable
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -223,7 +224,8 @@ fun ChannelsScreen(
                 },
                 navigationIcon = {
                     GlassToolbarItem {
-                        IconButton(onClick = onBack) {
+                        IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = onBack) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(Res.string.common_back)
@@ -234,7 +236,8 @@ fun ChannelsScreen(
                 actions = {
                     GlassToolbarItem {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = viewModel::refresh) {
+                            IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = viewModel::refresh) {
                                 Icon(
                                     Icons.Filled.Refresh,
                                     contentDescription = stringResource(Res.string.channels_look_drives)
@@ -250,7 +253,7 @@ fun ChannelsScreen(
                 onClick = { showCreate = true },
                 modifier = Modifier.padding(
                     bottom = com.drdisagree.teledrive.presentation.components.rebuildBarInset()
-                ),
+                ).rgTapAnimation(),
                 icon = {
                     Icon(
                         Icons.Filled.Add,
@@ -343,7 +346,7 @@ private fun ChannelRow(
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.extraLarge)
             .background(container)
-            .clickable(enabled = !channel.isActive, role = Role.Button, onClick = onOpen)
+            .rgTapAnimation().clickable(enabled = !channel.isActive, role = Role.Button, onClick = onOpen)
             .focusable(enabled = channel.isActive)
             .semantics { selected = channel.isActive }
             .padding(horizontal = 16.dp, vertical = 14.dp)
@@ -388,7 +391,7 @@ private fun ChannelRow(
         Box {
             IconButton(
                 onClick = { showMenu = true },
-                modifier = Modifier.focusProperties { canFocus = actionsFocusable }
+                modifier = Modifier.focusProperties { canFocus = actionsFocusable }.rgTapAnimation()
             ) {
                 Icon(
                     Icons.Filled.MoreVert,
@@ -517,6 +520,7 @@ private fun DeleteChannelDialog(
         confirmButton = {
             FocusRingHost {
                 Button(
+modifier = Modifier.rgTapAnimation(),
                     onClick = onConfirm,
                     shapes = ButtonDefaults.shapes(),
                     enabled = matches,
@@ -530,6 +534,7 @@ private fun DeleteChannelDialog(
         dismissButton = {
             FocusRingHost {
                 OutlinedButton(
+modifier = Modifier.rgTapAnimation(),
                     onClick = onDismiss,
                     shapes = ButtonDefaults.shapes()
                 ) { Text(stringResource(Res.string.common_cancel)) }
@@ -576,6 +581,7 @@ private fun ChannelNameDialog(
         confirmButton = {
             FocusRingHost {
                 Button(
+modifier = Modifier.rgTapAnimation(),
                     onClick = { onConfirm(label.trim()) },
                     shapes = ButtonDefaults.shapes(),
                     enabled = label.isNotBlank()
@@ -585,6 +591,7 @@ private fun ChannelNameDialog(
         dismissButton = {
             FocusRingHost {
                 OutlinedButton(
+modifier = Modifier.rgTapAnimation(),
                     onClick = onDismiss,
                     shapes = ButtonDefaults.shapes()
                 ) { Text(stringResource(Res.string.common_cancel)) }

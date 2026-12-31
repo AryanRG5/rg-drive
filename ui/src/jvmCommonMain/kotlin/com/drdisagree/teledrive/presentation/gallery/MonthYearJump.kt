@@ -38,6 +38,7 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.TextStyle
 import java.util.Locale
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 /** Mês e ano de um dia da galeria (no fuso do telemóvel). */
 internal fun yearMonthOf(dayStartMillis: Long): YearMonth =
@@ -86,7 +87,7 @@ internal fun MonthYearJump(
             color = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             shadowElevation = 4.dp,
-            modifier = Modifier.clip(RoundedCornerShape(50)).clickable { picking = true },
+            modifier = Modifier.clip(RoundedCornerShape(50)).rgTapAnimation().clickable { picking = true },
         ) {
             Text(
                 "${monthName(current.month, TextStyle.FULL_STANDALONE)} ${current.year}",
@@ -130,12 +131,14 @@ private fun MonthYearPicker(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("✕") } },
+        dismissButton = { TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onDismiss) { Text("✕") } },
         text = {
             Column(Modifier.fillMaxWidth()) {
                 val decade = year - year % 10
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    TextButton(onClick = { if (showYears) year -= 10 else year -= 1 }) { Text("«", fontSize = 20.sp) }
+                    TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = { if (showYears) year -= 10 else year -= 1 }) { Text("«", fontSize = 20.sp) }
                     Text(
                         if (showYears) "$decade-${decade + 9}" else "$year",
                         fontWeight = FontWeight.Bold,
@@ -144,10 +147,11 @@ private fun MonthYearPicker(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(8.dp))
-                            .clickable(enabled = !showYears) { showYears = true }
+                            .rgTapAnimation().clickable(enabled = !showYears) { showYears = true }
                             .padding(vertical = 6.dp),
                     )
-                    TextButton(onClick = { if (showYears) year += 10 else year += 1 }) { Text("»", fontSize = 20.sp) }
+                    TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = { if (showYears) year += 10 else year += 1 }) { Text("»", fontSize = 20.sp) }
                 }
                 if (showYears) {
                     // 12 casas: o ano antes da década, os 10 da década e o seguinte (a cinzento).
@@ -208,7 +212,7 @@ private fun Cell(text: String, selected: Boolean, hasPhotos: Boolean, dim: Boole
             .height(48.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(bg)
-            .clickable(onClick = onClick),
+            .rgTapAnimation().clickable(onClick = onClick),
     ) {
         Text(text, color = fg, fontSize = 15.sp, fontWeight = if (hasPhotos) FontWeight.SemiBold else FontWeight.Normal)
     }

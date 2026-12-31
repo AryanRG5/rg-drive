@@ -263,6 +263,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -311,7 +312,8 @@ fun SettingsSectionScreen(
                 },
                 navigationIcon = {
                     GlassToolbarItem {
-                        IconButton(onClick = onBack) {
+                        IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = onBack) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(Res.string.common_back)
@@ -1241,7 +1243,8 @@ private fun KeyBackupWarning(onSetPassphrase: () -> Unit) {
                 )
             }
             Spacer(Modifier.width(12.dp))
-            TextButton(onClick = onSetPassphrase) {
+            TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onSetPassphrase) {
                 Text(
                     text = stringResource(Res.string.settings_set),
                     color = MaterialTheme.colorScheme.onErrorContainer
@@ -1550,12 +1553,14 @@ private fun BackupTimeDialog(
         title = { Text(title) },
         text = { TimePicker(state = state) },
         confirmButton = {
-            TextButton(onClick = { onSelect(state.hour * 60 + state.minute) }) {
+            TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = { onSelect(state.hour * 60 + state.minute) }) {
                 Text(stringResource(Res.string.common_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onDismiss) {
                 Text(stringResource(Res.string.common_cancel))
             }
         }

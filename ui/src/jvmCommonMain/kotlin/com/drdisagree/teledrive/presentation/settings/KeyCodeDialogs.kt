@@ -46,6 +46,7 @@ import org.jetbrains.compose.resources.stringResource
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 /** Teldra (20/12): código à vista, igual ao do PC. */
 sealed interface ShownCode {
@@ -94,12 +95,14 @@ fun ShownCodeDialog(shown: ShownCode, onCancelTransfer: () -> Unit, onDismiss: (
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onDismiss) {
                 Text(stringResource(if (shown is ShownCode.Recovery) Res.string.key_code_saved else Res.string.key_code_close))
             }
         },
         dismissButton = if (shown is ShownCode.Transfer) {
-            { TextButton(onClick = onCancelTransfer) { Text(stringResource(Res.string.key_code_cancel)) } }
+            { TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onCancelTransfer) { Text(stringResource(Res.string.key_code_cancel)) } }
         } else null
     )
 }
@@ -129,11 +132,13 @@ fun UseCodeDialog(working: Boolean, onConfirm: (String) -> Unit, onDismiss: () -
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(code) }, enabled = !working && code.any { it.isLetterOrDigit() }) {
+            TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = { onConfirm(code) }, enabled = !working && code.any { it.isLetterOrDigit() }) {
                 Text(stringResource(Res.string.key_code_open))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) } }
+        dismissButton = { TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) } }
     )
 }
 
@@ -153,13 +158,19 @@ fun DiskKeyActionsDialog(
         title = { Text(stringResource(Res.string.disk_key_actions_title, disk.name)) },
         text = {
             Column {
-                TextButton(onClick = onChangePhrase) { Text(stringResource(Res.string.disk_key_change_phrase)) }
-                TextButton(onClick = onRecoveryCode) { Text(stringResource(Res.string.key_code_recovery)) }
-                TextButton(onClick = onTransfer) { Text(stringResource(Res.string.key_code_transfer)) }
-                TextButton(onClick = onUnlock) { Text(stringResource(Res.string.disk_key_unlock_phrase)) }
-                TextButton(onClick = onRecover) { Text(stringResource(Res.string.key_code_use)) }
+                TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onChangePhrase) { Text(stringResource(Res.string.disk_key_change_phrase)) }
+                TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onRecoveryCode) { Text(stringResource(Res.string.key_code_recovery)) }
+                TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onTransfer) { Text(stringResource(Res.string.key_code_transfer)) }
+                TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onUnlock) { Text(stringResource(Res.string.disk_key_unlock_phrase)) }
+                TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onRecover) { Text(stringResource(Res.string.key_code_use)) }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.key_code_close)) } }
+        confirmButton = { TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onDismiss) { Text(stringResource(Res.string.key_code_close)) } }
     )
 }

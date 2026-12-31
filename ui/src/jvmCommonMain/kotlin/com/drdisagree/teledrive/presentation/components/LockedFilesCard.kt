@@ -44,7 +44,7 @@ fun LockedFilesCard(count: Int, onEnterPhrase: () -> Unit, modifier: Modifier = 
             .fillMaxWidth()
             .background(Color(0xFF1E1A12), shape)
             .border(1.dp, Color(0xFF4A3B1C), shape)
-            .clickable(onClick = onEnterPhrase)
+            .rgTapAnimation().clickable(onClick = onEnterPhrase)
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -64,11 +64,13 @@ fun LockedFilesCard(count: Int, onEnterPhrase: () -> Unit, modifier: Modifier = 
         // Teldra (20/12): «Esqueci a frase» ao lado de «Escrever a frase».
         Row(modifier = Modifier.align(Alignment.End)) {
             if (onForgot != null) {
-                TextButton(onClick = onForgot) {
+                TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onForgot) {
                     Text(stringResource(Res.string.key_forgot_passphrase), color = Color(0xFFB8A98A))
                 }
             }
-            TextButton(onClick = onEnterPhrase) {
+            TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onEnterPhrase) {
                 Text(stringResource(Res.string.locked_files_action), color = accent)
             }
         }

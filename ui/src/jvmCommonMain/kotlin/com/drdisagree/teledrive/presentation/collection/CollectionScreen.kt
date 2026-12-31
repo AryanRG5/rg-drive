@@ -71,6 +71,7 @@ import com.drdisagree.teledrive.resources.common_select_all
 import com.drdisagree.teledrive.resources.common_selection_count
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -131,6 +132,7 @@ fun CollectionScreen(
                 navigationIcon = {
                     GlassToolbarItem {
                         IconButton(
+modifier = Modifier.rgTapAnimation(),
                             onClick = { if (selectionMode) viewModel.clearSelection() else onBack() }
                         ) {
                             Icon(
@@ -155,7 +157,8 @@ fun CollectionScreen(
                                     enter = fadeIn() + scaleIn(),
                                     exit = fadeOut() + scaleOut()
                                 ) {
-                                    IconButton(onClick = viewModel::downloadMissing) {
+                                    IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = viewModel::downloadMissing) {
                                         Icon(
                                             Icons.Filled.CloudDownload,
                                             contentDescription = stringResource(
@@ -166,6 +169,7 @@ fun CollectionScreen(
                                 }
                                 if (selectionMode) {
                                     IconButton(
+modifier = Modifier.rgTapAnimation(),
                                         onClick = {
                                             if (allSelected) viewModel.clearSelection() else viewModel.selectAll()
                                         }
@@ -183,7 +187,8 @@ fun CollectionScreen(
                                             }
                                         )
                                     }
-                                    IconButton(onClick = viewModel::removeFromCollection) {
+                                    IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = viewModel::removeFromCollection) {
                                         Icon(
                                             Icons.Filled.RemoveCircleOutline,
                                             contentDescription = stringResource(
@@ -192,7 +197,8 @@ fun CollectionScreen(
                                             )
                                         )
                                     }
-                                    IconButton(onClick = { confirmTrash = true }) {
+                                    IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = { confirmTrash = true }) {
                                         Icon(
                                             Icons.Filled.Delete,
                                             contentDescription = stringResource(Res.string.common_move_trash)

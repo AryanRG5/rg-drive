@@ -45,6 +45,7 @@ fun RenameDialog(
         confirmButton = {
             FocusRingHost {
                 Button(
+modifier = Modifier.rgTapAnimation(),
                     onClick = { onConfirm(value.trim()) },
                     shapes = ButtonDefaults.shapes(),
                     enabled = value.isNotBlank() && value.trim() != initialValue
@@ -54,6 +55,7 @@ fun RenameDialog(
         dismissButton = {
             FocusRingHost {
                 OutlinedButton(
+modifier = Modifier.rgTapAnimation(),
                     onClick = onDismiss,
                     shapes = ButtonDefaults.shapes()
                 ) { Text(stringResource(Res.string.common_cancel)) }

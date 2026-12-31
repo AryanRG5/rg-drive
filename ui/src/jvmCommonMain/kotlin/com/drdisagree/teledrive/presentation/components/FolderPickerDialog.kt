@@ -73,7 +73,8 @@ fun FolderPickerDialog(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (currentId != null) {
-                    IconButton(onClick = { currentId = parentOf(currentId!!) }) {
+                    IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = { currentId = parentOf(currentId!!) }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(Res.string.common_one_level)
@@ -83,7 +84,8 @@ fun FolderPickerDialog(
                 }
                 Text(title, modifier = Modifier.weight(1f))
                 if (onCreateFolder != null) {
-                    IconButton(onClick = { naming = true }) {
+                    IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = { naming = true }) {
                         Icon(
                             Icons.Filled.CreateNewFolder,
                             contentDescription = stringResource(Res.string.files_new_folder)
@@ -134,7 +136,7 @@ fun FolderPickerDialog(
                                         modifier = Modifier
                                             .keyboardCollectionItem(keyboard, index)
                                             .fillMaxWidth()
-                                            .clickable(role = Role.Button) { currentId = folder.id }
+                                            .rgTapAnimation().clickable(role = Role.Button) { currentId = folder.id }
                                             .padding(vertical = 10.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
@@ -162,6 +164,7 @@ fun FolderPickerDialog(
         confirmButton = {
             FocusRingHost {
                 Button(
+modifier = Modifier.rgTapAnimation(),
                     onClick = { onConfirm(currentId) },
                     shapes = ButtonDefaults.shapes()
                 ) { Text(confirmLabel) }
@@ -170,6 +173,7 @@ fun FolderPickerDialog(
         dismissButton = {
             FocusRingHost {
                 OutlinedButton(
+modifier = Modifier.rgTapAnimation(),
                     onClick = onDismiss,
                     shapes = ButtonDefaults.shapes()
                 ) { Text(stringResource(Res.string.common_cancel)) }
@@ -196,6 +200,7 @@ fun FolderPickerDialog(
             confirmButton = {
                 FocusRingHost {
                     Button(
+modifier = Modifier.rgTapAnimation(),
                         onClick = {
                             onCreateFolder(currentId, name.trim())
                             naming = false
@@ -208,6 +213,7 @@ fun FolderPickerDialog(
             dismissButton = {
                 FocusRingHost {
                     OutlinedButton(
+modifier = Modifier.rgTapAnimation(),
                         onClick = { naming = false },
                         shapes = ButtonDefaults.shapes()
                     ) { Text(stringResource(Res.string.common_cancel)) }

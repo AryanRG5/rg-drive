@@ -196,6 +196,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -331,7 +332,8 @@ fun HomeScreen(
                     HDrivePillToolbar {
                     if (state.appLockEnabled) {
                         GlassToolbarItem {
-                            IconButton(onClick = viewModel::lockNow) {
+                            IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = viewModel::lockNow) {
                                 Icon(
                                     Icons.Filled.Lock,
                                     contentDescription = stringResource(Res.string.home_lock_app)
@@ -340,14 +342,16 @@ fun HomeScreen(
                         }
                     }
                     // Teldra: procurar em todos os discos, como na maqueta.
-                    IconButton(onClick = onOpenSearch) {
+                    IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = onOpenSearch) {
                         Icon(
                             Icons.Filled.Search,
                             contentDescription = stringResource(Res.string.files_search)
                         )
                     }
                     // Teldra: Definições saem da barra de baixo e ficam aqui, na engrenagem.
-                    IconButton(onClick = onOpenSettings) {
+                    IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = onOpenSettings) {
                         Icon(
                             Icons.Filled.Settings,
                             contentDescription = stringResource(Res.string.nav_settings)
@@ -482,7 +486,7 @@ fun HomeScreen(
                                                     .keyboardCollectionItem(recentKeyboard, index)
                                                     .width(112.dp)
                                                     .hDriveBentoSurface()
-                                                    .clickable(role = Role.Button) {
+                                                    .rgTapAnimation().clickable(role = Role.Button) {
                                                         onOpenFile(
                                                             file.id,
                                                             PreviewSequence(
@@ -569,7 +573,8 @@ private fun PendingSyncCard(pending: PendingSync, onSyncNow: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                TextButton(onClick = onSyncNow, shapes = ButtonDefaults.shapes()) {
+                TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onSyncNow, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(Res.string.home_sync_now))
                 }
             }
@@ -587,7 +592,7 @@ private fun CollectionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
+            .rgTapAnimation().clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -731,6 +736,7 @@ private fun BackupCard(
             if (notBackedUpCount > 0 && state.activeBackup == null) {
                 Spacer(Modifier.height(12.dp))
                 OutlinedButton(
+modifier = Modifier.rgTapAnimation(),
                     onClick = onClearNotBackedUp,
                     shapes = ButtonDefaults.shapes(),
                     colors = ButtonDefaults.outlinedButtonColors(
@@ -767,18 +773,21 @@ private fun BackupCard(
                             )
                             if (session.status == BackupSessionStatus.PAUSED) {
                                 Button(
+modifier = Modifier.rgTapAnimation(),
                                     onClick = { onResume(session.id) },
                                     shapes = ButtonDefaults.shapes(),
                                     colors = sessionButtonColors
                                 ) { Text(stringResource(Res.string.home_resume_backup)) }
                             } else {
                                 Button(
+modifier = Modifier.rgTapAnimation(),
                                     onClick = { onPause(session.id) },
                                     shapes = ButtonDefaults.shapes(),
                                     colors = sessionButtonColors
                                 ) { Text(stringResource(Res.string.home_pause_backup)) }
                             }
                             OutlinedButton(
+modifier = Modifier.rgTapAnimation(),
                                 onClick = { onCancel(session.id) },
                                 shapes = ButtonDefaults.shapes(),
                                 colors = ButtonDefaults.outlinedButtonColors(
@@ -791,6 +800,7 @@ private fun BackupCard(
                                 )
                             ) { Text(stringResource(Res.string.home_cancel_backup_action)) }
                             OutlinedButton(
+modifier = Modifier.rgTapAnimation(),
                                 onClick = onStopOneFile,
                                 shapes = ButtonDefaults.shapes(),
                                 colors = ButtonDefaults.outlinedButtonColors(
@@ -844,6 +854,7 @@ private fun BackupCard(
                     val foldersSelected = state.backupFoldersSelected
                     val pending = state.localOnlyCount
                     Button(
+modifier = Modifier.rgTapAnimation(),
                         onClick = when {
                             pending > 0 -> onBackUpPending
                             foldersSelected -> onScanNow

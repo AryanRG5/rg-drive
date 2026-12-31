@@ -113,6 +113,7 @@ import com.drdisagree.teledrive.resources.transfers_uploads_downloads_appear_her
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -178,7 +179,8 @@ fun TransfersScreen(
                 },
                 navigationIcon = {
                     GlassToolbarItem {
-                        IconButton(onClick = onBack) {
+                        IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = onBack) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(Res.string.common_back)
@@ -190,21 +192,24 @@ fun TransfersScreen(
                     GlassToolbarItem {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (state.active.isNotEmpty()) {
-                                IconButton(onClick = viewModel::pauseAll) {
+                                IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = viewModel::pauseAll) {
                                     Icon(
                                         Icons.Filled.Pause,
                                         contentDescription = stringResource(Res.string.transfers_pause)
                                     )
                                 }
                             } else if (state.paused.isNotEmpty()) {
-                                IconButton(onClick = viewModel::resumeAll) {
+                                IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = viewModel::resumeAll) {
                                     Icon(
                                         Icons.Filled.PlayArrow,
                                         contentDescription = stringResource(Res.string.transfers_resume)
                                     )
                                 }
                             }
-                            IconButton(onClick = { showMenu = true }) {
+                            IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = { showMenu = true }) {
                                 Icon(
                                     Icons.Filled.MoreVert,
                                     contentDescription = stringResource(Res.string.common_actions)
@@ -482,12 +487,12 @@ private fun TransferRow(
                     }
                 }
                 if (primaryIcon != null && onPrimary != null) {
-                    IconButton(onClick = onPrimary, modifier = actions) {
+                    IconButton(onClick = onPrimary, modifier = actions.rgTapAnimation()) {
                         Icon(primaryIcon, contentDescription = primaryLabel)
                     }
                 }
                 if (onCancel != null) {
-                    IconButton(onClick = onCancel, modifier = actions) {
+                    IconButton(onClick = onCancel, modifier = actions.rgTapAnimation()) {
                         Icon(
                             imageVector = Icons.Filled.Cancel,
                             contentDescription = if (transfer.state.isTerminal) {

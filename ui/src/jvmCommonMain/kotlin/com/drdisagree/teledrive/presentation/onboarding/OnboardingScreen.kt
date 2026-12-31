@@ -218,6 +218,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -424,7 +425,7 @@ private fun ChannelSelectStep(
                             MaterialTheme.colorScheme.surfaceContainerLow
                         }
                     )
-                    .selectable(
+                    .rgTapAnimation().selectable(
                         selected = selected,
                         enabled = !single,
                         role = Role.Checkbox,
@@ -611,6 +612,7 @@ private fun CredentialsStep(
         description = stringResource(Res.string.onboarding_one_time_setup_keys)
     ) {
         FilledTonalButton(
+modifier = Modifier.rgTapAnimation(),
             onClick = { showGuide = true },
             shapes = ButtonDefaults.shapes()
         ) {
@@ -663,7 +665,7 @@ private fun BlockedNetworkCard(onOpenProxy: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .clickable(role = Role.Button, onClick = onOpenProxy)
+            .rgTapAnimation().clickable(role = Role.Button, onClick = onOpenProxy)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
@@ -726,6 +728,7 @@ private fun ApiGuideDialog(onDismiss: () -> Unit) {
                             )
                             Spacer(Modifier.height(10.dp))
                             FilledTonalButton(
+modifier = Modifier.rgTapAnimation(),
                                 onClick = { uriHandler.openUri("https://my.telegram.org") },
                                 shapes = ButtonDefaults.shapes()
                             ) {
@@ -757,6 +760,7 @@ private fun ApiGuideDialog(onDismiss: () -> Unit) {
         confirmButton = {
             FocusRingHost {
                 Button(
+modifier = Modifier.rgTapAnimation(),
                     onClick = onDismiss,
                     shapes = ButtonDefaults.shapes()
                 ) { Text(stringResource(Res.string.onboarding_got)) }
@@ -901,7 +905,7 @@ private fun QrStep(
             TextButton(
                 onClick = { scanning = !scanning },
                 enabled = !working,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
+                modifier = Modifier.align(Alignment.CenterHorizontally).rgTapAnimation()
             ) {
                 Text(
                     stringResource(
@@ -917,7 +921,7 @@ private fun QrStep(
         TextButton(
             onClick = onCancel,
             enabled = !working,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
+            modifier = Modifier.align(Alignment.CenterHorizontally).rgTapAnimation()
         ) { Text(stringResource(Res.string.onboarding_qr_use_phone)) }
     }
 }
@@ -1012,7 +1016,7 @@ private fun PhoneStep(
         TextButton(
             onClick = onUseQrCode,
             enabled = !working,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
+            modifier = Modifier.align(Alignment.CenterHorizontally).rgTapAnimation()
         ) {
             Icon(
                 imageVector = Icons.Filled.QrCode2,
@@ -1074,7 +1078,7 @@ private fun CountryField(
             modifier = Modifier
                 .matchParentSize()
                 .clip(OutlinedTextFieldDefaults.shape)
-                .clickable(enabled = enabled, role = Role.DropdownList, onClick = onClick)
+                .rgTapAnimation().clickable(enabled = enabled, role = Role.DropdownList, onClick = onClick)
                 .semantics { contentDescription = fieldDescription }
         )
     }
@@ -1131,7 +1135,7 @@ private fun CountryPickerSheet(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(MaterialTheme.shapes.large)
-                                    .clickable(role = Role.Button) { onSelect(country) }
+                                    .rgTapAnimation().clickable(role = Role.Button) { onSelect(country) }
                                     .padding(horizontal = 8.dp, vertical = 14.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -1292,7 +1296,7 @@ private fun CodeStep(
         TextButton(
             onClick = onResend,
             enabled = !working,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
+            modifier = Modifier.align(Alignment.CenterHorizontally).rgTapAnimation()
         ) { Text(stringResource(Res.string.onboarding_resend_code)) }
     }
 }
@@ -1393,7 +1397,7 @@ private fun PermissionsStep(working: Boolean, onResolved: () -> Unit) {
                 onClick = onResolved,
                 shapes = ButtonDefaults.shapes(),
                 enabled = !working,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().rgTapAnimation()
             ) { Text(stringResource(Res.string.onboarding_continue_without)) }
         }
     }
@@ -1543,7 +1547,7 @@ private fun BigButton(
         shapes = ButtonDefaults.shapes(),
         enabled = enabled,
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 14.dp),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().rgTapAnimation()
     ) {
         if (loading) {
             LoadingIndicator(

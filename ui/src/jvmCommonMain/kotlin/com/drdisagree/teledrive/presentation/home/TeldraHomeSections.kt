@@ -55,6 +55,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 /**
  * Teldra: o topo do Início, como na maqueta aprovada pelo Bruno: um cartão por disco
@@ -178,7 +179,7 @@ private fun DiskCard(
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .border(1.dp, if (active) color.copy(alpha = 0.6f) else MaterialTheme.colorScheme.outline, shape)
-            .clickable(role = Role.Button, onClick = onOpen)
+            .rgTapAnimation().clickable(role = Role.Button, onClick = onOpen)
             .padding(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -191,7 +192,7 @@ private fun DiskCard(
                 modifier = Modifier
                     .size(28.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .clickable(role = Role.Checkbox, onClickLabel = label, onClick = onToggle)
+                    .rgTapAnimation().clickable(role = Role.Checkbox, onClickLabel = label, onClick = onToggle)
                     .padding(4.dp)
                     .clip(RoundedCornerShape(6.dp))
                     .background(if (active) color else Color.Transparent)
@@ -223,7 +224,7 @@ private fun TypeTile(icon: ImageVector, label: StringResource, tint: Color, modi
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .border(1.dp, MaterialTheme.colorScheme.outline, shape)
-            .clickable(role = Role.Button, onClick = onClick)
+            .rgTapAnimation().clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = 12.dp, horizontal = 4.dp)
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))

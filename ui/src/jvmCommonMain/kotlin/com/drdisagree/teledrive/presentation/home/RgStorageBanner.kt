@@ -56,6 +56,7 @@ import com.drdisagree.teledrive.resources.rg_dashboard_no_limit
 import com.drdisagree.teledrive.resources.rg_dashboard_tagline
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 /**
  * Premium H Drive storage banner.
@@ -186,6 +187,7 @@ internal fun RgStorageBanner(
                     }
                     Spacer(Modifier.width(8.dp))
                     FilledTonalButton(
+modifier = Modifier.rgTapAnimation(),
                         onClick = onChangeGroup,
                         shapes = ButtonDefaults.shapes(),
                         colors = ButtonDefaults.filledTonalButtonColors(

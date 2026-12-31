@@ -15,6 +15,7 @@ import com.drdisagree.teledrive.resources.upload_damaged_message_many
 import com.drdisagree.teledrive.resources.upload_damaged_message_one
 import com.drdisagree.teledrive.resources.upload_damaged_title
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.Modifier
 
 @Composable
 fun DamagedUploadsDialog(fileNames: List<String>, onDismiss: () -> Unit) {
@@ -39,7 +40,8 @@ fun DamagedUploadsDialog(fileNames: List<String>, onDismiss: () -> Unit) {
         },
         confirmButton = {
             FocusRingHost {
-                Button(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                Button(
+modifier = Modifier.rgTapAnimation(),onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(Res.string.common_dismiss))
                 }
             }

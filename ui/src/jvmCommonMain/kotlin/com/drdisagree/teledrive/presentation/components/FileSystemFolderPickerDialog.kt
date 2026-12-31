@@ -131,7 +131,8 @@ fun FileSystemFolderPickerDialog(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (parentPath != null) {
-                    IconButton(onClick = { currentPath = parentPath }) {
+                    IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = { currentPath = parentPath }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(Res.string.common_one_level)
@@ -144,7 +145,8 @@ fun FileSystemFolderPickerDialog(
                     modifier = Modifier.weight(1f)
                 )
                 if (createSubfolder != null && resultState is FolderListResult.Success) {
-                    IconButton(onClick = { naming = true }) {
+                    IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = { naming = true }) {
                         Icon(
                             Icons.Filled.CreateNewFolder,
                             contentDescription = stringResource(Res.string.files_new_folder)
@@ -168,6 +170,7 @@ fun FileSystemFolderPickerDialog(
                             ) {
                                 quickChips.forEach { chip ->
                                     FilterChip(
+modifier = Modifier.rgTapAnimation(),
                                         selected = currentPath == chip.path,
                                         onClick = { currentPath = chip.path },
                                         label = {
@@ -247,7 +250,7 @@ fun FileSystemFolderPickerDialog(
                                                 modifier = Modifier
                                                     .keyboardCollectionItem(keyboard, index)
                                                     .fillMaxWidth()
-                                                    .clickable(role = Role.Button) {
+                                                    .rgTapAnimation().clickable(role = Role.Button) {
                                                         currentPath = item.path
                                                     }
                                                     .padding(vertical = 10.dp),
@@ -288,7 +291,7 @@ fun FileSystemFolderPickerDialog(
                         Spacer(Modifier.height(8.dp))
                         TextButton(
                             onClick = onUseSaf,
-                            modifier = Modifier.align(Alignment.End)
+                            modifier = Modifier.align(Alignment.End).rgTapAnimation()
                         ) {
                             Text(stringResource(Res.string.picker_use_saf))
                         }
@@ -299,6 +302,7 @@ fun FileSystemFolderPickerDialog(
         confirmButton = {
             FocusRingHost {
                 Button(
+modifier = Modifier.rgTapAnimation(),
                     onClick = { onConfirm(currentPath) },
                     enabled = resultState is FolderListResult.Success,
                     shapes = ButtonDefaults.shapes()
@@ -308,6 +312,7 @@ fun FileSystemFolderPickerDialog(
         dismissButton = {
             FocusRingHost {
                 OutlinedButton(
+modifier = Modifier.rgTapAnimation(),
                     onClick = onDismiss,
                     shapes = ButtonDefaults.shapes()
                 ) { Text(stringResource(Res.string.common_cancel)) }
@@ -347,6 +352,7 @@ fun FileSystemFolderPickerDialog(
             confirmButton = {
                 FocusRingHost {
                     Button(
+modifier = Modifier.rgTapAnimation(),
                         onClick = {
                             scope.launch {
                                 val ok = createSubfolder(currentPath, name.trim())
@@ -366,6 +372,7 @@ fun FileSystemFolderPickerDialog(
             dismissButton = {
                 FocusRingHost {
                     OutlinedButton(
+modifier = Modifier.rgTapAnimation(),
                         onClick = { naming = false },
                         shapes = ButtonDefaults.shapes()
                     ) { Text(stringResource(Res.string.common_cancel)) }

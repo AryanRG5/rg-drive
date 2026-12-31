@@ -46,6 +46,7 @@ import com.drdisagree.teledrive.presentation.preview.document.SheetContent
 import com.drdisagree.teledrive.resources.Res
 import com.drdisagree.teledrive.resources.preview_document_truncated
 import org.jetbrains.compose.resources.stringResource
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @Composable
 fun SpreadsheetPreview(
@@ -72,6 +73,7 @@ fun SpreadsheetPreview(
             ) {
                 sheets.forEachIndexed { index, sheet ->
                     Tab(
+modifier = Modifier.rgTapAnimation(),
                         selected = index == selected,
                         onClick = { selected = index },
                         text = { Text(sheet.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }

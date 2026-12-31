@@ -74,6 +74,7 @@ import com.drdisagree.teledrive.presentation.components.glass.GlassScaffold
 import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarItem
 import com.drdisagree.teledrive.presentation.components.glass.GlassToolbarTitle
 import com.drdisagree.teledrive.presentation.components.glassAwareTopAppBarColors
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -108,7 +109,8 @@ fun NoteEditorScreen(
                 },
                 navigationIcon = {
                     GlassToolbarItem {
-                        IconButton(onClick = onBack) {
+                        IconButton(
+modifier = Modifier.rgTapAnimation(),onClick = onBack) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(Res.string.common_back)
@@ -122,6 +124,7 @@ fun NoteEditorScreen(
             if (!state.loading) {
                 val canSave = body.text.isNotBlank() && !state.saving
                 FloatingActionButton(
+modifier = Modifier.rgTapAnimation(),
                     onClick = { if (canSave) viewModel.save() },
                     containerColor = if (canSave) {
                         MaterialTheme.colorScheme.primaryContainer
@@ -245,7 +248,8 @@ private fun ToolbarButton(
     enabled: Boolean,
     onClick: () -> Unit
 ) {
-    FilledTonalIconButton(onClick = onClick, enabled = enabled) {
+    FilledTonalIconButton(
+modifier = Modifier.rgTapAnimation(),onClick = onClick, enabled = enabled) {
         Icon(icon, contentDescription = stringResource(labelRes))
     }
 }

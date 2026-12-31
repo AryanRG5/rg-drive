@@ -46,6 +46,7 @@ import com.drdisagree.teledrive.resources.rg_category_other_files
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
 
 /**
  * Category grid: exactly Photos / Videos / Audio / Documents / Archives /
@@ -122,9 +123,8 @@ private fun RgCategoryTile(
     Column(
         modifier = modifier
             .rgEntrance(entrance)
-            .rgPressFeedback(interactionSource)
             .hDriveBentoSurface()
-            .clickable(
+            .rgTapAnimation().clickable(
                 interactionSource = interactionSource,
                 indication = LocalIndication.current,
                 role = Role.Button,

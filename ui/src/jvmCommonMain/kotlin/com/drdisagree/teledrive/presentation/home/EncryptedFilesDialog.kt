@@ -15,6 +15,8 @@ import com.drdisagree.teledrive.resources.locked_files_action
 import com.drdisagree.teledrive.resources.home_encrypted_title
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.drdisagree.teledrive.presentation.components.rgTapAnimation
+import androidx.compose.ui.Modifier
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -29,14 +31,16 @@ fun EncryptedFilesDialog(
         text = { FocusRingHost { Text(pluralStringResource(Res.plurals.home_encrypted_message, count, count)) } },
         confirmButton = {
             FocusRingHost {
-                Button(onClick = onOpenSettings, shapes = ButtonDefaults.shapes()) {
+                Button(
+modifier = Modifier.rgTapAnimation(),onClick = onOpenSettings, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(Res.string.locked_files_action))
                 }
             }
         },
         dismissButton = {
             FocusRingHost {
-                TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                TextButton(
+modifier = Modifier.rgTapAnimation(),onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(Res.string.home_encrypted_later))
                 }
             }
