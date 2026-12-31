@@ -383,6 +383,39 @@ interface FileDao {
     )
     suspend fun deleteNotBackedUpBackupEntries(): Int
 
+    /**
+     * H Drive: the "N not backed up" files on Home. These are local-only
+     * rows (NONE/FAILED, never reached Telegram) and often have no transfer
+     * row at all, so the queue never showed them and Clear never reached
+     * them. Files with a live transfer are excluded — they are backing up.
+     */
+    @Query(
+        """SELECT * FROM files
+           WHERE messageId IS NULL AND trashedAt IS NULL
+             AND localPath IS NOT NULL
+             AND backupState IN ('NONE', 'FAILED')
+             AND id NOT IN (
+                 SELECT fileId FROM transfers
+                  WHERE fileId IS NOT NULL
+                    AND state IN ('QUEUED', 'RUNNING', 'PAUSED')
+             )"""
+    )
+    suspend fun notBackedUpLocalFiles(): List<FileEntity>
+
+    /** Removes only the app rows above; files on the phone are never deleted. */
+    @Query(
+        """DELETE FROM files
+           WHERE messageId IS NULL AND trashedAt IS NULL
+             AND localPath IS NOT NULL
+             AND backupState IN ('NONE', 'FAILED')
+             AND id NOT IN (
+                 SELECT fileId FROM transfers
+                  WHERE fileId IS NOT NULL
+                    AND state IN ('QUEUED', 'RUNNING', 'PAUSED')
+             )"""
+    )
+    suspend fun deleteNotBackedUpLocalFiles(): Int
+
     @Query(
         """UPDATE files SET chatId = :chatId, messageId = :messageId,
            remoteFileId = :remoteFileId, remoteUniqueId = :remoteUniqueId,

@@ -155,6 +155,10 @@ import com.drdisagree.teledrive.resources.home_cancel_backup_title
 import com.drdisagree.teledrive.resources.home_pause_backup
 import com.drdisagree.teledrive.resources.home_resume_backup
 import com.drdisagree.teledrive.resources.home_stop_one_file
+import com.drdisagree.teledrive.resources.common_clear
+import com.drdisagree.teledrive.resources.transfers_clear_not_backed_up
+import com.drdisagree.teledrive.resources.transfers_clear_not_backed_up_message
+import com.drdisagree.teledrive.resources.transfers_clear_not_backed_up_title
 import com.drdisagree.teledrive.resources.home_choose_folders
 import com.drdisagree.teledrive.resources.home_deleted_files_kept_removal
 import com.drdisagree.teledrive.resources.home_failed_count
@@ -274,6 +278,19 @@ fun HomeScreen(
                 viewModel.cancelBackup(sessionId)
             },
             onDismiss = { confirmCancelBackup = null }
+        )
+    }
+    var confirmClearNotBackedUp by remember { mutableStateOf(false) }
+    if (confirmClearNotBackedUp) {
+        ConfirmDialog(
+            title = stringResource(Res.string.transfers_clear_not_backed_up_title),
+            message = stringResource(Res.string.transfers_clear_not_backed_up_message),
+            confirmLabel = stringResource(Res.string.common_clear),
+            onConfirm = {
+                confirmClearNotBackedUp = false
+                viewModel.clearNotBackedUp()
+            },
+            onDismiss = { confirmClearNotBackedUp = false }
         )
     }
 
@@ -397,6 +414,7 @@ fun HomeScreen(
                                     onPause = viewModel::pauseBackup,
                                     onResume = viewModel::resumeBackup,
                                     onStopOneFile = onOpenTransfers,
+                                    onClearNotBackedUp = { confirmClearNotBackedUp = true },
                                     onCancel = { confirmCancelBackup = it }
                                 )
                             }
@@ -611,6 +629,7 @@ private fun BackupCard(
     onPause: (String) -> Unit,
     onResume: (String) -> Unit,
     onStopOneFile: () -> Unit,
+    onClearNotBackedUp: () -> Unit,
     onCancel: (String) -> Unit
 ) {
     Card(
@@ -703,6 +722,28 @@ private fun BackupCard(
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = hDriveBentoColors().onCard.copy(alpha = 0.8f)
+                    )
+                }
+            }
+            // Front clean button: visible whenever files are not backed up,
+            // even if the queue only shows Finished.
+            val notBackedUpCount = state.totalFiles - state.backedUpCount
+            if (notBackedUpCount > 0 && state.activeBackup == null) {
+                Spacer(Modifier.height(12.dp))
+                OutlinedButton(
+                    onClick = onClearNotBackedUp,
+                    shapes = ButtonDefaults.shapes(),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = hDriveBentoColors().onCard
+                    ),
+                    border = BorderStroke(
+                        width = 1.dp,
+                        color = hDriveBentoColors().onCard.copy(alpha = 0.5f)
+                    )
+                ) {
+                    Text(
+                        stringResource(Res.string.transfers_clear_not_backed_up) +
+                                " (" + notBackedUpCount + ")"
                     )
                 }
             }

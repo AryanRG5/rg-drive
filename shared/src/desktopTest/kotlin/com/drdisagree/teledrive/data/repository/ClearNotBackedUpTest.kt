@@ -46,6 +46,24 @@ class ClearNotBackedUpTest {
         assertNotNull(database.fileDao().byId("f2"))
     }
 
+    @Test
+    fun `clear removes local only rows with no transfer but keeps live and backed up`() = runBlocking {
+        // The Home "5 not backed up" case: local-only NONE row, no transfer.
+        database.fileDao().upsert(file("local").copy(backupState = BackupState.NONE))
+        database.fileDao().upsert(file("live").copy(backupState = BackupState.NONE))
+        database.transferDao().upsert(transfer("tl", "live", TransferType.BACKUP, TransferState.QUEUED))
+        database.fileDao().upsert(
+            file("done").copy(backupState = BackupState.BACKED_UP, messageId = 42)
+        )
+
+        assertEquals(listOf("local"), database.fileDao().notBackedUpLocalFiles().map { it.id })
+        database.fileDao().deleteNotBackedUpLocalFiles()
+
+        assertNull(database.fileDao().byId("local"))
+        assertNotNull(database.fileDao().byId("live"))
+        assertNotNull(database.fileDao().byId("done"))
+    }
+
     private fun file(id: String) = FileEntity(
         id = id, folderId = null, name = "$id.mp4", sizeBytes = 10,
         mimeType = "video/mp4", category = FileCategory.VIDEO,

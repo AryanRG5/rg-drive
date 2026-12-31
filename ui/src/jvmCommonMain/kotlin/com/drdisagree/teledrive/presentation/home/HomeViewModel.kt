@@ -368,6 +368,11 @@ class HomeViewModel(
         viewModelScope.launch { backupRepository.cancelBackup(sessionId) }
     }
 
+    /** H Drive: clear not-backed-up entries from the front; phone files stay. */
+    fun clearNotBackedUp() {
+        viewModelScope.launch { transferRepository.clearNotBackedUp() }
+    }
+
     fun lockNow() = appLockManager.lockNow()
 
     /**

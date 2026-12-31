@@ -3,6 +3,7 @@ package com.drdisagree.teledrive.core.transfer
 import com.drdisagree.teledrive.data.local.dao.ExclusionDao
 import com.drdisagree.teledrive.data.local.dao.FileDao
 import com.drdisagree.teledrive.data.local.entity.ExclusionEntity
+import com.drdisagree.teledrive.data.local.entity.FileEntity
 import com.drdisagree.teledrive.data.local.entity.TransferEntity
 import com.drdisagree.teledrive.domain.model.ExclusionType
 import com.drdisagree.teledrive.domain.model.TransferState
@@ -38,7 +39,10 @@ class StoppedBackupFiles(
         val stopped = transfers.filter {
             it.type == TransferType.BACKUP &&
                     (!it.state.isTerminal ||
-                            (includeFailed && it.state == TransferState.FAILED))
+                            (includeFailed && it.state in setOf(
+                                TransferState.FAILED,
+                                TransferState.CANCELLED
+                            )))
         }
         if (stopped.isEmpty()) return
 
@@ -65,6 +69,32 @@ class StoppedBackupFiles(
         }
         // Unique (chatId, type, value) index + REPLACE: stopping the same file
         // again re-enables its exclusion instead of duplicating it.
+        exclusions.chunked(BATCH).forEach { exclusionDao.upsertAll(it) }
+    }
+
+    /**
+     * H Drive: local-only not-backed-up rows cleared from the front stay
+     * cleared. Without this the next scan would see the file on disk as new
+     * and back it up again without permission.
+     */
+    suspend fun rememberStoppedFiles(files: List<FileEntity>) {
+        val now = System.currentTimeMillis()
+        val seen = mutableSetOf<Pair<Long?, String>>()
+        val exclusions = mutableListOf<ExclusionEntity>()
+        for (file in files) {
+            if (file.messageId != null) continue
+            val path = file.localPath ?: continue
+            val key = file.chatId to path.replace('\\', '/').lowercase()
+            if (!seen.add(key)) continue
+            exclusions += ExclusionEntity(
+                id = UUID.randomUUID().toString(),
+                chatId = file.chatId,
+                type = ExclusionType.FILE_PATH,
+                value = path,
+                enabled = true,
+                createdAt = now
+            )
+        }
         exclusions.chunked(BATCH).forEach { exclusionDao.upsertAll(it) }
     }
 

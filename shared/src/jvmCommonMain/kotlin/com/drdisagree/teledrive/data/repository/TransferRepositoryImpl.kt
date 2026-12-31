@@ -412,7 +412,11 @@ class TransferRepositoryImpl(
         // (Settings > Exclusions is the permission to back up again). Only
         // list entries go; files on the phone are never deleted.
         stoppedBackupFiles?.rememberStopped(transferDao.notBackedUp(), includeFailed = true)
+        // The Home "N not backed up" files are local-only rows, often with
+        // no transfer at all; clear those too or the front never cleans.
+        stoppedBackupFiles?.rememberStoppedFiles(fileDao.notBackedUpLocalFiles())
         fileDao.deleteNotBackedUpBackupEntries()
+        fileDao.deleteNotBackedUpLocalFiles()
         transferDao.clearNotBackedUp()
         syncFileStates()
         backupSessionTracker.refreshActive()

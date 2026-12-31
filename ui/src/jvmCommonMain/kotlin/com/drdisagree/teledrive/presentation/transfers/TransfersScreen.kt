@@ -227,7 +227,6 @@ fun TransfersScreen(
                                     )
                                     DropdownMenuItem(
                                         text = { Text(stringResource(Res.string.transfers_clear_not_backed_up)) },
-                                        enabled = state.failed.isNotEmpty(),
                                         onClick = {
                                             showMenu = false
                                             confirmClearNotBackedUp = true
@@ -301,6 +300,13 @@ fun TransfersScreen(
                 contentPadding = padding.add(horizontal = 16.dp, top = 16.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                // Always visible at the top, even when only Finished is
+                // showing: not-backed-up files may have no transfer row.
+                item(key = "clear-not-backed-up") {
+                    ClearNotBackedUpButton(
+                        onClick = { confirmClearNotBackedUp = true }
+                    )
+                }
                 section("active", activeTitle, state.active, state.activeTotal) { transfer ->
                     TransferRow(
                         transfer = transfer,
@@ -322,13 +328,6 @@ fun TransfersScreen(
                         actionsFocusable = actionsFocusable(transfer),
                         modifier = itemModifier(transfer)
                     )
-                }
-                if (state.failed.isNotEmpty()) {
-                    item(key = "clear-not-backed-up") {
-                        ClearNotBackedUpButton(
-                            onClick = { confirmClearNotBackedUp = true }
-                        )
-                    }
                 }
                 section("failed", failedTitle, state.failed, state.failedTotal) { transfer ->
                     TransferRow(
