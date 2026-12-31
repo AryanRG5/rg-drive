@@ -154,6 +154,19 @@ interface TransferDao {
     @Query("DELETE FROM transfers WHERE state IN ('COMPLETED', 'CANCELLED')")
     suspend fun clearFinished()
 
+    /** H Drive: not-backed-up entries the user can clear from the front. */
+    @Query(
+        """SELECT * FROM transfers
+           WHERE state IN ('FAILED', 'CANCELLED') AND type IN ('UPLOAD', 'BACKUP')"""
+    )
+    suspend fun notBackedUp(): List<TransferEntity>
+
+    @Query(
+        """DELETE FROM transfers
+           WHERE state IN ('FAILED', 'CANCELLED') AND type IN ('UPLOAD', 'BACKUP')"""
+    )
+    suspend fun clearNotBackedUp(): Int
+
     @Query(
         """UPDATE transfers SET state = 'PAUSED', updatedAt = :now
            WHERE state IN ('QUEUED', 'RUNNING')"""

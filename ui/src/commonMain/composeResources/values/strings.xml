@@ -608,6 +608,9 @@
     <string name="transfers_cancel">Cancel all</string>
     <string name="transfers_cancel_transfers">Cancel all transfers?</string>
     <string name="transfers_clear_finished">Clear finished</string>
+    <string name="transfers_clear_not_backed_up">Clear not backed up</string>
+    <string name="transfers_clear_not_backed_up_title">Clear not backed up files?</string>
+    <string name="transfers_clear_not_backed_up_message">Failed and cancelled entries are removed from this list only. Files on your phone are not deleted, and cleared backup files will not back up again until you allow them in Settings &gt; Exclusions.</string>
     <string name="transfers_clear_finished_transfers">Clear finished transfers?</string>
     <string name="transfers_completed_canceled_entries_removed">Completed and canceled entries are removed from this list. Your files are not affected.</string>
     <string name="transfers_failed">Failed</string>

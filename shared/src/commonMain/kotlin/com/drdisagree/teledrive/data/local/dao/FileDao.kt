@@ -365,6 +365,24 @@ interface FileDao {
     )
     suspend fun deleteCancelledBackupEntries(): Int
 
+    /** H Drive: local-only backup rows whose transfer is being cleared. */
+    @Query(
+        """DELETE FROM files
+           WHERE messageId IS NULL AND trashedAt IS NULL
+             AND id IN (
+                 SELECT fileId FROM transfers
+                  WHERE fileId IS NOT NULL
+                    AND backupSessionId IS NOT NULL
+                    AND state IN ('FAILED', 'CANCELLED')
+             )
+             AND id NOT IN (
+                 SELECT fileId FROM transfers
+                  WHERE fileId IS NOT NULL
+                    AND state NOT IN ('FAILED', 'CANCELLED')
+             )"""
+    )
+    suspend fun deleteNotBackedUpBackupEntries(): Int
+
     @Query(
         """UPDATE files SET chatId = :chatId, messageId = :messageId,
            remoteFileId = :remoteFileId, remoteUniqueId = :remoteUniqueId,

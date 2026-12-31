@@ -42,7 +42,7 @@ jobs:
       # Sincronização com a base de dados real (só existem no alvo desktop): cópias off-line e notas.
       - name: Testes da sincronização (off-line e notas)
         run: |
-          ./gradlew :shared:desktopTest --tests '*OfflineRefreshSyncTest' --tests '*NoteEditSyncTest' --tests '*StoppedBackupFilesTest' --tests '*BackupScanTest' || {
+          ./gradlew :shared:desktopTest --tests '*OfflineRefreshSyncTest' --tests '*NoteEditSyncTest' --tests '*StoppedBackupFilesTest' --tests '*BackupScanTest' --tests '*UploadIntegrityGuardTest' --tests '*ClearNotBackedUpTest' || {
             for f in $(find shared/build -name 'TEST-*.xml' 2>/dev/null); do
               grep -l 'failures="[1-9]\|errors="[1-9]' "$f" >/dev/null && echo "::error::$(head -c 1500 "$f" | tr '\n' ' ')"
             done

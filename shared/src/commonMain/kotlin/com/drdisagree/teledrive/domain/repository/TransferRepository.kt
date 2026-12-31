@@ -48,5 +48,8 @@ interface TransferRepository {
 
     suspend fun clearFinished()
 
+    /** Clears failed/cancelled upload+backup entries; phone files stay. */
+    suspend fun clearNotBackedUp()
+
     suspend fun recoverOrphanedTransfers()
 }

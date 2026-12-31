@@ -72,6 +72,11 @@ class PartUploader(
                 withContext(dispatchers.io) {
                     writePart(source, plainOffset, plainSize, scratch, encrypt, hasher, chatId)
                 }
+                // H Drive: a short part means the source changed while it was
+                // being read; sending it would land a corrupt video part.
+                if (!UploadIntegrityGuard.partIsComplete(scratch, plainSize, encrypt)) {
+                    error("Source file changed during upload; part ${index + 1} is incomplete")
+                }
                 if (encrypt) emit(PartUploadEvent.PartDone(index, partCount))
 
                 val iconFileId = if (index == 0) {

@@ -92,6 +92,9 @@ import com.drdisagree.teledrive.resources.transfers
 import com.drdisagree.teledrive.resources.transfers_cancel
 import com.drdisagree.teledrive.resources.transfers_cancel_transfers
 import com.drdisagree.teledrive.resources.transfers_clear_finished
+import com.drdisagree.teledrive.resources.transfers_clear_not_backed_up
+import com.drdisagree.teledrive.resources.transfers_clear_not_backed_up_message
+import com.drdisagree.teledrive.resources.transfers_clear_not_backed_up_title
 import com.drdisagree.teledrive.resources.transfers_clear_finished_transfers
 import com.drdisagree.teledrive.resources.transfers_completed_canceled_entries_removed
 import com.drdisagree.teledrive.resources.transfers_failed
@@ -119,6 +122,7 @@ fun TransfersScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var confirmClearFinished by remember { mutableStateOf(false) }
+    var confirmClearNotBackedUp by remember { mutableStateOf(false) }
     var confirmCancelAll by remember { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
 
@@ -132,6 +136,19 @@ fun TransfersScreen(
                 viewModel.clearFinished()
             },
             onDismiss = { confirmClearFinished = false }
+        )
+    }
+
+    if (confirmClearNotBackedUp) {
+        ConfirmDialog(
+            title = stringResource(Res.string.transfers_clear_not_backed_up_title),
+            message = stringResource(Res.string.transfers_clear_not_backed_up_message),
+            confirmLabel = stringResource(Res.string.common_clear),
+            onConfirm = {
+                confirmClearNotBackedUp = false
+                viewModel.clearNotBackedUp()
+            },
+            onDismiss = { confirmClearNotBackedUp = false }
         )
     }
 
@@ -206,6 +223,14 @@ fun TransfersScreen(
                                         onClick = {
                                             showMenu = false
                                             confirmCancelAll = true
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(Res.string.transfers_clear_not_backed_up)) },
+                                        enabled = state.failed.isNotEmpty(),
+                                        onClick = {
+                                            showMenu = false
+                                            confirmClearNotBackedUp = true
                                         }
                                     )
                                     DropdownMenuItem(
@@ -297,6 +322,13 @@ fun TransfersScreen(
                         actionsFocusable = actionsFocusable(transfer),
                         modifier = itemModifier(transfer)
                     )
+                }
+                if (state.failed.isNotEmpty()) {
+                    item(key = "clear-not-backed-up") {
+                        ClearNotBackedUpButton(
+                            onClick = { confirmClearNotBackedUp = true }
+                        )
+                    }
                 }
                 section("failed", failedTitle, state.failed, state.failedTotal) { transfer ->
                     TransferRow(

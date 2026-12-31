@@ -406,6 +406,18 @@ class TransferRepositoryImpl(
         syncFileStates()
     }
 
+    override suspend fun clearNotBackedUp() {
+        // H Drive: clearing the list must not resurrect the files on the next
+        // backup scan, so failed backups are remembered as stopped first
+        // (Settings > Exclusions is the permission to back up again). Only
+        // list entries go; files on the phone are never deleted.
+        stoppedBackupFiles?.rememberStopped(transferDao.notBackedUp(), includeFailed = true)
+        fileDao.deleteNotBackedUpBackupEntries()
+        transferDao.clearNotBackedUp()
+        syncFileStates()
+        backupSessionTracker.refreshActive()
+    }
+
     override suspend fun recoverOrphanedTransfers() {
         transferDao.requeueRunning()
         syncFileStates()

@@ -70,6 +70,8 @@ class TransfersViewModel(
 
     fun clearFinished() = launch { transferRepository.clearFinished() }
 
+    fun clearNotBackedUp() = launch { transferRepository.clearNotBackedUp() }
+
     private fun launch(block: suspend () -> Unit) {
         viewModelScope.launch { block() }
     }

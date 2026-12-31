@@ -43,6 +43,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
@@ -130,6 +131,21 @@ class TransferExecutor(
         val sourceFile = File(localPath)
         if (!sourceFile.exists()) return TransferOutcome.Failed(messages.localFileGone)
 
+        // H Drive: never upload a file that is still being written (camera or
+        // screen recording, a download finishing). A mid-write snapshot lands
+        // as a corrupt video and the retry adds a second copy beside it.
+        if (UploadIntegrityGuard.stillBeingWritten(sourceFile)) {
+            val beforeSettle = UploadIntegrityGuard.snapshot(sourceFile)
+            delay(UploadIntegrityGuard.SETTLE_MS.milliseconds)
+            if (UploadIntegrityGuard.changedDuringUpload(beforeSettle, sourceFile)) {
+                return TransferOutcome.Failed(
+                    "File is still being written; backup will retry when it is finished.",
+                    retryAfterSeconds = 30
+                )
+            }
+        }
+        val sourceSnapshot = UploadIntegrityGuard.snapshot(sourceFile)
+
         // H Drive Smart File Filter, final type check: junk was already judged at
         // import/enqueue/backup-scan, so here only magic-byte validation runs. A fake
         // type (e.g. text renamed to .pdf) routes to Other Files via routingName, or
@@ -203,6 +219,58 @@ class TransferExecutor(
         if (sizeChanged || (contentHash != null && contentHash != entity.contentHash)) {
             fileDao.upsert(entity.copy(sizeBytes = uploadSize, contentHash = contentHash))
         }
+        // H Drive duplicate guard: an unchanged file that is already backed
+        // up completes without uploading a second copy (a retry after
+        // Telegram already accepted it used to upload the video again).
+        if (entity.messageId != null && entity.chatId == chatId && !sizeChanged &&
+            contentHash != null && contentHash == entity.contentHash &&
+            filePartDao.countOf(entity.id) == 0
+        ) {
+            fileDao.setBackupState(entity.id, BackupState.BACKED_UP)
+            if (transfer.type == TransferType.BACKUP) {
+                backupDao.upsertRecord(
+                    BackupRecordEntity(
+                        id = UUID.randomUUID().toString(),
+                        sourcePath = localPath,
+                        fileId = entity.id,
+                        sizeBytes = uploadSize,
+                        modifiedAt = sourceFile.lastModified(),
+                        contentHash = contentHash,
+                        backedUpAt = System.currentTimeMillis(),
+                        chatId = chatId
+                    )
+                )
+            }
+            transferDao.setCompleted(transfer.id, System.currentTimeMillis())
+            return TransferOutcome.Completed
+        }
+        // Same content already in the drive (same video at a second path):
+        // adopt it for backup instead of uploading a duplicate copy.
+        if (transfer.type == TransferType.BACKUP && entity.messageId == null &&
+            contentHash != null
+        ) {
+            val identical = fileDao.liveMatchesBySize(uploadSize, chatId)
+                .firstOrNull { it.id != entity.id && it.contentHash == contentHash }
+            if (identical != null) {
+                backupDao.upsertRecord(
+                    BackupRecordEntity(
+                        id = UUID.randomUUID().toString(),
+                        sourcePath = localPath,
+                        fileId = identical.id,
+                        sizeBytes = uploadSize,
+                        modifiedAt = sourceFile.lastModified(),
+                        contentHash = contentHash,
+                        backedUpAt = System.currentTimeMillis(),
+                        chatId = chatId
+                    )
+                )
+                fileDao.deleteByIds(listOf(entity.id))
+                transferDao.setCompleted(transfer.id, System.currentTimeMillis())
+                SafeLog.d(TAG, "Identical content already in drive; duplicate upload skipped")
+                return TransferOutcome.Completed
+            }
+        }
+
         val supersededMessageId = entity.messageId
             ?.takeIf { transfer.type != TransferType.BACKUP }
             ?.takeIf { entity.chatId == chatId && filePartDao.countOf(entity.id) == 0 }
@@ -251,7 +319,8 @@ class TransferExecutor(
                 encrypt = encrypt,
                 contentHash = contentHash,
                 supersededMessageId = supersededMessageId,
-                previewPath = previewPath
+                previewPath = previewPath,
+                sourceSnapshot = sourceSnapshot
             )
         }
 
@@ -300,10 +369,27 @@ class TransferExecutor(
 
                     is TelegramUploadEvent.Completed -> {
                         val document = event.document
-                        val check = if (encrypt) {
-                            verifySealed(document, sourceFile, uploadSize, stagingFile)
-                        } else {
-                            UploadCheck.VERIFIED
+                        // H Drive: every upload is verified, plain ones too.
+                        // A source that changed mid-upload or a remote size
+                        // that differs is a corrupt copy: delete it and let
+                        // the retry send the final file once.
+                        val check = when {
+                            UploadIntegrityGuard.changedDuringUpload(
+                                sourceSnapshot, sourceFile
+                            ) -> UploadCheck.DAMAGED
+                            encrypt -> verifySealed(
+                                document, sourceFile, uploadSize, stagingFile
+                            )
+                            else -> uploadVerifier.verify(
+                                sourceFile,
+                                listOf(
+                                    UploadedPiece(
+                                        document.chatId, document.messageId,
+                                        0, uploadSize, uploadSize
+                                    )
+                                ),
+                                encrypted = false
+                            )
                         }
                         if (check == UploadCheck.DAMAGED) {
                             runCatching {
@@ -398,7 +484,8 @@ class TransferExecutor(
         encrypt: Boolean,
         contentHash: String?,
         supersededMessageId: Long?,
-        previewPath: String?
+        previewPath: String?,
+        sourceSnapshot: UploadIntegrityGuard.Snapshot
     ): TransferOutcome {
         val ticker = ProgressTicker().apply { start(0, System.currentTimeMillis()) }
         var outcome: TransferOutcome =
@@ -434,7 +521,13 @@ class TransferExecutor(
                         }
 
                         is PartUploadEvent.Completed -> {
-                            val check = piecesOf(event.parts)
+                            val check = if (
+                                UploadIntegrityGuard.changedDuringUpload(
+                                    sourceSnapshot, sourceFile
+                                )
+                            ) {
+                                UploadCheck.DAMAGED
+                            } else piecesOf(event.parts)
                                 ?.let { uploadVerifier.verify(sourceFile, it, encrypt) }
                                 ?: UploadCheck.UNVERIFIED
                             if (check == UploadCheck.DAMAGED) {

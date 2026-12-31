@@ -5,6 +5,7 @@ import com.drdisagree.teledrive.data.local.dao.FileDao
 import com.drdisagree.teledrive.data.local.entity.ExclusionEntity
 import com.drdisagree.teledrive.data.local.entity.TransferEntity
 import com.drdisagree.teledrive.domain.model.ExclusionType
+import com.drdisagree.teledrive.domain.model.TransferState
 import com.drdisagree.teledrive.domain.model.TransferType
 import java.util.UUID
 
@@ -30,9 +31,14 @@ class StoppedBackupFiles(
     suspend fun rememberStopped(transfer: TransferEntity) =
         rememberStopped(listOf(transfer))
 
-    suspend fun rememberStopped(transfers: List<TransferEntity>) {
+    suspend fun rememberStopped(
+        transfers: List<TransferEntity>,
+        includeFailed: Boolean = false
+    ) {
         val stopped = transfers.filter {
-            it.type == TransferType.BACKUP && !it.state.isTerminal
+            it.type == TransferType.BACKUP &&
+                    (!it.state.isTerminal ||
+                            (includeFailed && it.state == TransferState.FAILED))
         }
         if (stopped.isEmpty()) return
 
