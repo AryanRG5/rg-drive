@@ -61,7 +61,7 @@ class UploadVerifier(
         } else {
             sampleSize.toLong()
         }
-        val remote = fetchPrefix(document.remoteFileId, fetchSize)
+        val remote = fetchRange(document.remoteFileId, 0, fetchSize)
             ?: return UploadCheck.UNVERIFIED
         val plain = if (encrypted) {
             val key = (wrappedKeyRepository.get(CryptoKeys.CONTENT) ?: com.drdisagree.teledrive.core.crypto.KeyRing.primary()) ?: return UploadCheck.UNVERIFIED
@@ -69,12 +69,26 @@ class UploadVerifier(
         } else {
             remote
         }
-        return if (plain.contentEquals(readLocal(source, piece.plainOffset, sampleSize))) {
-            UploadCheck.VERIFIED
-        } else {
+        if (!plain.contentEquals(readLocal(source, piece.plainOffset, sampleSize))) {
             SafeLog.w(TAG, "Uploaded bytes do not match the local file")
-            UploadCheck.DAMAGED
+            return UploadCheck.DAMAGED
         }
+        // Plain copies also verify the tail: a video whose last bytes
+        // (often the moov atom) are missing is corrupt even when the
+        // head and total size look right.
+        if (!encrypted && piece.plainSize > sampleSize) {
+            val tailSize = minOf(sampleSize.toLong(), piece.plainSize).toInt()
+            val tailOffset = piece.plainSize - tailSize
+            val remoteTail = fetchRange(
+                document.remoteFileId, tailOffset, tailSize.toLong()
+            ) ?: return UploadCheck.UNVERIFIED
+            val localTail = readLocal(source, piece.plainOffset + tailOffset, tailSize)
+            if (!remoteTail.contentEquals(localTail)) {
+                SafeLog.w(TAG, "Uploaded tail bytes do not match the local file")
+                return UploadCheck.DAMAGED
+            }
+        }
+        return UploadCheck.VERIFIED
     }
 
     private fun decryptFirstFrame(key: ByteArray, sealed: ByteArray): ByteArray? = runCatching {
@@ -84,29 +98,30 @@ class UploadVerifier(
         streamCrypto.decryptFrame(key, salt, 0, sealed.copyOfRange(frameStart, sealed.size))
     }.onFailure { SafeLog.w(TAG, "Uploaded file does not decrypt", it) }.getOrNull()
 
-    private suspend fun fetchPrefix(remoteFileId: String, length: Long): ByteArray? {
+    private suspend fun fetchRange(remoteFileId: String, offset: Long, length: Long): ByteArray? {
         val info = telegramClient.resolveFile(remoteFileId)
         return try {
-            telegramClient.requestFileRange(info.fileId, 0, length)
+            telegramClient.requestFileRange(info.fileId, offset, length)
             withTimeoutOrNull(fetchTimeout) {
-                while (!holds(telegramClient.getFileInfo(info.fileId), length)) {
+                while (!holds(telegramClient.getFileInfo(info.fileId), offset, length)) {
                     withTimeoutOrNull(RECHECK_INTERVAL_MS.milliseconds) {
-                        telegramClient.fileUpdates(info.fileId).first { holds(it, length) }
+                        telegramClient.fileUpdates(info.fileId).first { holds(it, offset, length) }
                     }
                 }
             } ?: return null
-            telegramClient.readFilePart(info.fileId, 0, length)
+            telegramClient.readFilePart(info.fileId, offset, length)
         } finally {
             runCatching { telegramClient.cancelFileDownload(info.fileId) }
             runCatching { telegramClient.deleteLocalCopy(remoteFileId) }
         }
     }
 
-    private fun holds(info: TelegramFileInfo, length: Long): Boolean =
+    private fun holds(info: TelegramFileInfo, offset: Long, length: Long): Boolean =
         if (info.isDownloadingCompleted) {
             info.hasLocalCopy
         } else {
-            info.downloadOffset == 0L && info.downloadedPrefixSize >= length
+            info.downloadOffset <= offset &&
+                info.downloadOffset + info.downloadedPrefixSize >= offset + length
         }
 
     private fun readLocal(source: File, offset: Long, size: Int): ByteArray =

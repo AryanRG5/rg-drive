@@ -78,6 +78,14 @@ class UploadVerifierTest {
     }
 
     @Test
+    fun `a plain copy with a corrupt tail is damaged even when the head matches`() = runBlocking {
+        val piece = store(offset = 0, size = original.size.toLong(), encrypt = false)
+        stored[stored.size - 1] = (stored[stored.size - 1] + 1).toByte()
+
+        assertEquals(UploadCheck.DAMAGED, verifier().verify(source, listOf(piece), false))
+    }
+
+    @Test
     fun `a part that cannot be read back is unverified, not damaged`() = runBlocking {
         val piece = store(offset = 0, size = 1024 * 1024, encrypt = true)
         arrives = false

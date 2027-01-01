@@ -33,5 +33,5 @@ object UploadIntegrityGuard {
     fun partIsComplete(scratch: File, expectedPlainSize: Long, encrypted: Boolean): Boolean =
         if (encrypted) scratch.length() > expectedPlainSize else scratch.length() == expectedPlainSize
 
-    const val SETTLE_MS = 4_000L
+    const val SETTLE_MS = 15_000L
 }

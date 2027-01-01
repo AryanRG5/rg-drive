@@ -201,7 +201,15 @@ interface FileDao {
                                 AND (isAvailableOffline = 1
                                      OR folderId IN (SELECT id FROM offline_folders))
                            THEN sizeBytes END
-                  ), 0) AS offlineBytes
+                  ), 0) AS offlineBytes,
+                  (SELECT COUNT(*) FROM files AS clearable
+                    WHERE clearable.messageId IS NULL
+                      AND clearable.trashedAt IS NULL
+                      AND clearable.id NOT IN (
+                          SELECT fileId FROM transfers
+                           WHERE fileId IS NOT NULL
+                             AND state IN ('QUEUED', 'RUNNING', 'PAUSED')
+                      )) AS clearableNotBackedUp
            FROM files
            WHERE trashedAt IS NULL AND chatId IS :chatId"""
     )
@@ -231,7 +239,15 @@ interface FileDao {
                                 AND (isAvailableOffline = 1
                                      OR folderId IN (SELECT id FROM offline_folders))
                            THEN sizeBytes END
-                  ), 0) AS offlineBytes
+                  ), 0) AS offlineBytes,
+                  (SELECT COUNT(*) FROM files AS clearable
+                    WHERE clearable.messageId IS NULL
+                      AND clearable.trashedAt IS NULL
+                      AND clearable.id NOT IN (
+                          SELECT fileId FROM transfers
+                           WHERE fileId IS NOT NULL
+                             AND state IN ('QUEUED', 'RUNNING', 'PAUSED')
+                      )) AS clearableNotBackedUp
            FROM files
            WHERE trashedAt IS NULL AND chatId IN (:chatIds)"""
     )
@@ -384,30 +400,44 @@ interface FileDao {
     suspend fun deleteNotBackedUpBackupEntries(): Int
 
     /**
-     * H Drive: the "N not backed up" files on Home. These are local-only
-     * rows (NONE/FAILED, never reached Telegram) and often have no transfer
-     * row at all, so the queue never showed them and Clear never reached
-     * them. Files with a live transfer are excluded — they are backing up.
+     * H Drive: ONE definition for the Home count, the visible list and
+     * Clear. A row is clearable when it never reached Telegram
+     * (messageId NULL), is not trashed, and has no live transfer.
+     * State and localPath do not matter: a row stuck in UPLOADING or
+     * QUEUED with no transfer, or with no local path, used to count on
+     * Home but Clear could never touch it ("1 file not backed up" for
+     * days). Rows with a live QUEUED/RUNNING/PAUSED transfer are
+     * backing up (or paused by the user) and stay.
      */
     @Query(
         """SELECT * FROM files
            WHERE messageId IS NULL AND trashedAt IS NULL
-             AND localPath IS NOT NULL
-             AND backupState IN ('NONE', 'FAILED')
              AND id NOT IN (
                  SELECT fileId FROM transfers
                   WHERE fileId IS NOT NULL
                     AND state IN ('QUEUED', 'RUNNING', 'PAUSED')
-             )"""
+             )
+           ORDER BY addedAt DESC"""
     )
     suspend fun notBackedUpLocalFiles(): List<FileEntity>
+
+    /** Same rows as [notBackedUpLocalFiles], observed for the Home list. */
+    @Query(
+        """SELECT * FROM files
+           WHERE messageId IS NULL AND trashedAt IS NULL
+             AND id NOT IN (
+                 SELECT fileId FROM transfers
+                  WHERE fileId IS NOT NULL
+                    AND state IN ('QUEUED', 'RUNNING', 'PAUSED')
+             )
+           ORDER BY addedAt DESC LIMIT 50"""
+    )
+    fun observeNotBackedUpLocalFiles(): Flow<List<FileEntity>>
 
     /** Removes only the app rows above; files on the phone are never deleted. */
     @Query(
         """DELETE FROM files
            WHERE messageId IS NULL AND trashedAt IS NULL
-             AND localPath IS NOT NULL
-             AND backupState IN ('NONE', 'FAILED')
              AND id NOT IN (
                  SELECT fileId FROM transfers
                   WHERE fileId IS NOT NULL
@@ -415,6 +445,23 @@ interface FileDao {
              )"""
     )
     suspend fun deleteNotBackedUpLocalFiles(): Int
+
+    /**
+     * H Drive Auto Bug Fixer: phantom rows with no Telegram copy, no
+     * phone path and no live transfer hold no bytes anywhere; they only
+     * inflate the not-backed-up count.
+     */
+    @Query(
+        """DELETE FROM files
+           WHERE messageId IS NULL AND trashedAt IS NULL
+             AND localPath IS NULL
+             AND id NOT IN (
+                 SELECT fileId FROM transfers
+                  WHERE fileId IS NOT NULL
+                    AND state IN ('QUEUED', 'RUNNING', 'PAUSED')
+             )"""
+    )
+    suspend fun deletePhantomLocalRows(): Int
 
     @Query(
         """UPDATE files SET chatId = :chatId, messageId = :messageId,

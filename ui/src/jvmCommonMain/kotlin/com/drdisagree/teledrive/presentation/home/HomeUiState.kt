@@ -19,6 +19,8 @@ data class HomeUiState(
     val pendingCount: Int = 0,
     val localOnlyCount: Int = 0,
     val failedCount: Int = 0,
+    /** Rows Clear can actually remove; same predicate as the delete. */
+    val notBackedUpCount: Int = 0,
     val recentFiles: List<DriveFile> = emptyList(),
     val favoriteFolders: List<DriveFolder> = emptyList(),
     val activeBackup: BackupSession? = null,

@@ -227,6 +227,7 @@ fun HomeScreen(
     val pendingSync by viewModel.pendingSync.collectAsStateWithLifecycle()
     val syncStopped by viewModel.syncStopped.collectAsStateWithLifecycle()
     val syncRunning by viewModel.syncRunning.collectAsStateWithLifecycle()
+    val notBackedUpFiles by viewModel.notBackedUpFiles.collectAsStateWithLifecycle()
     var shownSync by remember { mutableStateOf(pendingSync) }
     if (pendingSync.visible) shownSync = pendingSync
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
@@ -283,9 +284,20 @@ fun HomeScreen(
     }
     var confirmClearNotBackedUp by remember { mutableStateOf(false) }
     if (confirmClearNotBackedUp) {
+        // Show exactly which files are not backed up: name, path, state.
+        val fileList = notBackedUpFiles.take(20).joinToString("\n\n") { file ->
+            file.name + " [" + file.backupState.name + "]\n" +
+                (file.localPath ?: "No phone path")
+        }
         ConfirmDialog(
             title = stringResource(Res.string.transfers_clear_not_backed_up_title),
-            message = stringResource(Res.string.transfers_clear_not_backed_up_message),
+            message = stringResource(Res.string.transfers_clear_not_backed_up_message) +
+                if (fileList.isEmpty()) "" else "\n\n" + fileList +
+                    if (notBackedUpFiles.size > 20) {
+                        "\n\n+" + (notBackedUpFiles.size - 20) + " more"
+                    } else {
+                        ""
+                    },
             confirmLabel = stringResource(Res.string.common_clear),
             onConfirm = {
                 confirmClearNotBackedUp = false
@@ -708,9 +720,9 @@ private fun BackupCard(
                             state.pendingCount > 0 ->
                                 stringResource(Res.string.home_waiting_count, state.pendingCount)
 
-                            state.backedUpCount < state.totalFiles -> stringResource(
+                            state.notBackedUpCount > 0 -> stringResource(
                                 Res.string.home_not_backed_up_count,
-                                state.totalFiles - state.backedUpCount
+                                state.notBackedUpCount
                             )
 
                             else -> stringResource(Res.string.app_backed_up)
@@ -732,7 +744,7 @@ private fun BackupCard(
             }
             // Front clean button: visible whenever files are not backed up,
             // even if the queue only shows Finished.
-            val notBackedUpCount = state.totalFiles - state.backedUpCount
+            val notBackedUpCount = state.notBackedUpCount
             if (notBackedUpCount > 0 && state.activeBackup == null) {
                 Spacer(Modifier.height(12.dp))
                 OutlinedButton(

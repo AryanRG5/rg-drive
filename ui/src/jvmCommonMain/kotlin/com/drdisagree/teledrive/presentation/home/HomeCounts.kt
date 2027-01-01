@@ -7,5 +7,6 @@ internal data class HomeCounts(
     val pending: Int,
     val failed: Int,
     val localOnly: Int = 0,
-    val offlineBytes: Long = 0
+    val offlineBytes: Long = 0,
+    val clearableNotBackedUp: Int = 0
 )

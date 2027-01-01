@@ -61,6 +61,23 @@ class StoppedBackupFilesTest {
         assertTrue(database.exclusionDao().enabled(TEST_CHAT).isEmpty())
     }
 
+    @Test
+    fun `sdcard and emulated paths are the same stopped file`() = runBlocking {
+        database.fileDao().upsert(file("f1", "/sdcard/DCIM/a.jpg"))
+        database.transferDao().upsert(transfer("t1", "f1", TransferType.BACKUP))
+
+        stopped.rememberStopped(database.transferDao().byId("t1")!!)
+
+        assertEquals(
+            "/storage/emulated/0/DCIM/a.jpg",
+            database.exclusionDao().enabled(TEST_CHAT).single().value
+        )
+        assertEquals(
+            StoppedBackupFiles.normalizePath("/storage/emulated/0/DCIM/a.jpg"),
+            StoppedBackupFiles.normalizePath("/sdcard/DCIM/a.jpg")
+        )
+    }
+
     private fun file(id: String, path: String) = FileEntity(
         id = id,
         folderId = null,

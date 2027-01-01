@@ -128,7 +128,8 @@ class HomeViewModel(
                     pending = aggregates.queued,
                     failed = aggregates.failed,
                     localOnly = aggregates.localOnly,
-                    offlineBytes = aggregates.offlineBytes
+                    offlineBytes = aggregates.offlineBytes,
+                    clearableNotBackedUp = aggregates.clearableNotBackedUp
                 )
             }
     }
@@ -192,6 +193,7 @@ class HomeViewModel(
             pendingCount = counts.pending,
             localOnlyCount = counts.localOnly,
             failedCount = counts.failed,
+            notBackedUpCount = counts.clearableNotBackedUp,
             recentFiles = recents,
             favoriteFolders = favorites,
             activeBackup = session,
@@ -367,6 +369,11 @@ class HomeViewModel(
     fun cancelBackup(sessionId: String) {
         viewModelScope.launch { backupRepository.cancelBackup(sessionId) }
     }
+
+    /** H Drive: the actual not-backed-up files, so the user sees which ones. */
+    val notBackedUpFiles: StateFlow<List<com.drdisagree.teledrive.data.local.entity.FileEntity>> =
+        fileDao.observeNotBackedUpLocalFiles()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** H Drive: clear not-backed-up entries from the front; phone files stay. */
     fun clearNotBackedUp() {

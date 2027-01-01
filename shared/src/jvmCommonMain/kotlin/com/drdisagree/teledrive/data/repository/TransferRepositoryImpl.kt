@@ -10,6 +10,7 @@ import com.drdisagree.teledrive.core.telegram.TelegramClient
 import com.drdisagree.teledrive.core.telegram.TelegramException
 import com.drdisagree.teledrive.core.telegram.TelegramLimits
 import com.drdisagree.teledrive.core.transfer.BackupSessionTracker
+import com.drdisagree.teledrive.core.transfer.BugAutoFixer
 import com.drdisagree.teledrive.core.transfer.FileParts
 import com.drdisagree.teledrive.core.transfer.StoppedBackupFiles
 import com.drdisagree.teledrive.core.transfer.TransferScheduler
@@ -45,7 +46,9 @@ class TransferRepositoryImpl(
     /** H Drive Smart File Filter; null only in tests that build this by hand. */
     private val smartFilterStore: SmartFilterStore? = null,
     /** H Drive stopped backup files; null only in tests that build this by hand. */
-    private val stoppedBackupFiles: StoppedBackupFiles? = null
+    private val stoppedBackupFiles: StoppedBackupFiles? = null,
+    /** H Drive Auto Bug Fixer; null only in tests that build this by hand. */
+    private val bugAutoFixer: BugAutoFixer? = null
 ) : TransferRepository {
 
     private val enqueueLock = Mutex()
@@ -411,6 +414,9 @@ class TransferRepositoryImpl(
         // backup scan, so failed backups are remembered as stopped first
         // (Settings > Exclusions is the permission to back up again). Only
         // list entries go; files on the phone are never deleted.
+        // Repair first: a row stuck in UPLOADING/QUEUED must become
+        // clearable in this same tap, not the next one.
+        syncFileStates()
         stoppedBackupFiles?.rememberStopped(transferDao.notBackedUp(), includeFailed = true)
         // The Home "N not backed up" files are local-only rows, often with
         // no transfer at all; clear those too or the front never cleans.
@@ -423,17 +429,25 @@ class TransferRepositoryImpl(
     }
 
     override suspend fun recoverOrphanedTransfers() {
-        transferDao.requeueRunning()
-        syncFileStates()
+        // App start: Auto Bug Fixer requeues orphaned RUNNING transfers
+        // and repairs stuck file states before anything is counted.
+        if (bugAutoFixer != null) bugAutoFixer.recoverAndRepair() else {
+            transferDao.requeueRunning()
+            syncFileStates()
+        }
         kickWorker()
     }
 
     /** A backup state only means something while a transfer backs the file up. */
     private suspend fun syncFileStates() {
-        fileDao.repairBackedUpStates()
-        fileDao.clearStaleQueuedStates()
-        fileDao.clearStaleFailedStates()
-        fileDao.deleteCancelledBackupEntries()
+        if (bugAutoFixer != null) {
+            bugAutoFixer.run()
+        } else {
+            fileDao.repairBackedUpStates()
+            fileDao.clearStaleQueuedStates()
+            fileDao.clearStaleFailedStates()
+            fileDao.deleteCancelledBackupEntries()
+        }
     }
 
     private suspend fun kickWorker() {

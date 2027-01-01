@@ -117,6 +117,10 @@ interface TransferDao {
     @Query("UPDATE transfers SET localPath = :localPath WHERE id = :id")
     suspend fun setLocalPath(id: String, localPath: String?)
 
+    /** H Drive: remember the pending Telegram message so a retry can adopt it. */
+    @Query("UPDATE transfers SET messageId = :messageId, chatId = :chatId WHERE id = :id")
+    suspend fun setPendingMessage(id: String, chatId: Long, messageId: Long)
+
     @Query("UPDATE transfers SET stage = :stage, updatedAt = :updatedAt WHERE id = :id")
     suspend fun setStage(id: String, stage: TransferStage?, updatedAt: Long)
 

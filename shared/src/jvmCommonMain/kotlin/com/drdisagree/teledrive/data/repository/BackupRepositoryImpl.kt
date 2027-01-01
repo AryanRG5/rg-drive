@@ -109,7 +109,7 @@ class BackupRepositoryImpl(
         // user has stopped; the other rules still go through the use case.
         val stoppedPaths = allExclusions
             .filter { it.type == ExclusionType.FILE_PATH }
-            .map { it.value.replace('\\', '/').lowercase() }
+            .map { StoppedBackupFiles.normalizePath(it.value).lowercase() }
             .toSet()
         val exclusions = allExclusions.filter { it.type != ExclusionType.FILE_PATH }
         val maxSizeBytes = prefs.backupMaxFileSizeMb.toLong() * 1024 * 1024
@@ -156,7 +156,7 @@ class BackupRepositoryImpl(
         val reasons = mutableMapOf<BackupDecision, Int>()
         val toBackup = mutableListOf<Pair<File, String?>>()
         for (candidate in candidates) {
-            if (candidate.absolutePath.replace('\\', '/').lowercase() in stoppedPaths) {
+            if (StoppedBackupFiles.normalizePath(candidate.absolutePath).lowercase() in stoppedPaths) {
                 // Stopped by the user: never back up again without permission
                 // (removing the exclusion in Settings > Exclusions).
                 skipped++
@@ -367,8 +367,10 @@ class BackupRepositoryImpl(
         effectiveMime: String? = null
     ): String {
         val linked = fileDao.byLocalPath(source.absolutePath, chatId)
-        if (linked?.messageId != null) fileDao.setLocalPath(linked.id, null)
-        linked?.takeIf { it.messageId == null }?.let { existing ->
+        // A changed file reuses its backed-up row: the executor deletes
+        // the old Telegram copy only after the new one verifies. Making
+        // a second row here left the old copy behind as a duplicate.
+        linked?.let { existing ->
             val changed = existing.sizeBytes != source.length() ||
                     existing.modifiedAt != source.lastModified()
             if (changed) {
@@ -384,7 +386,8 @@ class BackupRepositoryImpl(
                         sizeBytes = source.length(),
                         modifiedAt = source.lastModified()
                             .takeIf { it > 0 } ?: existing.modifiedAt,
-                        contentHash = null,
+                        // Keep the old hash: the executor compares it with
+                        // the new content to discard stale split parts.
                         width = media.width,
                         height = media.height,
                         durationMs = media.durationMs

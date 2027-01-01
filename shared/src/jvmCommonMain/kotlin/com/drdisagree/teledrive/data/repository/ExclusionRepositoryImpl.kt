@@ -39,8 +39,13 @@ class ExclusionRepositoryImpl(
         SafeLog.d(TAG, "Seeded the default hidden-file exclusion")
     }
 
-    override suspend fun getEnabled(): List<Exclusion> =
-        exclusionDao.enabled(activeChannel.id()).map { it.toDomain() }
+    override suspend fun getEnabled(): List<Exclusion> {
+        val own = exclusionDao.enabled(activeChannel.id())
+        // Stopped files recorded under another chat still stop the scan.
+        val stoppedElsewhere = exclusionDao.enabledFilePaths()
+            .filter { stopped -> own.none { it.id == stopped.id } }
+        return (own + stoppedElsewhere).map { it.toDomain() }
+    }
 
     override suspend fun add(type: ExclusionType, value: String): Exclusion {
         val entity = ExclusionEntity(

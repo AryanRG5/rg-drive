@@ -27,6 +27,14 @@ interface ExclusionDao {
     @Query("SELECT * FROM exclusions WHERE enabled = 1 AND chatId IS :chatId")
     suspend fun enabled(chatId: Long?): List<ExclusionEntity>
 
+    /**
+     * H Drive: stopped/cleared backup files are FILE_PATH exclusions.
+     * They must stop a scan even when the row was created under a
+     * different (or no) chat id, or the cleared file comes back.
+     */
+    @Query("SELECT * FROM exclusions WHERE enabled = 1 AND type = 'FILE_PATH'")
+    suspend fun enabledFilePaths(): List<ExclusionEntity>
+
     @Query("UPDATE exclusions SET chatId = :chatId WHERE chatId IS NULL")
     suspend fun claimUnownedRows(chatId: Long)
 

@@ -64,6 +64,32 @@ class ClearNotBackedUpTest {
         assertNotNull(database.fileDao().byId("done"))
     }
 
+    @Test
+    fun `clear removes stuck uploading queued and pathless rows but keeps paused`() = runBlocking {
+        // The "1 file not backed up since yesterday" states: counted on
+        // Home, but the old Clear query could never touch them.
+        database.fileDao().upsert(file("stuck").copy(backupState = BackupState.UPLOADING))
+        database.fileDao().upsert(file("queued").copy(backupState = BackupState.QUEUED))
+        database.fileDao().upsert(
+            file("pathless").copy(backupState = BackupState.NONE, localPath = null, chatId = null)
+        )
+        database.fileDao().upsert(file("paused").copy(backupState = BackupState.QUEUED))
+        database.transferDao().upsert(
+            transfer("tp", "paused", TransferType.BACKUP, TransferState.PAUSED)
+        )
+
+        assertEquals(
+            setOf("stuck", "queued", "pathless"),
+            database.fileDao().notBackedUpLocalFiles().map { it.id }.toSet()
+        )
+        database.fileDao().deleteNotBackedUpLocalFiles()
+
+        assertNull(database.fileDao().byId("stuck"))
+        assertNull(database.fileDao().byId("queued"))
+        assertNull(database.fileDao().byId("pathless"))
+        assertNotNull(database.fileDao().byId("paused"))
+    }
+
     private fun file(id: String) = FileEntity(
         id = id, folderId = null, name = "$id.mp4", sizeBytes = 10,
         mimeType = "video/mp4", category = FileCategory.VIDEO,

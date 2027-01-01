@@ -134,10 +134,16 @@ class TransferExecutor(
         // H Drive: never upload a file that is still being written (camera or
         // screen recording, a download finishing). A mid-write snapshot lands
         // as a corrupt video and the retry adds a second copy beside it.
-        if (UploadIntegrityGuard.stillBeingWritten(sourceFile)) {
+        // Wait for two identical snapshots a full settle window apart.
+        // A download on weak Wi-Fi can pause longer than a few seconds;
+        // one short check used to accept the partial file as final.
+        var settleAttempts = 0
+        while (UploadIntegrityGuard.stillBeingWritten(sourceFile) && settleAttempts < 3) {
             val beforeSettle = UploadIntegrityGuard.snapshot(sourceFile)
             delay(UploadIntegrityGuard.SETTLE_MS.milliseconds)
-            if (UploadIntegrityGuard.changedDuringUpload(beforeSettle, sourceFile)) {
+            settleAttempts++
+            if (!UploadIntegrityGuard.changedDuringUpload(beforeSettle, sourceFile)) break
+            if (settleAttempts >= 3) {
                 return TransferOutcome.Failed(
                     "File is still being written; backup will retry when it is finished.",
                     retryAfterSeconds = 30
@@ -209,15 +215,64 @@ class TransferExecutor(
         val encrypt = prefs.encryptFiles && prefs.keyBackupCreated
         val uploadSize = sourceFile.length()
         val sizeChanged = entity.sizeBytes != uploadSize
-        val hashUpFront = uploadSize <= EAGER_HASH_LIMIT ||
-                !splitsIntoParts(entity, sourceFile, encrypt)
+        // Hash every file up front, large split videos included: with
+        // no hash the identical-content duplicate guard cannot run.
         val contentHash = when {
-            !hashUpFront -> entity.contentHash
             sizeChanged -> Hashing.sha256(sourceFile)
             else -> entity.contentHash ?: Hashing.sha256(sourceFile)
         }
+        val contentChanged = sizeChanged ||
+            (contentHash != null && entity.contentHash != null &&
+                contentHash != entity.contentHash) ||
+            // No old hash to compare: recorded split parts cannot be
+            // trusted to belong to this content.
+            (entity.messageId != null && entity.contentHash == null &&
+                filePartDao.countOf(entity.id) > 0)
         if (sizeChanged || (contentHash != null && contentHash != entity.contentHash)) {
             fileDao.upsert(entity.copy(sizeBytes = uploadSize, contentHash = contentHash))
+        }
+        // Retry after Telegram accepted the file but the confirmation
+        // never arrived: the pending message id was saved on Started,
+        // so adopt that copy instead of uploading a second one.
+        if (entity.messageId == null && transfer.messageId != null &&
+            transfer.chatId == chatId && !contentChanged
+        ) {
+            val pending = runCatching {
+                telegramClient.getDocument(chatId, transfer.messageId)
+            }.getOrNull()
+            if (pending != null && pending.sizeBytes == uploadSize) {
+                val check = if (encrypt) UploadCheck.UNVERIFIED else uploadVerifier.verify(
+                    sourceFile,
+                    listOf(UploadedPiece(pending.chatId, pending.messageId, 0, uploadSize, uploadSize)),
+                    encrypted = false
+                )
+                if (check == UploadCheck.VERIFIED) {
+                    fileDao.setRemoteMapping(
+                        id = entity.id, chatId = pending.chatId,
+                        messageId = pending.messageId,
+                        remoteFileId = pending.remoteFileId,
+                        remoteUniqueId = pending.uniqueFileId,
+                        state = BackupState.BACKED_UP, encrypted = encrypt,
+                        iconFileId = null
+                    )
+                    if (transfer.type == TransferType.BACKUP) {
+                        backupDao.upsertRecord(
+                            BackupRecordEntity(
+                                id = UUID.randomUUID().toString(),
+                                sourcePath = localPath, fileId = entity.id,
+                                sizeBytes = uploadSize,
+                                modifiedAt = sourceFile.lastModified(),
+                                contentHash = contentHash,
+                                backedUpAt = System.currentTimeMillis(),
+                                chatId = pending.chatId
+                            )
+                        )
+                    }
+                    transferDao.setCompleted(transfer.id, System.currentTimeMillis())
+                    SafeLog.d(TAG, "Adopted the copy Telegram already had; no duplicate upload")
+                    return TransferOutcome.Completed
+                }
+            }
         }
         // H Drive duplicate guard: an unchanged file that is already backed
         // up completes without uploading a second copy (a retry after
@@ -271,9 +326,17 @@ class TransferExecutor(
             }
         }
 
+        // A changed file replaces its old Telegram copy for backup too,
+        // not only manual uploads; otherwise every edit leaves a second
+        // copy behind. The old copy is deleted only after the new one
+        // verifies, so a failed upload never loses the backed-up file.
         val supersededMessageId = entity.messageId
-            ?.takeIf { transfer.type != TransferType.BACKUP }
-            ?.takeIf { entity.chatId == chatId && filePartDao.countOf(entity.id) == 0 }
+            ?.takeIf { entity.chatId == chatId }
+        if (contentChanged && filePartDao.countOf(entity.id) > 0) {
+            // Recorded parts belong to the old content; resuming them
+            // would join old and new bytes into a corrupt video.
+            partUploader.discardParts(entity.id)
+        }
 
         // H Drive: never upload a generated JPG thumbnail for videos; it showed up
         // as a separate JPG upload before the video itself.
@@ -336,7 +399,32 @@ class TransferExecutor(
             stagingFile = staging
             staging.absolutePath to "${entity.id}.tde"
         } else {
-            sourceFile.absolutePath to entity.name
+            // Upload a staging copy, never the live file: a video still
+            // downloading cannot change under TDLib mid-upload. The copy
+            // must hash to the content hash taken before it was made.
+            val staging = File(stagingDir(), "${entity.id}.upload")
+            if (stagingDir().usableSpace in 1..uploadSize) {
+                return TransferOutcome.Failed(
+                    "Not enough free space to prepare this file safely; " +
+                        "backup will retry when space is available.",
+                    retryAfterSeconds = 300
+                )
+            }
+            sourceFile.inputStream().use { input ->
+                staging.outputStream().buffered().use { output -> input.copyTo(output) }
+            }
+            stagingFile = staging
+            if (staging.length() != uploadSize ||
+                (contentHash != null && Hashing.sha256(staging) != contentHash) ||
+                UploadIntegrityGuard.changedDuringUpload(sourceSnapshot, sourceFile)
+            ) {
+                staging.delete()
+                return TransferOutcome.Failed(
+                    "File is still being written; backup will retry when it is finished.",
+                    retryAfterSeconds = 30
+                )
+            }
+            staging.absolutePath to entity.name
         }
 
         val startedAt = System.currentTimeMillis()
@@ -356,7 +444,11 @@ class TransferExecutor(
             ).failWhenIdle(messages.uploadStalled).collect { event ->
                 currentCoroutineContext().ensureActive()
                 when (event) {
-                    is TelegramUploadEvent.Started -> Unit
+                    is TelegramUploadEvent.Started -> {
+                        transferDao.setPendingMessage(
+                            transfer.id, chatId, event.temporaryMessageId
+                        )
+                    }
                     is TelegramUploadEvent.Progress -> {
                         val now = System.currentTimeMillis()
                         ticker.tick(event.transferredBytes, now)?.let { speed ->
@@ -391,13 +483,13 @@ class TransferExecutor(
                                 encrypted = false
                             )
                         }
-                        if (check == UploadCheck.DAMAGED) {
-                            runCatching {
-                                telegramClient.deleteMessages(
-                                    document.chatId,
-                                    listOf(document.messageId)
-                                )
-                            }
+                        if (check != UploadCheck.VERIFIED) {
+                            // DAMAGED or UNVERIFIED: never call it backed
+                            // up. Remove the remote copy (with retries)
+                            // and let the transfer retry send it once.
+                            deleteRemoteWithRetry(
+                                document.chatId, listOf(document.messageId)
+                            )
                             outcome = TransferOutcome.Failed(messages.uploadDamaged, damaged = true)
                             return@collect
                         }
@@ -428,11 +520,7 @@ class TransferExecutor(
                         }
                         supersededMessageId
                             ?.takeIf { it != document.messageId }
-                            ?.let { stale ->
-                                runCatching {
-                                    telegramClient.deleteMessages(chatId, listOf(stale))
-                                }
-                            }
+                            ?.let { stale -> deleteRemoteWithRetry(chatId, listOf(stale)) }
                         if (check == UploadCheck.VERIFIED) {
                             releaseLocalCopy(transfer.type, entity, localPath, contentHash)
                         }
@@ -530,7 +618,7 @@ class TransferExecutor(
                             } else piecesOf(event.parts)
                                 ?.let { uploadVerifier.verify(sourceFile, it, encrypt) }
                                 ?: UploadCheck.UNVERIFIED
-                            if (check == UploadCheck.DAMAGED) {
+                            if (check != UploadCheck.VERIFIED) {
                                 partUploader.discardParts(entity.id)
                                 outcome = TransferOutcome.Failed(
                                     messages.uploadDamaged,
@@ -569,11 +657,9 @@ class TransferExecutor(
                                     )
                                 )
                             }
-                            supersededMessageId?.let { stale ->
-                                runCatching {
-                                    telegramClient.deleteMessages(chatId, listOf(stale))
-                                }
-                            }
+                            supersededMessageId
+                                ?.takeIf { it != first.messageId }
+                                ?.let { stale -> deleteRemoteWithRetry(chatId, listOf(stale)) }
                             if (check == UploadCheck.VERIFIED) {
                                 releaseLocalCopy(transfer.type, entity, localPath, contentHash)
                             }
@@ -860,6 +946,20 @@ class TransferExecutor(
             plainSize = part.plainSize,
             storedSize = part.storedSize
         )
+    }
+
+    /** Delete a remote copy, retrying instead of silently leaving a duplicate. */
+    private suspend fun deleteRemoteWithRetry(chatId: Long, messageIds: List<Long>) {
+        repeat(3) { attempt ->
+            val deleted = runCatching {
+                telegramClient.deleteMessages(chatId, messageIds)
+            }.onFailure {
+                SafeLog.w(TAG, "Could not delete remote copy (attempt ${attempt + 1})", it)
+            }.isSuccess
+            if (deleted) return
+            if (attempt < 2) delay((attempt + 1) * 2_000L)
+        }
+        SafeLog.w(TAG, "Remote copy could not be deleted after retries: $messageIds")
     }
 
     private suspend fun checkControl(transferId: String) {

@@ -56,13 +56,13 @@ class StoppedBackupFiles(
             // the backup record already governs it.
             if (file.messageId != null) continue
             val path = file.localPath ?: continue
-            val key = transfer.chatId to path.replace('\\', '/').lowercase()
+            val key = transfer.chatId to normalizePath(path).lowercase()
             if (!seen.add(key)) continue
             exclusions += ExclusionEntity(
                 id = UUID.randomUUID().toString(),
                 chatId = transfer.chatId,
                 type = ExclusionType.FILE_PATH,
-                value = path,
+                value = normalizePath(path),
                 enabled = true,
                 createdAt = now
             )
@@ -84,13 +84,13 @@ class StoppedBackupFiles(
         for (file in files) {
             if (file.messageId != null) continue
             val path = file.localPath ?: continue
-            val key = file.chatId to path.replace('\\', '/').lowercase()
+            val key = file.chatId to normalizePath(path).lowercase()
             if (!seen.add(key)) continue
             exclusions += ExclusionEntity(
                 id = UUID.randomUUID().toString(),
                 chatId = file.chatId,
                 type = ExclusionType.FILE_PATH,
-                value = path,
+                value = normalizePath(path),
                 enabled = true,
                 createdAt = now
             )
@@ -98,7 +98,25 @@ class StoppedBackupFiles(
         exclusions.chunked(BATCH).forEach { exclusionDao.upsertAll(it) }
     }
 
-    private companion object {
-        const val BATCH = 500
+    companion object {
+        private const val BATCH = 500
+
+        /**
+         * One canonical form for a phone path, so /sdcard/DCIM/a.mp4
+         * and /storage/emulated/0/DCIM/a.mp4 are the same stopped
+         * file in the store and in every scan comparison.
+         */
+        fun normalizePath(path: String): String {
+            var normalized = path.replace('\\', '/')
+            normalized = normalized.replace(Regex("/+"), "/")
+            for (prefix in listOf("/sdcard/", "/storage/self/primary/")) {
+                if (normalized.startsWith(prefix, ignoreCase = true)) {
+                    normalized = "/storage/emulated/0/" +
+                        normalized.substring(prefix.length)
+                    break
+                }
+            }
+            return normalized
+        }
     }
 }
