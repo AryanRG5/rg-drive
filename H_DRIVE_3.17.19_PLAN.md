@@ -48,15 +48,15 @@ phir bhi poori file dobara jati hai.
       manual + backup dono.
 - [x] 7. UI status English me (Verifying / Verification pending).
 - [x] 8. BugAutoFixer/app-open resume hook.
-- [ ] 9. Tests: UNVERIFIED no delete/no re-upload sirf verify
+- [x] 9. Tests: UNVERIFIED no delete/no re-upload sirf verify
       retry; baad me VERIFIED -> backed up; DAMAGED delete+retry;
       split UNVERIFIED; pending record restart survive.
-- [ ] 10. Version 3.17.19 / versionCode 41, CI tag test-v3.17.19,
+- [x] 10. Version 3.17.19 / versionCode 41, CI tag test-v3.17.19,
       asset H_Drive_Test_3.17.19.apk, release notes English/H Drive
       detailed, APK download verify (exact size, package, version,
       signing cert previous jaisa), local copy your_files me.
       Test ke upar install, normal app untouched.
-- [ ] 11. Code report file + report me actual code snippets
+- [x] 11. Code report file + report me actual code snippets
       paste-ready (user ko chat me dikhane ke liye).
 
 ## Honest limits
