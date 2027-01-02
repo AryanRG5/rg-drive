@@ -47,3 +47,6 @@ jobs:
             --notes "H Drive ${VERSION} by HOM Nexora Technology. Personal cloud storage powered by your own Telegram account, with a Google Drive inspired interface. Requirements: Android, a Telegram account, and your own Telegram API ID and API hash from my.telegram.org, entered only in the app and never shared." \
             || gh release upload "$GITHUB_REF_NAME" "H_Drive_Test_${VERSION}.apk" --clobber
           gh release delete-asset "$GITHUB_REF_NAME" "RG_Drive_Test_${VERSION}.apk" --yes || true
+          if [ -f H_DRIVE_RELEASE_NOTES.md ]; then
+            gh release edit "$GITHUB_REF_NAME" --title "H Drive ${VERSION}" --notes-file H_DRIVE_RELEASE_NOTES.md
+          fi
