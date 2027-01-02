@@ -82,7 +82,7 @@ class VerificationPendingUploadTest {
         arrives = false
 
         val first = executor().execute(byId())
-        assertTrue((first as TransferOutcome.Failed).verificationPending)
+        assertTrue(first.toString(), (first as TransferOutcome.Failed).verificationPending)
         assertEquals(1, uploads)
         assertTrue(deleted.isEmpty())
         // The pending record survives on the transfer row (restart-safe).
@@ -96,7 +96,7 @@ class VerificationPendingUploadTest {
         // Still weak network, a fresh executor (app restart): verify
         // again only, the file is not uploaded a second time.
         val second = executor().execute(byId())
-        assertTrue((second as TransferOutcome.Failed).verificationPending)
+        assertTrue(second.toString(), (second as TransferOutcome.Failed).verificationPending)
         assertEquals(1, uploads)
         assertTrue(deleted.isEmpty())
 
@@ -119,7 +119,7 @@ class VerificationPendingUploadTest {
         corruptNextUpload = true
 
         val first = executor().execute(byId())
-        assertTrue((first as TransferOutcome.Failed).damaged)
+        assertTrue(first.toString(), (first as TransferOutcome.Failed).damaged)
         assertEquals(listOf(10L), deleted)
         assertNull(byId().messageId)
         assertNull(byId().stage)
@@ -138,7 +138,7 @@ class VerificationPendingUploadTest {
             arrives = false
 
             val first = executor(encrypt = true).execute(byId())
-            assertTrue((first as TransferOutcome.Failed).verificationPending)
+            assertTrue(first.toString(), (first as TransferOutcome.Failed).verificationPending)
             assertEquals(1, uploads)
             assertTrue(deleted.isEmpty())
 
@@ -178,7 +178,7 @@ class VerificationPendingUploadTest {
         arrives = false
 
         val first = executor().execute(byId())
-        assertTrue((first as TransferOutcome.Failed).verificationPending)
+        assertTrue(first.toString(), (first as TransferOutcome.Failed).verificationPending)
         assertEquals(0, uploads)
         assertTrue(deleted.isEmpty())
         assertEquals(2, database.filePartDao().partsOf("f1").size)
@@ -274,6 +274,8 @@ class VerificationPendingUploadTest {
         val codec = ManifestCodec(StreamCrypto(), keys)
         val telegram = object : TelegramClient by unused() {
             override suspend fun getLimits() = TelegramLimits.REGULAR
+
+            override suspend fun validateUploadDrive(chatId: Long) = Unit
 
             override fun uploadDocument(
                 chatId: Long,
