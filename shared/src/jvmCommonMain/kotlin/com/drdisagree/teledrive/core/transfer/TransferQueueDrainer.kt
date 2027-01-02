@@ -217,9 +217,13 @@ class TransferQueueDrainer(
                             }
                             if (outcome.damaged) {
                                 damagedUploadNotifier.report(current.displayName)
-                            } else {
+                            } else if (!outcome.verificationPending) {
                                 onTerminalFailure(current.copy(errorMessage = outcome.message))
                             }
+                            // Verification pending is not a failure to
+                            // announce: the copy is on Telegram, the
+                            // queue says so, and the next app start
+                            // resumes verifying it.
                         }
                         refreshSession(current.backupSessionId)
                         return

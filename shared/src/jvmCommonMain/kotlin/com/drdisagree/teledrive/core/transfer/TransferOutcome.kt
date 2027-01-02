@@ -7,6 +7,11 @@ sealed interface TransferOutcome {
     data class Failed(
         val message: String,
         val retryAfterSeconds: Int? = null,
-        val damaged: Boolean = false
+        val damaged: Boolean = false,
+        /**
+         * The file is already on Telegram; only verifying that copy
+         * is still owed. A retry must verify, never upload again.
+         */
+        val verificationPending: Boolean = false
     ) : TransferOutcome
 }

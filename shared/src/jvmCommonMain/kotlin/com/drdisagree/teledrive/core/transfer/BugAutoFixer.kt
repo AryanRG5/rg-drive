@@ -21,7 +21,10 @@ import com.drdisagree.teledrive.data.local.dao.TransferDao
  * - backup records pointing at files that no longer have a
  *   Telegram copy are removed so the next scan judges the file
  *   fresh instead of trusting a stale record;
- * - transfers left RUNNING by a killed process are requeued.
+ * - transfers left RUNNING by a killed process are requeued;
+ * - transfers that only owe a verification of a copy already on
+ *   Telegram are requeued on app start, so a weak network at upload
+ *   time never turns into a whole new upload.
  *
  * It never deletes a file on the phone and never deletes a copy on
  * Telegram. Those stay under the user's control.
@@ -38,12 +41,14 @@ class BugAutoFixer(
         val staleFailedReset: Int,
         val phantomRowsRemoved: Int,
         val orphanRecordsRemoved: Int,
-        val cancelledEntriesRemoved: Int
+        val cancelledEntriesRemoved: Int,
+        val verificationResumed: Int = 0
     ) {
         val totalFixed: Int
             get() = backedUpStatesRepaired + staleQueuedReset +
                 staleFailedReset + phantomRowsRemoved +
-                orphanRecordsRemoved + cancelledEntriesRemoved
+                orphanRecordsRemoved + cancelledEntriesRemoved +
+                verificationResumed
     }
 
     suspend fun run(): Report {
@@ -61,10 +66,20 @@ class BugAutoFixer(
         return report
     }
 
-    /** Requeue transfers a killed process left RUNNING, then repair states. */
+    /**
+     * App start: requeue transfers a killed process left RUNNING,
+     * resume transfers that only owe a verification, then repair
+     * states. Resuming never uploads a file again — the retry
+     * verifies the copy already on Telegram.
+     */
     suspend fun recoverAndRepair(): Report {
         transferDao.requeueRunning()
-        return run()
+        val resumed = transferDao.resumeVerificationPending(System.currentTimeMillis())
+        val report = run()
+        if (resumed > 0) {
+            SafeLog.d(TAG, "Resumed verification for $resumed transfer(s)")
+        }
+        return report.copy(verificationResumed = resumed)
     }
 
     private companion object {

@@ -232,26 +232,51 @@ class TransferExecutor(
             fileDao.upsert(entity.copy(sizeBytes = uploadSize, contentHash = contentHash))
         }
         // Retry after Telegram accepted the file but the confirmation
-        // never arrived: the pending message id was saved on Started,
-        // so adopt that copy instead of uploading a second one.
+        // never arrived, or after the copy could not be verified: the
+        // pending message id was saved on the transfer row, so verify
+        // and adopt that copy instead of uploading a second one.
+        // A VERIFYING stage means the upload itself finished and only
+        // the verification is owed — then the file is never uploaded
+        // again, whatever the network does. Without that stage the
+        // pending id is only the Started placeholder, so a copy that
+        // cannot be read back may never have landed and the upload
+        // below still runs.
+        val verificationOwed = transfer.stage == TransferStage.VERIFYING
         if (entity.messageId == null && transfer.messageId != null &&
-            transfer.chatId == chatId && !contentChanged
+            transfer.chatId == chatId && !contentChanged &&
+            filePartDao.countOf(entity.id) == 0
         ) {
+            val pendingMessageId = transfer.messageId
+            val storedSize = if (encrypt) {
+                streamCrypto.storedSize(uploadSize)
+            } else {
+                uploadSize
+            }
             val pending = runCatching {
-                telegramClient.getDocument(chatId, transfer.messageId)
+                telegramClient.getDocument(chatId, pendingMessageId)
             }.getOrNull()
-            if (pending != null && pending.sizeBytes == uploadSize) {
-                val check = if (encrypt) UploadCheck.UNVERIFIED else uploadVerifier.verify(
+            val check = when {
+                pending == null -> UploadCheck.UNVERIFIED
+                pending.sizeBytes != storedSize -> UploadCheck.DAMAGED
+                else -> uploadVerifier.verify(
                     sourceFile,
-                    listOf(UploadedPiece(pending.chatId, pending.messageId, 0, uploadSize, uploadSize)),
-                    encrypted = false
+                    listOf(
+                        UploadedPiece(
+                            pending.chatId, pending.messageId, 0, uploadSize, storedSize
+                        )
+                    ),
+                    encrypted = encrypt
                 )
-                if (check == UploadCheck.VERIFIED) {
+            }
+            when (PendingVerification.actionFor(check)) {
+                PendingVerification.Action.ADOPT -> {
+                    // pending is non-null here: only a read-back copy verifies.
+                    val document = pending!!
                     fileDao.setRemoteMapping(
-                        id = entity.id, chatId = pending.chatId,
-                        messageId = pending.messageId,
-                        remoteFileId = pending.remoteFileId,
-                        remoteUniqueId = pending.uniqueFileId,
+                        id = entity.id, chatId = document.chatId,
+                        messageId = document.messageId,
+                        remoteFileId = document.remoteFileId,
+                        remoteUniqueId = document.uniqueFileId,
                         state = BackupState.BACKED_UP, encrypted = encrypt,
                         iconFileId = null
                     )
@@ -264,13 +289,46 @@ class TransferExecutor(
                                 modifiedAt = sourceFile.lastModified(),
                                 contentHash = contentHash,
                                 backedUpAt = System.currentTimeMillis(),
-                                chatId = pending.chatId
+                                chatId = document.chatId
                             )
                         )
                     }
+                    releaseLocalCopy(transfer.type, entity, localPath, contentHash)
                     transferDao.setCompleted(transfer.id, System.currentTimeMillis())
                     SafeLog.d(TAG, "Adopted the copy Telegram already had; no duplicate upload")
                     return TransferOutcome.Completed
+                }
+
+                PendingVerification.Action.KEEP_AND_REVERIFY -> {
+                    // A copy Telegram already holds (pending != null)
+                    // is kept and only re-verified, stage or not;
+                    // uploading again would land a duplicate beside it.
+                    if (verificationOwed || pending != null) {
+                        // Keep the copy on Telegram and the pending
+                        // record on the row; only verify again later.
+                        transferDao.setVerificationPending(
+                            transfer.id, chatId, pendingMessageId,
+                            PendingVerification.MESSAGE, System.currentTimeMillis()
+                        )
+                        SafeLog.d(TAG, "Verification pending; keeping the Telegram copy")
+                        return PendingVerification.failedOutcome()
+                    }
+                }
+
+                PendingVerification.Action.DELETE_AND_REUPLOAD -> {
+                    if (verificationOwed) {
+                        // The copy is provably corrupt: remove it, then
+                        // the retry uploads the file once, cleanly.
+                        deleteRemoteWithRetry(chatId, listOf(pendingMessageId))
+                        transferDao.clearPendingMessage(transfer.id)
+                        return TransferOutcome.Failed(
+                            messages.uploadDamaged, damaged = true
+                        )
+                    }
+                    // A Started placeholder with the wrong size never
+                    // landed properly; drop it and upload below.
+                    deleteRemoteWithRetry(chatId, listOf(pendingMessageId))
+                    transferDao.clearPendingMessage(transfer.id)
                 }
             }
         }
@@ -302,7 +360,7 @@ class TransferExecutor(
         // Same content already in the drive (same video at a second path):
         // adopt it for backup instead of uploading a duplicate copy.
         if (transfer.type == TransferType.BACKUP && entity.messageId == null &&
-            contentHash != null
+            contentHash != null && filePartDao.countOf(entity.id) == 0
         ) {
             val identical = fileDao.liveMatchesBySize(uploadSize, chatId)
                 .firstOrNull { it.id != entity.id && it.contentHash == contentHash }
@@ -330,12 +388,25 @@ class TransferExecutor(
         // not only manual uploads; otherwise every edit leaves a second
         // copy behind. The old copy is deleted only after the new one
         // verifies, so a failed upload never loses the backed-up file.
+        // The same holds for a copy still awaiting verification when
+        // the file changed under it: it holds the old content, so the
+        // new upload supersedes it instead of adopting it.
+        val supersededPendingId = transfer.messageId?.takeIf {
+            contentChanged && entity.messageId == null &&
+                transfer.stage == TransferStage.VERIFYING &&
+                transfer.chatId == chatId
+        }
+        if (supersededPendingId != null) {
+            transferDao.clearPendingMessage(transfer.id)
+        }
         val supersededMessageId = entity.messageId
             ?.takeIf { entity.chatId == chatId }
+            ?: supersededPendingId
         if (contentChanged && filePartDao.countOf(entity.id) > 0) {
             // Recorded parts belong to the old content; resuming them
             // would join old and new bytes into a corrupt video.
             partUploader.discardParts(entity.id)
+            transferDao.setStage(transfer.id, null, System.currentTimeMillis())
         }
 
         // H Drive: never upload a generated JPG thumbnail for videos; it showed up
@@ -462,16 +533,16 @@ class TransferExecutor(
                     is TelegramUploadEvent.Completed -> {
                         val document = event.document
                         // H Drive: every upload is verified, plain ones too.
-                        // A source that changed mid-upload or a remote size
-                        // that differs is a corrupt copy: delete it and let
-                        // the retry send the final file once.
+                        // The queue shows "Verifying" from here, at 100%.
+                        transferDao.setStage(
+                            transfer.id, TransferStage.VERIFYING,
+                            System.currentTimeMillis()
+                        )
                         val check = when {
                             UploadIntegrityGuard.changedDuringUpload(
                                 sourceSnapshot, sourceFile
                             ) -> UploadCheck.DAMAGED
-                            encrypt -> verifySealed(
-                                document, sourceFile, uploadSize, stagingFile
-                            )
+                            encrypt -> verifySealed(document, sourceFile, uploadSize)
                             else -> uploadVerifier.verify(
                                 sourceFile,
                                 listOf(
@@ -483,15 +554,38 @@ class TransferExecutor(
                                 encrypted = false
                             )
                         }
-                        if (check != UploadCheck.VERIFIED) {
-                            // DAMAGED or UNVERIFIED: never call it backed
-                            // up. Remove the remote copy (with retries)
-                            // and let the transfer retry send it once.
-                            deleteRemoteWithRetry(
-                                document.chatId, listOf(document.messageId)
-                            )
-                            outcome = TransferOutcome.Failed(messages.uploadDamaged, damaged = true)
-                            return@collect
+                        when (PendingVerification.actionFor(check)) {
+                            PendingVerification.Action.DELETE_AND_REUPLOAD -> {
+                                // Provably corrupt (source changed, size
+                                // or bytes differ): remove the copy and
+                                // let the retry send the final file once.
+                                deleteRemoteWithRetry(
+                                    document.chatId, listOf(document.messageId)
+                                )
+                                transferDao.clearPendingMessage(transfer.id)
+                                outcome = TransferOutcome.Failed(
+                                    messages.uploadDamaged, damaged = true
+                                )
+                                return@collect
+                            }
+
+                            PendingVerification.Action.KEEP_AND_REVERIFY -> {
+                                // The copy is on Telegram but could not
+                                // be read back (weak network): keep it,
+                                // record it as pending verification and
+                                // never upload the file again — the
+                                // retry only verifies this copy.
+                                transferDao.setVerificationPending(
+                                    transfer.id, document.chatId,
+                                    document.messageId,
+                                    PendingVerification.MESSAGE,
+                                    System.currentTimeMillis()
+                                )
+                                outcome = PendingVerification.failedOutcome()
+                                return@collect
+                            }
+
+                            PendingVerification.Action.ADOPT -> Unit
                         }
                         fileDao.setRemoteMapping(
                             id = entity.id,
@@ -609,6 +703,12 @@ class TransferExecutor(
                         }
 
                         is PartUploadEvent.Completed -> {
+                            // All parts are on Telegram; the queue shows
+                            // "Verifying" at 100% from here.
+                            transferDao.setStage(
+                                transfer.id, TransferStage.VERIFYING,
+                                System.currentTimeMillis()
+                            )
                             val check = if (
                                 UploadIntegrityGuard.changedDuringUpload(
                                     sourceSnapshot, sourceFile
@@ -618,13 +718,38 @@ class TransferExecutor(
                             } else piecesOf(event.parts)
                                 ?.let { uploadVerifier.verify(sourceFile, it, encrypt) }
                                 ?: UploadCheck.UNVERIFIED
-                            if (check != UploadCheck.VERIFIED) {
-                                partUploader.discardParts(entity.id)
-                                outcome = TransferOutcome.Failed(
-                                    messages.uploadDamaged,
-                                    damaged = true
-                                )
-                                return@collect
+                            when (PendingVerification.actionFor(check)) {
+                                PendingVerification.Action.DELETE_AND_REUPLOAD -> {
+                                    // Provably corrupt: drop the parts,
+                                    // the retry uploads them again.
+                                    partUploader.discardParts(entity.id)
+                                    transferDao.setStage(
+                                        transfer.id, null,
+                                        System.currentTimeMillis()
+                                    )
+                                    outcome = TransferOutcome.Failed(
+                                        messages.uploadDamaged,
+                                        damaged = true
+                                    )
+                                    return@collect
+                                }
+
+                                PendingVerification.Action.KEEP_AND_REVERIFY -> {
+                                    // Parts could not be read back (weak
+                                    // network): keep every recorded part,
+                                    // never upload them again — the retry
+                                    // skips recorded parts and only
+                                    // verifies the copies already there.
+                                    transferDao.setVerificationPendingStage(
+                                        transfer.id,
+                                        PendingVerification.MESSAGE,
+                                        System.currentTimeMillis()
+                                    )
+                                    outcome = PendingVerification.failedOutcome()
+                                    return@collect
+                                }
+
+                                PendingVerification.Action.ADOPT -> Unit
                             }
                             val first = event.parts.firstOrNull()
                                 ?: error("Upload finished with no parts")
@@ -926,14 +1051,17 @@ class TransferExecutor(
         if (cleanup.deletedCount > 0) fileDao.setLocalPath(entity.id, null)
     }
 
+    /**
+     * Verify a sealed copy from its expected stored size alone, so a
+     * verification retry after the staging file is gone checks the
+     * same copy instead of giving up as UNVERIFIED forever.
+     */
     private suspend fun verifySealed(
         document: RemoteDocument,
         source: File,
-        plainSize: Long,
-        staging: File?
+        plainSize: Long
     ): UploadCheck {
-        val storedSize = staging?.length() ?: return UploadCheck.UNVERIFIED
-        staging.delete()
+        val storedSize = streamCrypto.storedSize(plainSize)
         val piece = UploadedPiece(document.chatId, document.messageId, 0, plainSize, storedSize)
         return uploadVerifier.verify(source, listOf(piece), encrypted = true)
     }

@@ -20,6 +20,7 @@ import com.drdisagree.teledrive.data.local.entity.TransferEntity
 import com.drdisagree.teledrive.data.mapper.toDomain
 import com.drdisagree.teledrive.domain.model.BackupState
 import com.drdisagree.teledrive.domain.model.TransferSection
+import com.drdisagree.teledrive.domain.model.TransferStage
 import com.drdisagree.teledrive.domain.model.TransferState
 import com.drdisagree.teledrive.domain.model.TransferTask
 import com.drdisagree.teledrive.domain.model.TransferType
@@ -395,7 +396,14 @@ class TransferRepositoryImpl(
             transferDao.upsert(
                 transfer.copy(
                     state = TransferState.QUEUED,
-                    transferredBytes = 0,
+                    // A copy already on Telegram that only owes a
+                    // verification stays at 100%: retrying it must
+                    // never look like the upload starts again.
+                    transferredBytes = if (transfer.stage == TransferStage.VERIFYING) {
+                        transfer.sizeBytes
+                    } else {
+                        0
+                    },
                     errorMessage = null,
                     updatedAt = System.currentTimeMillis()
                 )

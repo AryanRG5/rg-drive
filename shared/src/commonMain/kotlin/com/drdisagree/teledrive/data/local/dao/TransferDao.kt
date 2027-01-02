@@ -121,6 +121,50 @@ interface TransferDao {
     @Query("UPDATE transfers SET messageId = :messageId, chatId = :chatId WHERE id = :id")
     suspend fun setPendingMessage(id: String, chatId: Long, messageId: Long)
 
+    /**
+     * H Drive: the upload reached Telegram but the copy could not be
+     * verified yet. Keep the remote message on the transfer row with
+     * the VERIFYING stage, so a retry — even after an app restart —
+     * verifies that copy instead of uploading the file again.
+     */
+    @Query(
+        """UPDATE transfers SET messageId = :messageId, chatId = :chatId,
+           stage = 'VERIFYING', transferredBytes = sizeBytes,
+           errorMessage = :message, updatedAt = :updatedAt WHERE id = :id"""
+    )
+    suspend fun setVerificationPending(
+        id: String,
+        chatId: Long,
+        messageId: Long,
+        message: String,
+        updatedAt: Long
+    )
+
+    /** H Drive: split parts are all on Telegram; only verifying them is owed. */
+    @Query(
+        """UPDATE transfers SET stage = 'VERIFYING',
+           transferredBytes = sizeBytes, errorMessage = :message,
+           updatedAt = :updatedAt WHERE id = :id"""
+    )
+    suspend fun setVerificationPendingStage(id: String, message: String, updatedAt: Long)
+
+    /** H Drive: the pending copy was damaged and deleted; upload afresh. */
+    @Query("UPDATE transfers SET messageId = NULL, stage = NULL WHERE id = :id")
+    suspend fun clearPendingMessage(id: String)
+
+    /**
+     * H Drive: app start resumes transfers that only owe a
+     * verification, so a copy left unverified by a weak network is
+     * checked again without the user retrying by hand.
+     */
+    @Query(
+        """UPDATE transfers SET state = 'QUEUED', errorMessage = NULL,
+           updatedAt = :now
+           WHERE state = 'FAILED' AND stage = 'VERIFYING'
+             AND type IN ('UPLOAD', 'BACKUP')"""
+    )
+    suspend fun resumeVerificationPending(now: Long): Int
+
     @Query("UPDATE transfers SET stage = :stage, updatedAt = :updatedAt WHERE id = :id")
     suspend fun setStage(id: String, stage: TransferStage?, updatedAt: Long)
 
@@ -141,6 +185,7 @@ interface TransferDao {
 
     @Query(
         """UPDATE transfers SET state = :completed, transferredBytes = sizeBytes,
+           stage = NULL, errorMessage = NULL,
            completedAt = :completedAt, updatedAt = :completedAt WHERE id = :id"""
     )
     suspend fun setCompleted(
